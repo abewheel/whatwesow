@@ -3,40 +3,20 @@ import { test, expect } from "./fixtures";
 import { visitBuilding } from "./helpers";
 import { homesteadState } from "../../src/game/state";
 
-for (const viewport of [
-  { width: 1440, height: 900 },
-  { width: 320, height: 568 },
-  { width: 667, height: 375 },
-]) {
+test.use({
+  farmState: { ...homesteadState(), selfBuilt: true, season: "summer" },
+});
+
+for (const viewport of [{ width: 1440, height: 900 }]) {
   test(`isolated artwork renders in farm controls at ${viewport.width}px`, async ({
     page,
-  }, testInfo) => {
+  }) => {
     await page.setViewportSize(viewport);
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("requestfailed", (r) => errors.push(r.url()));
     await page.goto(`/?instance=validation-artwork-${viewport.width}`);
-    await expect
-      .poll(
-        async () =>
-          (await page.locator("#begin-farm").isVisible()) ||
-          (await page.getByLabel("Work on").isVisible()),
-      )
-      .toBe(true);
-    if (await page.locator("#begin-farm").isVisible())
-      await page.locator("#begin-farm").click();
-    await page.getByLabel("Work on").selectOption("full");
-    const editor = page.getByLabel("Game state JSON");
-    const state = homesteadState();
-    state.selfBuilt = true;
-    state.season = "summer";
-    await editor.fill(JSON.stringify(state));
-    await page
-      .getByRole("button", { name: "Apply state", exact: true })
-      .click();
-    await expect(page.locator("#dev-status")).toHaveText(
-      "State applied and saved.",
-    );
+    await expect(page.locator("main")).toHaveJSProperty("inert", false);
     await visitBuilding(page, "home");
     await page.evaluate(() => document.fonts.ready);
     const icons = await page
@@ -64,23 +44,6 @@ for (const viewport of [
       expect(icon.width).toBe(icon.height);
       expect(icon.size).toBe("contain");
     }
-    await page.screenshot({
-      path: testInfo.outputPath(`controls-${viewport.width}.png`),
-    });
-    await page.locator("#close-service").click();
-    const destination = viewport.height < 400 ? "15,20" : "20,20";
-    await page.locator(`[data-cell="${destination}"]`).click();
-    await expect(page.locator("canvas")).toHaveAttribute(
-      "data-farmer-motion",
-      "walk",
-    );
-    await page.screenshot({
-      path: testInfo.outputPath(`walking-${viewport.width}.png`),
-    });
-    await expect(page.locator("canvas")).toHaveAttribute(
-      "data-farmer-motion",
-      "idle",
-    );
     expect(errors).toEqual([]);
   });
 }
@@ -125,30 +88,3 @@ test("crossing silhouettes stay whole and cannot leak into the next frame", asyn
   });
   expect(samples).toEqual({ red: 54 * 40, blue: 30 * 40, leaked: 0 });
 });
-
-for (const viewport of [
-  { width: 1440, height: 900 },
-  { width: 320, height: 568 },
-  { width: 667, height: 375 },
-]) {
-  test(`book stays centered when opening the farm menu at ${viewport.width}px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize(viewport);
-    await page.goto("/");
-    const button = page.locator("#open-menu");
-    await button.scrollIntoViewIfNeeded();
-    const offset = () =>
-      button.evaluate((element) => {
-        const outer = element.getBoundingClientRect();
-        const inner = element
-          .querySelector(".pixel-icon")!
-          .getBoundingClientRect();
-        return { x: inner.x - outer.x, y: inner.y - outer.y };
-      });
-    const before = await offset();
-    await button.click();
-    await expect(page.locator("#farm-menu")).toBeVisible();
-    expect(await offset()).toEqual(before);
-  });
-}

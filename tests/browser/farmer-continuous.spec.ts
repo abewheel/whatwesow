@@ -1,4 +1,5 @@
 import { test, expect } from "./fixtures";
+import { openCanvasHarness } from "./canvas-harness";
 import { homesteadState } from "../../src/game/state";
 import { walkToCell } from "./context-helpers";
 
@@ -142,7 +143,7 @@ for (const variant of ["male", "female"] as const) {
 test("rear work atlases keep all sixty complete poses inside their frames", async ({
   page,
 }) => {
-  await page.goto("/?instance=validation-rear-atlas");
+  await openCanvasHarness(page);
   const bounds = await page.evaluate(async () =>
     Promise.all(
       ["farmer", "farmer-female"].map(async (key) => {

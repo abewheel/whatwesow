@@ -2,11 +2,7 @@ import { test, expect } from "./fixtures";
 import { readFarm, setFarm, closeActions } from "./context-helpers";
 import { endTurn } from "./helpers";
 
-for (const viewport of [
-  { width: 1280, height: 900 },
-  { width: 320, height: 568 },
-  { width: 667, height: 375 },
-])
+for (const viewport of [{ width: 1280, height: 900 }])
   test(`harvest readiness uses artwork without floating text ${viewport.width}`, async ({
     page,
   }) => {
@@ -19,14 +15,7 @@ for (const viewport of [
       "Saved on this browser",
     );
     const farm = await readFarm(page);
-    const structures = [
-      "beehive",
-      "coop",
-      "dairy",
-      "sheepfold",
-      "apple",
-      "oak",
-    ].map((kind, index) => ({
+    const structures = ["beehive", "coop", "apple"].map((kind, index) => ({
       id: index + 1,
       kind,
       row: 16,

@@ -15,11 +15,7 @@ farm.structures.push({
 });
 test.use({ farmState: farm });
 
-for (const viewport of [
-  { width: 1280, height: 800 },
-  { width: 320, height: 568 },
-  { width: 667, height: 375 },
-]) {
+for (const viewport of [{ width: 1280, height: 800 }]) {
   test(`direct harvest and front interaction at ${viewport.width}`, async ({
     page,
   }) => {

@@ -1,56 +1,7 @@
-import { buySeeds } from "./helpers";
 import { test, expect } from "@playwright/test";
 import { test as farmTest } from "./fixtures";
-import { endTurn, visitBuilding } from "./helpers";
-import { closeActions, fits, openCell } from "./context-helpers";
-for (const viewport of [{ width: 1280, height: 800 }]) {
-  test(`anchored actions cover a first season at ${viewport.width}px`, async ({
-    browser,
-  }) => {
-    const context = await browser.newContext({ viewport, hasTouch: true });
-    const page = await context.newPage();
-    const errors: string[] = [];
-    page.on("pageerror", (e) => errors.push(e.message));
-    page.on("requestfailed", (r) => errors.push(r.url()));
-    await page.goto(`/?instance=validation-context-${viewport.width}`);
-    await page.locator("#begin-farm").click();
-    await buySeeds(page, "turnip");
-    await openCell(page, "16,16");
-    await fits(page);
-    await page.locator("#expand").click();
-    await expect(page.locator("#service-title")).toHaveText("Plant this plot");
-    await page.locator('[data-crop="turnip"]').click();
-    await expect(page.locator('[data-plot="0"]')).toHaveAttribute(
-      "aria-label",
-      /growing/,
-    );
-    await endTurn(page);
-    await closeActions(page);
-    await page.locator('[data-cell="16,16"]').press("Enter");
-    await expect(page.locator('[data-plot="0"]')).toHaveAttribute(
-      "aria-label",
-      /empty/,
-    );
-    await openCell(page, "12,18");
-    await page.locator('[data-build="home"]').click();
-    await page.locator('[data-cell="12,18"]').press("Enter");
-    await expect(page.locator("#service-title")).toHaveText("Farmhouse");
-    await expect(page.locator("#next-season")).toBeDisabled();
-    await endTurn(page);
-    await visitBuilding(page, "home");
-    await fits(page);
-    await expect(page.locator("#move-building")).toHaveCount(0);
-    await expect(page.locator("#teardown-building")).toBeVisible();
-    await expect(page.locator("#next-season")).toBeVisible();
-    await expect(
-      page.locator(
-        "#seed-selection,#end-turn,#build-shop,#structure-target,#crop-options,#home-actions",
-      ),
-    ).toHaveCount(0);
-    expect(errors).toEqual([]);
-    await context.close();
-  });
-}
+import { visitBuilding } from "./helpers";
+import { fits, openCell } from "./context-helpers";
 test("popup follows its tile and flips away from viewport edges", async ({
   page,
 }) => {

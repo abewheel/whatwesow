@@ -36,13 +36,13 @@ pnpm exec playwright install chromium # once
 pnpm validate
 ```
 
-Validation runs formatting, lint, types, unit/integration tests, a production build, development browser tests, and production browser tests. Browser tests launch their own server on port 5181 and refuse to reuse an existing one. If another builder is testing there, use `PLAYWRIGHT_PORT=5193 pnpm validate` for an isolated development browser-test port. Production tests separately require port 5182, configured in `playwright.production.config.ts`; `PLAYWRIGHT_PORT` does not change that port. For application changes, also launch a named local instance, exercise the changed behavior, inspect browser errors and network failures, capture and inspect Playwright screenshots, and stop the instance afterward.
+Validation runs formatting, lint, types, unit/integration tests, a production build, development browser tests, and production browser tests. Browser tests use at most four local workers by default so simultaneous farm renderers do not overwhelm the machine. Set `PLAYWRIGHT_WORKERS` to override that limit. They launch their own server on port 5181 and refuse to reuse an existing one. If another builder is testing there, use `PLAYWRIGHT_PORT=5193 pnpm validate` for an isolated development browser-test port. Production tests separately require port 5182, configured in `playwright.production.config.ts`; `PLAYWRIGHT_PORT` does not change that port. For application changes, also launch a named local instance, exercise the changed behavior, inspect browser errors and network failures, capture and inspect Playwright screenshots, and stop the instance afterward.
 
 ## Keep browser checks focused
 
 During iteration, run the specs that exercise the changed path, then run `pnpm validate` once on the settled candidate. Reuse that passing result while the candidate stays unchanged. The complete validation gate still includes every browser test and production checks.
 
-Keep complete player journeys for startup, farming, construction and persistence. Other checks should start at the state they need: `tests/browser/fixtures.ts` accepts a `farmState` option and seeds it through the real save boundary before startup. This avoids replaying seasons just to inspect a menu. Keep responsive checks at portrait and landscape sizes, but separate their layout and touch assertions from the complete lifecycle. Pixel-processing checks use `openCanvasHarness` so they retain real browser canvas APIs without starting the farm renderer.
+Keep complete player journeys for startup, farming, construction and persistence. Run shared gameplay logic once; use portrait and landscape cases for distinct touch and layout behavior rather than repeating the same full journey at every width. Check representative readiness artwork instead of multiplying identical producer rules by viewport. Other checks should start at the state they need: `tests/browser/fixtures.ts` accepts a `farmState` option and seeds it through the real save boundary before startup. This avoids replaying seasons just to inspect a menu. Keep responsive checks at portrait and landscape sizes, but separate their layout and touch assertions from the complete lifecycle. Pixel-processing checks, including walking and rear-work sheet bounds, use `openCanvasHarness` so they retain real browser canvas APIs without starting the farm renderer.
 
 Observe action completion before reading state. For feedback that must appear immediately, inspect it synchronously in the input event after the application handlers; a retrying assertion can otherwise pass after the delay it is meant to catch. Do not add retries or remove coverage to make a run faster.
 
@@ -89,6 +89,8 @@ Manage builds and custom domains in Cloudflare → Workers & Pages → whatwesow
 Sources: [Pages Git integration](https://developers.cloudflare.com/pages/configuration/git-integration/), [build configuration](https://developers.cloudflare.com/pages/configuration/build-configuration/).
 
 ## GitHub validation performance
+
+Atlas gutters are cleaned before the loader uploads textures, so startup avoids uploading both the original and cleaned sheets. The pixel cleanup copies whole colors without allocating temporary slices for each pixel.
 
 CI runs development browser tests across 19 timing-balanced shards alongside unit, build, and production checks. Every job must pass the aggregate `validate` gate. `scripts/browser-timings.json` contains scheduling estimates only; new tests default to ten seconds and remain included.
 

@@ -139,7 +139,12 @@ test("front neighbor tiles remain walkable while building artwork still opens it
   await expect(canvas).toHaveAttribute("data-farmer-motion", "idle");
   for (const cell of ["13,15", "12,17"]) {
     await page.locator(`[data-cell="${cell}"]`).click();
-    await expect(canvas).toHaveAttribute("data-farmer-target", cell);
+    // Selection survives arrival; the travel target is cleared on arrival and
+    // can disappear before the next browser round trip on CI.
+    await expect(page.locator(`[data-cell="${cell}"]`)).toHaveAttribute(
+      "data-context",
+      "true",
+    );
     await expectAdjacentToCell(page, cell);
     await expect(page.locator("#service-panel")).toBeVisible();
     await expect(page.locator("#service-title")).toHaveText("Open land");

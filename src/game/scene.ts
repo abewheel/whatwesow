@@ -1,6 +1,7 @@
 import { prepareSeizedArtwork, drawSeizedLand } from "./seized-artwork";
 import { drawHarvestCue } from "./harvest-artwork";
-import { isolateAtlas, gridFrames } from "./atlas-isolation";
+import { gridFrames } from "./atlas-isolation";
+import { IsolatedImageFile } from "./isolated-image-file";
 import {
   hiveAnchor,
   hiveBounds,
@@ -392,7 +393,33 @@ export class FarmScene extends Phaser.Scene {
     this.load.on("progress", (value: number) => this.onProgress?.(value));
     this.load.image("lane-source", "/art/lane-seasons.png");
 
-    this.load.image("animal-buildings", "/art/animal-buildings-seasons.png");
+    // Upload each cleaned atlas once, rather than uploading its original and
+    // replacing that texture during create().
+    for (const [key, file, columns, rows] of [
+      ["farm-spring", "farm-atlas.png", 3, 2],
+      ["farm-fall", "farm-atlas-fall.png", 3, 2],
+      ["farm-winter", "farm-atlas-winter.png", 3, 2],
+      ["farm-states", "farm-states.png", 3, 2],
+      ["animal-buildings", "animal-buildings-seasons.png", 3, 4],
+      ["woodland", "woodland-seasons.png", 2, 2],
+      ["woodland-variation", "woodland-variation-seasons.png", 2, 2],
+    ] as const)
+      this.load.addFile(
+        new IsolatedImageFile(this.load, key, `/art/${file}`, (width, height) =>
+          gridFrames(width, height, columns, rows),
+        ),
+      );
+    this.load.addFile(
+      new IsolatedImageFile(
+        this.load,
+        "distinct-buildings",
+        "/art/distinct-buildings.png",
+        (width, height) =>
+          distinctBuildingRects.map((_, i) =>
+            distinctBuildingRect(i, width, height),
+          ),
+      ),
+    );
     this.load.image("livestock", "/art/livestock-sprites.png");
 
     for (const season of ["spring", "summer", "fall", "winter"])
@@ -414,11 +441,6 @@ export class FarmScene extends Phaser.Scene {
     this.load.image("tree-products", "/art/tree-products.png");
     this.load.image("seasonal-crops", "/art/seasonal-crops.png");
     this.load.image("crop-stages", "/art/crop-stages.png");
-    this.load.image("woodland", "/art/woodland-seasons.png");
-    this.load.image(
-      "woodland-variation",
-      "/art/woodland-variation-seasons.png",
-    );
     this.load.image("hedgerow", "/art/hedgerow-seasons.png");
     this.load.image("farmer", "/art/farmer-sprites.png");
     for (const key of ["farmer", "farmer-female"])
@@ -432,44 +454,8 @@ export class FarmScene extends Phaser.Scene {
         frameHeight: 210,
       });
     this.load.image("farmer-female", "/art/farmer-female-sprites.png");
-    this.load.image("distinct-buildings", "/art/distinct-buildings.png");
-    this.load.image("farm-states", "/art/farm-states.png");
-    this.load.image("farm-spring", "/art/farm-atlas.png");
-    this.load.image("farm-fall", "/art/farm-atlas-fall.png");
-    this.load.image("farm-winter", "/art/farm-atlas-winter.png");
   }
   create() {
-    // Normalize uneven generated gutters before rendering, shadows or hit tests.
-    for (const [key, columns, rows] of [
-      ["farm-spring", 3, 2],
-      ["farm-fall", 3, 2],
-      ["farm-winter", 3, 2],
-      ["farm-states", 3, 2],
-      ["animal-buildings", 3, 4],
-      ["woodland", 2, 2],
-      ["woodland-variation", 2, 2],
-    ] as const) {
-      const source = this.textures.get(key).getSourceImage();
-      this.textures
-        .get(key)
-        .source[0].updateSource(
-          isolateAtlas(
-            source as HTMLImageElement,
-            gridFrames(source.width, source.height, columns, rows),
-          ),
-        );
-    }
-    const buildingSource = this.textures
-      .get("distinct-buildings")
-      .getSourceImage();
-    this.textures.get("distinct-buildings").source[0].updateSource(
-      isolateAtlas(
-        buildingSource as HTMLImageElement,
-        distinctBuildingRects.map((_, i) =>
-          distinctBuildingRect(i, buildingSource.width, buildingSource.height),
-        ),
-      ),
-    );
     prepareSeizedArtwork(this);
     prepareLaneArtwork(this);
     prepareDebrisArtwork(this);

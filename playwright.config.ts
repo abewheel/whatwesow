@@ -1,12 +1,14 @@
 import { defineConfig } from "@playwright/test";
+import { availableParallelism } from "node:os";
 const port = Number(process.env.PLAYWRIGHT_PORT ?? 5181);
 if (!Number.isInteger(port) || port < 1024 || port > 65535)
   throw new Error("PLAYWRIGHT_PORT must be 1024–65535.");
+// More simultaneous software-rendered farms slow each other down on desktops.
 const workers =
   process.env.PLAYWRIGHT_WORKERS === undefined
     ? process.env.CI
       ? 2
-      : undefined
+      : Math.min(4, availableParallelism())
     : Number(process.env.PLAYWRIGHT_WORKERS);
 if (workers !== undefined && (!Number.isInteger(workers) || workers < 1))
   throw new Error("PLAYWRIGHT_WORKERS must be a positive integer.");

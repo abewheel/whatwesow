@@ -2,6 +2,8 @@ import { expect, test } from "./fixtures";
 import { openCell, closeActions, walkToCell } from "./context-helpers";
 import { homesteadMicroState } from "../../src/micro/state";
 import { endTurn } from "./helpers";
+import { setFarm } from "./context-helpers";
+import { homesteadState } from "../../src/game/state";
 
 test("animals require a visit, persist collection, and produce again next season", async ({
   page,
@@ -126,8 +128,14 @@ test("seasonal pens leave adjacent crops and buildings clickable", async ({
   await expect(page.locator("#dev-status")).toHaveText(
     "State applied and saved.",
   );
-  for (const season of ["spring", "summer", "fall", "winter"]) {
-    if (season !== "spring") await endTurn(page);
+  for (const season of ["spring", "summer", "fall", "winter"] as const) {
+    // This checks seasonal hit targets, not calendar progression. Seed each
+    // season rather than replaying the trip home and a season transition.
+    await setFarm(page, {
+      ...homesteadState(),
+      ...state,
+      season,
+    });
     const close = page.locator("#close-service");
     if (await close.isVisible()) await close.click();
     await walkToCell(page, "14,17");

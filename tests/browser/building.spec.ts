@@ -13,12 +13,12 @@ test("commissions and upgrades a specific building and persists paid work", asyn
 }) => {
   await page.goto("/?instance=validation-build-context");
   await loadPreset(page, "community");
-  await buildAt(page, "shed", "30,30");
+  await buildAt(page, "shed", "22,24");
   await expect(page.locator("#service-title")).toHaveText("Seed storehouse");
   await expect(page.locator("#upgrade-building")).toBeDisabled();
   const state = await readFarm(page),
     id = state.structures.find(
-      (s: { row: number; col: number }) => s.row === 30 && s.col === 30,
+      (s: { row: number; col: number }) => s.row === 22 && s.col === 24,
     ).id;
   await endTurn(page);
   const earned = await readFarm(page);
@@ -45,7 +45,7 @@ test("quotes repeated construction costs and disables blocked footprints and pol
 }) => {
   await page.goto("/?instance=validation-build-quotes");
   await loadPreset(page, "community");
-  await openCell(page, "30,30");
+  await openCell(page, "22,24");
   await expect(page.locator('[data-build="shed"]')).toHaveAttribute(
     "aria-label",
     /120 coins/,
@@ -60,7 +60,7 @@ test("quotes repeated construction costs and disables blocked footprints and pol
     buildingLimits: { shed: 1 },
   };
   await setFarm(page, state);
-  await openCell(page, "30,30");
+  await openCell(page, "22,24");
   await expect(page.locator('[data-build="barn"]')).toBeDisabled();
   await expect(page.locator('[data-build="barn"] .plan-rule')).toBeVisible();
   await expect(page.locator('[data-build="barn"] .plan-rule')).toHaveText(
@@ -72,16 +72,16 @@ test("quotes repeated construction costs and disables blocked footprints and pol
   await expect(page.locator('[data-build="shed"] .plan-rule')).toHaveText(
     "No more allowed by the council",
   );
-  // Keep the footprint check local to this fixture. Walking from 30,30 to
+  // Keep the footprint check local to this fixture. Walking from 22,24 to
   // 63,63 takes more than thirteen seconds even before rendering overhead.
   // Clear the policy first so a disabled plan proves the occupied footprint.
   state.farmPolicy = {};
   await setFarm(page, state);
-  await openCell(page, "30,30");
+  await openCell(page, "22,24");
   await expect(page.locator('[data-build="barn"]')).toBeEnabled();
-  state.plotCells[0] = { row: 31, col: 31 };
+  state.plotCells[0] = { row: 23, col: 25 };
   await setFarm(page, state);
-  await openCell(page, "30,30");
+  await openCell(page, "22,24");
   await expect(page.locator('[data-build="barn"]')).toBeEnabled();
   await page.locator('[data-build="barn"]').click();
   await expect(page.locator("#placement-preview")).toHaveAttribute(

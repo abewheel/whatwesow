@@ -74,8 +74,18 @@ for (const viewport of [
     await page.locator("#camera-controls > summary").click();
     await expect(page.locator("#zoom-in")).toBeInViewport();
     await page.locator("#close-camera").click();
+    const iconOffset = () =>
+      page.locator("#open-menu").evaluate((button) => {
+        const outer = button.getBoundingClientRect();
+        const inner = button
+          .querySelector(".pixel-icon")!
+          .getBoundingClientRect();
+        return { x: inner.x - outer.x, y: inner.y - outer.y };
+      });
+    const iconBefore = await iconOffset();
     await page.locator("#open-menu").click();
     await expect(page.locator("#farm-menu")).toBeVisible();
+    expect(await iconOffset()).toEqual(iconBefore);
     await page.locator("#resume").click();
     const before = await readFarm(page);
     await page.locator("#open-inventory").click();

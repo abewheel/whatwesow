@@ -35,9 +35,23 @@ test("land actions open visual categories and field deletion gives no refund", a
     "Saved on this browser",
   );
   // Nearby open land exercises arrival without a cross-farm timing dependency.
+  // Sample in the input event, before a frame can finish this short walk.
+  // A browser round trip can return after arrival on a busy CI runner.
+  await page.evaluate(() => {
+    document.addEventListener(
+      "click",
+      () => {
+        const panel = document.querySelector<HTMLElement>("#service-panel")!;
+        panel.dataset.hiddenAtClick = String(panel.hidden);
+      },
+      { once: true },
+    );
+  });
   await page.locator('[data-cell="14,12"]').click();
-  // This short walk can finish before the driver polls. Assert its completed
-  // position and facing rather than requiring a transient animation frame.
+  await expect(page.locator("#service-panel")).toHaveAttribute(
+    "data-hidden-at-click",
+    "true",
+  );
   await expectAdjacentToCell(page, "14,12");
   await expect(page.locator("#service-panel")).toBeVisible();
   await expect(page.locator("#service-title")).toHaveText("Open land");

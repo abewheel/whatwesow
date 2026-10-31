@@ -261,8 +261,8 @@ try {
   await apply(last.page, winter);
   await frame(last.page, "100%", 20, 20);
   await last.page.evaluate(() => {
-    const farm = document.querySelector("#farm"),
-      cell = document.querySelector('[data-cell="20,20"]');
+    const farm = globalThis.document.querySelector("#farm"),
+      cell = globalThis.document.querySelector('[data-cell="20,20"]');
     const r = cell.getBoundingClientRect(),
       b = farm.getBoundingClientRect();
     farm.scrollBy(0, r.y + r.height / 2 - (b.y + b.height * 0.65));
@@ -270,7 +270,9 @@ try {
   await last.page.evaluate(
     () =>
       new Promise((resolve) =>
-        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        globalThis.requestAnimationFrame(() =>
+          globalThis.requestAnimationFrame(resolve),
+        ),
       ),
   );
   await last.page.screenshot({ path: `${out}/winter-estate.png` });

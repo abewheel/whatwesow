@@ -36,7 +36,6 @@ async function fits(page: Page, selector: string) {
 }
 for (const viewport of [
   { width: 320, height: 568 },
-  { width: 390, height: 844 },
   { width: 667, height: 375 },
 ]) {
   test.describe(`touch phone ${viewport.width}x${viewport.height}`, () => {

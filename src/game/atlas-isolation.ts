@@ -12,6 +12,7 @@ export function isolateAtlas(
   context.drawImage(source, 0, 0);
   const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
   const { width, height, data } = pixels;
+  const colors = new Uint32Array(data.buffer);
   const seen = new Uint8Array(width * height);
   const queue = new Int32Array(width * height);
   const groups = frames.map(() => [] as number[]);
@@ -21,11 +22,18 @@ export function isolateAtlas(
     queue[0] = start;
     seen[start] = 1;
     const overlaps = frames.map(() => 0);
+    const visit = (next: number) => {
+      if (!seen[next] && data[next * 4 + 3] >= 32) {
+        seen[next] = 1;
+        queue[count++] = next;
+      }
+    };
     for (let head = 0; head < count; head++) {
       const pixel = queue[head];
       const x = pixel % width;
       const y = Math.floor(pixel / width);
-      frames.forEach((frame, i) => {
+      for (let i = 0; i < frames.length; i++) {
+        const frame = frames[i];
         if (
           x >= frame.x &&
           x < frame.x + frame.width &&
@@ -33,23 +41,12 @@ export function isolateAtlas(
           y < frame.y + frame.height
         )
           overlaps[i]++;
-      });
-      for (const next of [
-        x ? pixel - 1 : -1,
-        x + 1 < width ? pixel + 1 : -1,
-        pixel - width,
-        pixel + width,
-      ]) {
-        if (
-          next < 0 ||
-          next >= seen.length ||
-          seen[next] ||
-          data[next * 4 + 3] < 32
-        )
-          continue;
-        seen[next] = 1;
-        queue[count++] = next;
       }
+      // Avoid allocating a neighbor array for every opaque pixel.
+      if (x) visit(pixel - 1);
+      if (x + 1 < width) visit(pixel + 1);
+      if (y) visit(pixel - width);
+      if (y + 1 < height) visit(pixel + width);
     }
     // Tiny detached flecks belong to the cell containing them. Larger connected
     // silhouettes may cross a gutter, so assign the whole object by overlap.
@@ -67,6 +64,7 @@ export function isolateAtlas(
   groups.forEach((group, index) => {
     if (!group.length) return;
     const image = mask.createImageData(width, height);
+    const output = new Uint32Array(image.data.buffer);
     let left = width,
       top = height,
       right = 0,
@@ -78,7 +76,7 @@ export function isolateAtlas(
       top = Math.min(top, y);
       right = Math.max(right, x + 1);
       bottom = Math.max(bottom, y + 1);
-      image.data.set(data.subarray(pixel * 4, pixel * 4 + 4), pixel * 4);
+      output[pixel] = colors[pixel];
     }
     mask.putImageData(image, 0, 0);
     const frame = frames[index];

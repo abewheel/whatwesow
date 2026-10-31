@@ -124,8 +124,6 @@ async function click(page, locator) {
   await page.waitForTimeout(300);
   await locator.click();
 }
-const home = (p) =>
-  p.getByRole("button", { name: /^Farmhouse \d+, level/ }).first();
 async function frame(page, zoom, row = 16, col = 16) {
   await camera(page, zoom);
   await page.evaluate(
