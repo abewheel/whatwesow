@@ -58,7 +58,7 @@
     {
       "id": "Drought",
       "title": "Drought",
-      "trigger": "The whole valley is in a drought. All the farms pump from the same water under the ground, and there isn't enough for everyone. While the drought lasts, your thirsty crops (the ones that need lots of water) grow only half as much.",
+      "trigger": "A drought has left the valley short of water. All farms pump from the same water supply underground. If some farms pump too much, others may get none. During the drought, crops that need lots of water grow only half as much.",
       "lobby": "Valley Water Users' Association",
       "lobbyAsk": -40,
       "policies": [
@@ -214,7 +214,7 @@
     {
       "id": "Blight",
       "title": "Crop disease",
-      "trigger": "A crop disease is spreading through the valley. It came from bad seed, and every farm that plants that seed spreads the disease to the farms next door. It already killed one of your crops, and you can't plant that crop again for two planting seasons.",
+      "trigger": "A crop disease called blight is spreading through the valley. It comes from bad seed and spreads to nearby farms. It has already killed one of your crops. You can't plant that crop again for two planting seasons.",
       "lobby": "Seed Trade Association",
       "lobbyAsk": -40,
       "policies": [
@@ -377,7 +377,7 @@
     {
       "id": "Price crash",
       "title": "Prices drop",
-      "trigger": "People across the country have less money to spend, so buyers pay less for crops. For the next two seasons, you get 40% less for everything you sell. Some farmers in the valley will lose their farms.",
+      "trigger": "People across the country have less money to spend. Buyers are paying less for crops. For the next two seasons, you earn 40% less for everything you sell. Some farmers may lose their farms.",
       "lobby": "Farm Bureau",
       "lobbyAsk": -40,
       "policies": [
@@ -394,7 +394,7 @@
         },
         {
           "pos": 40,
-          "name": "Let farmers agree on next year's price with buyers",
+          "name": "Let farmers agree on a price with buyers now",
           "immediate": "While prices are low, you can make a deal with buyers to get 85% of the normal price for the next four seasons. If prices go back up before the four seasons end, you still get only 85%.",
           "drag": "None",
           "modifier": "unlockedActions: [forwardContract]",
@@ -453,7 +453,7 @@
         },
         {
           "pos": -80,
-          "name": "The government buys all crops at set prices",
+          "name": "The government buys crops at set prices",
           "immediate": "Prices stay where they were before the drop.",
           "drag": "You can sell only to the government, at a price that never goes up. Each season the government allows only a set number of sales, and that number changes every season. Sales over it earn no coins and don't count toward upgrades. Seed costs 50% more.",
           "modifier": "priceFixed: preCrash; sellViaBoard: true; quota",
@@ -488,7 +488,7 @@
     {
       "id": "Eminent domain",
       "title": "Land for a dam",
-      "trigger": "The county is building a dam on the river to make a new lake. The lake will give the towns down the river water all year. The plan runs right through your east fields.",
+      "trigger": "The county plans to build a dam that will create a lake. The lake will give towns down the river water all year. But it will cover the fields on the east side of your farm.",
       "lobby": "County Board",
       "lobbyAsk": -40,
       "policies": [
@@ -631,7 +631,7 @@
     {
       "id": "Overproduction",
       "title": "Too much of one crop",
-      "trigger": "Your farm had its best year ever. Now there's so much of your top crop for sale that its price has already dropped 25%. Other farmers say they can't sell their own crops because of you. They want the council to do something.",
+      "trigger": "Your farm had its best year ever. But there's now more of your top crop for sale than buyers want. Its price has dropped 25%. Other farmers blame you for their trouble selling crops. They want the council to act.",
       "lobby": "Growers' Association",
       "lobbyAsk": -40,
       "policies": [
@@ -801,7 +801,7 @@
       "key": "OBJ",
       "cardType": "Moral — rights",
       "premiseType": "moral_rights",
-      "argument": "You should own your part of the valley's water, just like you own your land. Then it's your choice to use it or sell it to a neighbor who wants to buy.",
+      "argument": "You have a right to your share of the valley's water, just as you own your land. No one should be allowed to pump away your share. You should choose whether to use it or sell it.",
       "explicitShift": 10,
       "conclusionPos": 80
     },
@@ -812,7 +812,7 @@
       "key": "LIB-P",
       "cardType": "Practical — efficiency (silent on standard)",
       "premiseType": "practical",
-      "argument": "Let every farm build its own well and pump as much as it wants. That's the fastest way to save crops that need lots of water, because no farm has to wait for someone else to decide.",
+      "argument": "A farm with its own well can reach water even when the supply runs low. Let every farm build a well to keep its crops safe in the next drought.",
       "explicitShift": 0,
       "conclusionPos": 40,
       "personaLabel": "Practical libertarian"
@@ -824,7 +824,7 @@
       "key": "LIB-M",
       "cardType": "Moral — common good (explicit)",
       "premiseType": "moral_common_good",
-      "argument": "It's best for everyone if every farm can build its own well. Then small farms can save their crops too, not just the big ones.",
+      "argument": "Big farms have wells, but small farms can be left without water. Let every farm build its own well. Then the whole valley gets water. That's best for everyone.",
       "explicitShift": -6,
       "conclusionPos": 40,
       "personaLabel": "Bleeding-heart libertarian"
@@ -836,7 +836,7 @@
       "key": "PRO-P",
       "cardType": "Practical — expertise",
       "premiseType": "practical",
-      "argument": "The scientists know how much water we can pump without running out. Their plan is a water tax that rises as a farm uses more, so farms pump less and the water lasts.",
+      "argument": "Scientists know how much water we can pump before it runs out. Follow their plan: tax farms more when they use more water. That will make the water last longer.",
       "explicitShift": 0,
       "conclusionPos": -40
     },
@@ -847,7 +847,7 @@
       "key": "PRO-M",
       "cardType": "Moral — positive right",
       "premiseType": "moral_positive_right",
-      "argument": "Every farm, rich or poor, has a right to water at a price it can afford. So the first water each farm uses should be taxed only a little, and the tax should rise as it uses more.",
+      "argument": "Every farm family, rich or poor, has a right to enough water. Keep the first gallons each farm uses cheap. Make farms that use the most water pay the most.",
       "explicitShift": -7,
       "conclusionPos": -40
     },
@@ -858,7 +858,7 @@
       "key": "SOC",
       "cardType": "Moral — collective justice",
       "premiseType": "moral_collective",
-      "argument": "This valley's water belongs to all of us, so we share it instead of selling it. Let's hand it out by what each farm needs and get through this drought together.",
+      "argument": "The water belongs to all of us. The whole valley comes first, so no farm should be allowed to pump it dry. Give each farm water based on how much it needs.",
       "explicitShift": -10,
       "conclusionPos": -80
     },
@@ -869,7 +869,7 @@
       "key": "OBJ",
       "cardType": "Moral — rights",
       "premiseType": "moral_rights",
-      "argument": "It's your farm, so you get to buy seed from any seller you like. If you pick risky seed and the crop dies, the loss is yours, because the choice was yours.",
+      "argument": "You have a right to buy seed from any seller you trust. But if your seed spreads disease to a neighbor's crops, you should pay for the damage.",
       "explicitShift": 10,
       "conclusionPos": 80
     },
@@ -880,7 +880,7 @@
       "key": "LIB-P",
       "cardType": "Practical — efficiency (silent on standard)",
       "premiseType": "practical",
-      "argument": "Farmers will pay more for seed with a 'checked safe' label. So sellers will want the label because it makes them more money, and safe seed will sell more than bad seed.",
+      "argument": "Buyers pay more for seed they trust. Let sellers add a 'checked safe' label. Sellers will want the label to win buyers, so safe seed will sell better than bad seed.",
       "explicitShift": 0,
       "conclusionPos": 40,
       "personaLabel": "Practical libertarian"
@@ -892,7 +892,7 @@
       "key": "LIB-M",
       "cardType": "Moral — common good (explicit)",
       "premiseType": "moral_common_good",
-      "argument": "It's best for everyone if seed sellers can add a 'checked safe' label. Then every farm, big or small, can tell which seed is safe and buy what it can pay for.",
+      "argument": "Let sellers add a 'checked safe' label. Farmers can then spot safe seed and keep the valley's fields healthy. That's best for everyone.",
       "explicitShift": -6,
       "conclusionPos": 40,
       "personaLabel": "Bleeding-heart libertarian"
@@ -904,7 +904,7 @@
       "key": "PRO-P",
       "cardType": "Practical — expertise",
       "premiseType": "practical",
-      "argument": "The county's seed experts can find the disease before it spreads. Their tests show that the fastest way to stop it is to check every farm's seed and make farms get a permit to plant.",
+      "argument": "The county's seed experts can find the disease before it spreads. They say every farm's seed should be tested. Farms should also need a permit, or official permission, to plant.",
       "explicitShift": 0,
       "conclusionPos": -40
     },
@@ -915,7 +915,7 @@
       "key": "PRO-M",
       "cardType": "Moral — positive right",
       "premiseType": "moral_positive_right",
-      "argument": "Every family in the valley, rich or poor, has a right to a safe harvest. So every farm is owed a seed test, and no farm may plant until its seed passes and the farm has a permit.",
+      "argument": "Every farm family has a right to seed that won't make its crops sick. Test every farm's seed. Make farms get a permit, or official permission, before they plant.",
       "explicitShift": -7,
       "conclusionPos": -40
     },
@@ -926,7 +926,7 @@
       "key": "SOC",
       "cardType": "Moral — collective justice",
       "premiseType": "moral_collective",
-      "argument": "The food we grow belongs to all of us, so we should protect it together. One valley seed board should give every farm the same free seed and choose what each farm plants.",
+      "argument": "The food we grow belongs to all of us. The whole valley comes first. One seed board should give every farm the same free seed and decide what we plant.",
       "explicitShift": -10,
       "conclusionPos": -80
     },
@@ -937,7 +937,7 @@
       "key": "OBJ",
       "cardType": "Moral — rights",
       "premiseType": "moral_rights",
-      "argument": "Your crop belongs to you, so you can sell it at any price you and a buyer both choose. If the council leaves prices alone, you decide whether to sell now, wait, or grow something else.",
+      "argument": "Your crops belong to you. You have a right to sell at a price you and a buyer agree on. The council should leave prices alone.",
       "explicitShift": 10,
       "conclusionPos": 80
     },
@@ -948,7 +948,7 @@
       "key": "LIB-P",
       "cardType": "Practical — efficiency (silent on standard)",
       "premiseType": "practical",
-      "argument": "Prices are down 40%, and no one knows for how long. If farmers can agree on next year's price with buyers now, each farm knows what it will earn, so fewer farms run out of coins.",
+      "argument": "Prices just fell 40%. Farms need a price they can count on to plan ahead. Let farmers agree on a price with buyers now, so they know what they'll earn for the next year.",
       "explicitShift": 0,
       "conclusionPos": 40,
       "personaLabel": "Practical libertarian"
@@ -960,7 +960,7 @@
       "key": "LIB-M",
       "cardType": "Moral — common good (explicit)",
       "premiseType": "moral_common_good",
-      "argument": "It is best for everyone if farmers can agree on next year's price with buyers now. Shoppers know what food will cost, and farmers know what they will earn.",
+      "argument": "When small farms close, the whole valley loses food and jobs. Let farmers agree on a steady price with buyers now. That's best for everyone.",
       "explicitShift": -6,
       "conclusionPos": 40,
       "personaLabel": "Bleeding-heart libertarian"
@@ -972,7 +972,7 @@
       "key": "PRO-P",
       "cardType": "Practical — expertise",
       "premiseType": "practical",
-      "argument": "Experts at the county farm office have a plan. A tax on every harvest should pay to hold prices at 90% of the old price, and their numbers show this saves the most farms.",
+      "argument": "The county's farm experts have a plan to save the most farms. Tax every harvest to help farmers get 90% of the old price.",
       "explicitShift": 0,
       "conclusionPos": -40
     },
@@ -983,7 +983,7 @@
       "key": "PRO-M",
       "cardType": "Moral — positive right",
       "premiseType": "moral_positive_right",
-      "argument": "Every farmer has a right to earn enough for food and a home, even when prices fall. So a tax on every harvest should pay for a valley fund that keeps crop prices from falling too far.",
+      "argument": "Every farmer has a right to enough money for food and a home, even in a bad year. Tax every harvest to keep crop prices from falling too far.",
       "explicitShift": -7,
       "conclusionPos": -40
     },
@@ -994,7 +994,7 @@
       "key": "SOC",
       "cardType": "Moral — collective justice",
       "premiseType": "moral_collective",
-      "argument": "The food we grow belongs to all of us, so every farm should get the same fair deal. The government should buy every crop at the old price, from before the drop.",
+      "argument": "The whole valley comes first. The government should buy our crops at the price from before the drop. Then all farms get the same deal.",
       "explicitShift": -10,
       "conclusionPos": -80
     },
@@ -1005,7 +1005,7 @@
       "key": "OBJ",
       "cardType": "Moral — rights",
       "premiseType": "moral_rights",
-      "argument": "The county should put the dam and the lake on land it already owns. You own your fields, and nobody has the right to take them, even for a good reason.",
+      "argument": "You have a right to keep your land. The county can't take it just because it has a good reason. It should build on land it already owns.",
       "explicitShift": 10,
       "conclusionPos": 80
     },
@@ -1016,7 +1016,7 @@
       "key": "LIB-P",
       "cardType": "Practical — efficiency (silent on standard)",
       "premiseType": "practical",
-      "argument": "The county should buy only from owners who want to sell, and pay a bit more than the land is worth. Owners who like that price say yes quickly, so work on the dam can start sooner.",
+      "argument": "The county should buy only from owners who want to sell. Offer a little more than the land is worth. Owners will say yes faster, so work on the dam can start sooner.",
       "explicitShift": 0,
       "conclusionPos": 40,
       "personaLabel": "Practical libertarian"
@@ -1028,7 +1028,7 @@
       "key": "LIB-M",
       "cardType": "Moral — common good (explicit)",
       "premiseType": "moral_common_good",
-      "argument": "The county should buy only from families who want to sell, because that's best for everyone. Families who sell get a good price, and families who stay keep farming.",
+      "argument": "The valley needs the lake, but it also needs its farms. The county should buy only from owners who want to sell. That's best for everyone.",
       "explicitShift": -6,
       "conclusionPos": 40,
       "personaLabel": "Bleeding-heart libertarian"
@@ -1040,7 +1040,7 @@
       "key": "PRO-P",
       "cardType": "Practical — expertise",
       "premiseType": "practical",
-      "argument": "The county's engineers measured the river, and their numbers show which land the lake needs and what to pay for it. The county should follow their plan, take that land and pay half price.",
+      "argument": "The county's engineers have worked out which land the lake needs and what to pay. Follow their plan: take that land and pay the owners half its value.",
       "explicitShift": 0,
       "conclusionPos": -40
     },
@@ -1051,7 +1051,7 @@
       "key": "PRO-M",
       "cardType": "Moral — positive right",
       "premiseType": "moral_positive_right",
-      "argument": "Every family down the river has a right to water all year, and the farmer is owed something for the land. So the county should take the land the lake needs and pay half price.",
+      "argument": "Every family down the river has a right to water all year. The county should take the land needed for the lake. Pay the owners half what their land is worth.",
       "explicitShift": -7,
       "conclusionPos": -40
     },
@@ -1062,7 +1062,7 @@
       "key": "SOC",
       "cardType": "Moral — collective justice",
       "premiseType": "moral_collective",
-      "argument": "The land in this valley belongs to all of us, not just the family that farms it. So the county should take the best of it for the lake and pay nothing.",
+      "argument": "The land belongs to all of us, not just the family that farms it. The whole valley comes first. The county should take the best land for the lake and pay nothing.",
       "explicitShift": -10,
       "conclusionPos": -80
     },
@@ -1073,7 +1073,7 @@
       "key": "OBJ",
       "cardType": "Moral — rights",
       "premiseType": "moral_rights",
-      "argument": "It's your land and your crop, and you chose to plant it. You're free to grow and sell as much as you want, so the council should make no new rules about it.",
+      "argument": "Your land and crops belong to you. You have a right to grow and sell as much as you want. The council should make no new rules.",
       "explicitShift": 10,
       "conclusionPos": 80
     },
@@ -1084,7 +1084,7 @@
       "key": "LIB-P",
       "cardType": "Practical — efficiency (silent on standard)",
       "premiseType": "practical",
-      "argument": "When there's too much of one crop, its price drops. If some farmers choose to team up and grow less of it, the price goes back up fast, and they could earn 15% more for their crop.",
+      "argument": "Growing less of this crop will push its price back up. Let farmers choose to team up and grow less. They can earn 15% more for the crop they sell.",
       "explicitShift": 0,
       "conclusionPos": 40,
       "personaLabel": "Practical libertarian"
@@ -1096,7 +1096,7 @@
       "key": "LIB-M",
       "cardType": "Moral — common good (explicit)",
       "premiseType": "moral_common_good",
-      "argument": "Farmers who join a group to grow less get a better price, and farmers who don't join keep growing plenty of food for families. That's best for everyone.",
+      "argument": "The whole valley does better when farms stay open. Let farmers choose to join a group that grows less of this crop for a better price. That's best for everyone.",
       "explicitShift": -6,
       "conclusionPos": 40,
       "personaLabel": "Bleeding-heart libertarian"
@@ -1108,7 +1108,7 @@
       "key": "PRO-P",
       "cardType": "Practical — expertise",
       "premiseType": "practical",
-      "argument": "The county farm office keeps track of how much of each crop people buy. Its experts should use those numbers to set how much each farm plants and sells, so prices stay steady.",
+      "argument": "The county's farm experts know how much food people buy. Let them set limits on how much each farm plants and sells. That will keep prices steady.",
       "explicitShift": 0,
       "conclusionPos": -40
     },
@@ -1119,7 +1119,7 @@
       "key": "PRO-M",
       "cardType": "Moral — positive right",
       "premiseType": "moral_positive_right",
-      "argument": "Every farm family is owed a fair chance to sell its crop. The county farm office should set a planting limit for each farm, so every farm can find buyers.",
+      "argument": "Every farm family has a right to earn enough to live on. Limit how much each farm plants and sells. Then every farm gets a turn to sell.",
       "explicitShift": -7,
       "conclusionPos": -40
     },
@@ -1130,7 +1130,7 @@
       "key": "SOC",
       "cardType": "Moral — collective justice",
       "premiseType": "moral_collective",
-      "argument": "Ban this crop. And when any farm grows more food than the average farm, the extra belongs to all of us, and we share it equally.",
+      "argument": "The whole valley comes first. Ban this crop. When a farm earns more for a crop than the average farm, the valley should take the extra money.",
       "explicitShift": -10,
       "conclusionPos": -80
     }
@@ -1170,20 +1170,20 @@
       "moral_rights": "Your rights",
       "practical": "What works",
       "moral_common_good": "What's best for everyone",
-      "moral_positive_right": "People are owed a share",
+      "moral_positive_right": "Everyone is owed the basics",
       "moral_collective": "The group comes first"
     },
     "answer": {
       "moral_rights": "You stood up for your rights. You said the choice is yours to make. The council heard both sides, and you won that argument.",
       "practical": "You showed your plan would work. But you never said why it was right. So the council heard only one argument about right and wrong. It was the one for more control.",
-      "moral_common_good": "You argued about what's best for everyone. The other side said more control is what's best for everyone. On that question, the council sided with more control.",
+      "moral_common_good": "You argued about what's best for everyone. The other side said more control is best for the whole valley, so they beat you on your own idea.",
       "moral_positive_right": "You argued for more control yourself.",
       "moral_collective": "You argued for more control yourself."
     },
     "answerPast": {
       "moral_rights": "You stood up for your rights.",
       "practical": "You said your plan would work. But you never said why it was right.",
-      "moral_common_good": "You argued about what's best for everyone, and on that question the council sided with more control.",
+      "moral_common_good": "You argued about what's best for everyone, and the other side beat you on that idea.",
       "moral_positive_right": "You argued for more control yourself.",
       "moral_collective": "You argued for more control yourself."
     },

@@ -123,10 +123,10 @@ All rules here name the top crop chosen when the crisis fired.
 | Position | Policy | On the farm |
 | --- | --- | --- |
 | +80 | Leave prices alone | Only the crash. |
-| +40 | Let farmers agree on next year's price with buyers | During the crash's two seasons, summer and fall, the farmhouse offers to lock in 85% for 4 seasons. While the lock runs, every crop, fruit, egg, milk and wool sale is at 85%, whatever prices do. One lock at a time. |
+| +40 | Let farmers agree on a price with buyers now | During the crash's two seasons, summer and fall, the farmhouse offers to lock in 85% for 4 seasons. While the lock runs, every crop, fruit, egg, milk and wool sale is at 85%, whatever prices do. One lock at a time. |
 | 0 | Loans that farmers pay back later | A loan of 100 coins or 20 per plot, whichever is more. It is repaid in four equal parts at the next four End turns. |
 | −40 | A harvest tax pays to hold prices up | The crash cuts prices to 90% instead of 60%. From now on, 10% of every crop, fruit, egg, milk and wool sale goes to the relief fund. |
-| −80 | The government buys all crops at set prices | No crash. Each crop's sale value is frozen at its value when the policy passed, and no multiplier lifts it higher. Each season allows only so many sales (`boardQuota`): 3 or one per two plots, rounded up, whichever is more, times 50%, 75%, 100% or 125%, picked afresh each season, rounded down, at least 1. Sales over it earn nothing and don't count as harvests. Seed costs 1.5×. |
+| −80 | The government buys crops at set prices | No crash. Each crop's sale value is frozen at its value when the policy passed, and no multiplier lifts it higher. Each season allows only so many sales (`boardQuota`): 3 or one per two plots, rounded up, whichever is more, times 50%, 75%, 100% or 125%, picked afresh each season, rounded down, at least 1. Sales over it earn nothing and don't count as harvests. Seed costs 1.5×. |
 
 ## Harms
 
