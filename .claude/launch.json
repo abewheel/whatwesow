@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "crisis-simulator",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [".claude/serve-simulator.py"],
+      "port": 5181
+    },
+    {
+      "name": "review-pages",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "5182", "--bind", "127.0.0.1", "--directory", "."],
+      "port": 5182
+    }
+  ]
+}
