@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roosevelt's Rising Tax</title>
+<style>
+:root {
+  --bg: #faf8f4; --panel: #ffffff; --ink: #1f1d1a; --muted: #6b665e; --line: #e4dfd6; --accent: #3d5a4a;
+  --p0b: #9a9387; --pm40b: #9d84bd;
+  --callout: #fbf3df; --add: #dcefe4; --add-ink: #1d4d36; --bad: #b0412e; --rec: #eef6f1;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #171614; --panel: #201f1c; --ink: #ece8e1; --muted: #a39d93; --line: #35322d; --accent: #9cc7b3;
+    --p0b: #8a8378; --pm40b: #8b73ad;
+    --callout: #2e2818; --add: #1f3a2d; --add-ink: #bfe6cf; --bad: #ef8a76; --rec: #1c2a23;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #171614; --panel: #201f1c; --ink: #ece8e1; --muted: #a39d93; --line: #35322d; --accent: #9cc7b3;
+  --p0b: #8a8378; --pm40b: #8b73ad;
+  --callout: #2e2818; --add: #1f3a2d; --add-ink: #bfe6cf; --bad: #ef8a76; --rec: #1c2a23;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+main { max-width: 820px; margin: 0 auto; padding: 32px 16px 80px; }
+h1 { font-size: 30px; line-height: 1.2; margin: 0 0 6px; letter-spacing: -0.01em; text-wrap: balance; }
+h2 { font-size: 21px; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+p { margin: 0 0 10px; }
+.lede { color: var(--muted); margin-bottom: 18px; max-width: 70ch; }
+.key { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; font-size: 15px; display: grid; gap: 8px; }
+.key p { margin: 0; }
+.kicker { text-transform: uppercase; letter-spacing: 0.06em; font-size: 12px; font-weight: 600; color: var(--muted); margin: 0 0 2px; }
+.tag { font-size: 14px; color: var(--muted); margin: 2px 0 0; }
+del { color: var(--bad); text-decoration: line-through; text-decoration-thickness: 2px; }
+ins { text-decoration: none; background: var(--add); color: var(--add-ink); border-radius: 3px; padding: 0 2px; }
+.item, .block { margin-top: 40px; padding-top: 22px; border-top: 2px solid var(--ink); }
+.item-head { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 14px; }
+.item-head > div { min-width: 0; }
+.num { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: var(--bg); background: var(--p0b); }
+.item.pm40 .num { background: var(--pm40b); }
+.label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; color: var(--muted); margin: 16px 0 4px; }
+.line { font-size: 17px; margin: 0 0 6px; max-width: 70ch; }
+.count { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; margin: 0 0 6px; }
+.game { background: var(--callout); border-radius: 8px; padding: 10px 14px; font-size: 15px; margin-top: 14px; }
+.opts { display: grid; gap: 10px; margin: 14px 0 10px; }
+.opt { display: block; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; cursor: pointer; }
+.opt.rec { background: var(--rec); }
+.opt:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.opt:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.opt-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-bottom: 4px; }
+.opt-head input { margin: 0; width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
+.opt .line { font-size: 16px; margin-top: 6px; }
+.changes { margin: 8px 0 2px; padding-left: 20px; font-size: 15px; color: var(--muted); }
+.changes li { margin: 4px 0; }
+.changes b { color: var(--ink); }
+.badge { font-size: 12px; font-weight: 600; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 8px; }
+.why { font-size: 15px; color: var(--muted); max-width: 72ch; }
+.why b { color: var(--ink); }
+details { font-size: 15px; color: var(--muted); margin: 4px 0 8px; }
+summary { cursor: pointer; min-height: 32px; }
+details .line { font-size: 15px; }
+.block ul { padding-left: 20px; margin: 8px 0 0; }
+.block li { margin: 8px 0; max-width: 72ch; }
+.scroll { overflow-x: auto; margin: 12px 0 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; white-space: nowrap; }
+td.n, th.n { text-align: right; white-space: nowrap; }
+td.up { font-weight: 700; }
+.dim { color: var(--muted); font-size: 13px; }
+.scroll td:first-child { min-width: 150px; }
+.swipe { display: none; font-size: 13px; color: var(--muted); margin: 0 0 4px; }
+.picks { margin-top: 48px; padding: 16px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.picks textarea { width: 100%; min-height: 200px; font: 14px/1.5 ui-monospace, Menlo, monospace; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px; resize: vertical; }
+.picks button { font: inherit; margin-top: 8px; padding: 8px 16px; min-height: 40px; border-radius: 6px; border: 1px solid var(--ink); background: var(--ink); color: var(--bg); cursor: pointer; }
+.picks .done { margin-left: 10px; font-size: 14px; color: var(--muted); }
+@media (max-width: 600px) { h1 { font-size: 25px; } .line { font-size: 16px; } th, td { padding: 7px 8px; } .swipe { display: block; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">What We Sow · Council crises · Draft for review</p>
+  <h1>Roosevelt's rising tax</h1>
+  <p class="lede">Today Friedman's and Roosevelt's crisis taxes are both flat. This draft makes Roosevelt's a progressive (rising-rate) tax: it gets two rates, so a farm that sells a lot pays a bigger share. Nothing in the simulator or the game has changed.</p>
+  <div class="key">
+    <p><b>The proposal:</b> at Roosevelt's step (17 on the meter), the crisis tax takes today's rate from the first 4,000 coins a farm's harvests bring in over the four seasons. It takes 10 points more from every coin above 4,000.</p>
+    <p><b>Friedman's tax</b> (step 33) stays a flat 5%.</p>
+    <p><b>Under the line, Roosevelt's tax is still flat.</b> A farm that brings in under 4,000 coins pays 10%, 15% or 25%, as today. That is 2 to 5 times Friedman's 5%.</p>
+    <p><b>History:</b> Roosevelt's rising rates were on income, with many steps and a very high top rate that few people paid. The game uses two rates on harvest sales as a simple stand-in.</p>
+    <p><ins>Green</ins> marks new words. Pick an answer for each numbered question, then copy your picks at the bottom and paste them into the chat.</p>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th>Crisis</th><th>Roosevelt's tax today</th><th>Proposed</th></tr></thead>
+    <tbody>
+      <tr><td>Drought</td><td>15% of every coin</td><td>15% of the first 4,000 coins, then 25%</td></tr>
+      <tr><td>Crop disease</td><td>10% of every coin</td><td>10% of the first 4,000 coins, then 20%</td></tr>
+      <tr><td>Land for the town</td><td>10% of every coin</td><td>10% of the first 4,000 coins, then 20%</td></tr>
+      <tr><td>Too much of one crop</td><td>10% of every coin</td><td>10% of the first 4,000 coins, then 20%</td></tr>
+      <tr><td>Prices drop</td><td>25% of every coin</td><td>25% of the first 4,000 coins, then 35%</td></tr>
+    </tbody>
+  </table></div>
+
+<section class="item" id="way">
+  <header class="item-head"><span class="num">1</span><div><p class="kicker">Decision</p><h2>Which way should the tax rise?</h2><p class="tag">Three designers each worked out one way. A judge recomputed their numbers and merged the best parts into A.</p></div></header>
+  <div class="opts">
+<label class="opt rec" for="pick-way-A"><span class="opt-head"><input type="radio" name="pick-way" id="pick-way-A" value="A" checked><b>A. Two rates and one line</b><span class="badge">Recommended</span></span><p class="line">For the next four seasons, the council takes a share of the coins from every harvest you sell. It takes 15% of the first 4,000 of those coins in the four seasons, and 25% of every coin above 4,000. So a farm that sells a lot pays a bigger share.</p><p class="tag">Drought shown. Crop disease, Land and Too much: 10%, then 20%. Prices drop: 25%, then 35%.</p><ul class="changes"><li><b>Small farm:</b> pays what it pays today. A farm whose harvests bring in 510 coins never reaches the line: 77 coins in Drought.</li><li><b>Typical farm</b> (5,884 coins): pays 1,071 in Drought, which is 18.2%. Today it pays 883.</li><li><b>Big farm</b> (about 58,000 coins): pays 14,210, which is 24.3%. Today it pays 8,766.</li><li><b>Hardest part:</b> the game must count the coins a farm's harvests bring in after the vote, and show that count. And one fixed line can't fit the whole game: before about year 14 no ordinary farm reaches 4,000 coins, so the tax is flat then.</li><li><b>Why this one:</b> it is the only version that does all three: raises the percentage with sales, keeps Roosevelt's step at least as costly as today next to Friedman's, and keeps every help paid for as well as today. Below 4,000 coins it is still a flat tax.</li></ul></label>
+<label class="opt" for="pick-way-B"><span class="opt-head"><input type="radio" name="pick-way" id="pick-way-B" value="B"><b>B. Three farm sizes, by plots</b></span><p class="line">A bigger farm pays a bigger part. The council counts your plots once, today. A farm with fewer than 15 plots pays 10% of the coins from every harvest it sells. A farm with 15 to 29 plots pays 15%. A farm with 30 plots or more pays 20%.</p><p class="tag">Drought shown.</p><ul class="changes"><li><b>Small farm:</b> pays 5 points less than today (Drought: 51 coins, not 77). In Crop disease, Land and Too much it pays 5%, the same as Friedman's tax.</li><li><b>Typical farm</b> (24 plots): pays exactly today's tax, however much it sells.</li><li><b>Big farm</b> (60 plots): pays 5 points more (Drought: 11,688 coins, 20%).</li><li><b>Hardest part:</b> plots are not sales. Farms differ about 5 times in plots but about 115 times in sales. A farm with 30 empty plots would pay a higher rate than a 24-plot farm that sells far more. The rate also jumps on every coin when a farm buys plot 15 or plot 30.</li><li><b>Why not:</b> it is the clearest to read and the cheapest to build, but it taxes land. It is not the "sell more, pay a higher percentage" tax you asked for.</li></ul></label>
+<label class="opt" for="pick-way-C"><span class="opt-head"><input type="radio" name="pick-way" id="pick-way-C" value="C"><b>C. The first 500 coins each season are tax-free</b></span><p class="line">In each of the next four seasons, the first 500 coins from the harvests you sell are tax-free. The council takes 15% of the coins over 500. The more you sell in a season, the bigger the share you pay.</p><p class="tag">Drought shown.</p><ul class="changes"><li><b>Small farm:</b> pays no crisis tax at all, in any crisis. Roosevelt's step then costs it less than Friedman's in all five crises.</li><li><b>Big farm:</b> pays almost today's flat rate (Drought 14.5%). Prices drop is the exception: its rate must rise to 35% to pay for the help.</li><li><b>Hardest part:</b> small farms pay nothing, which breaks the order of the steps. The share a farm pays still rises with its sales (from 0% toward 15%), but there is only one rate above the line, not rising steps. It needs the same coin count as A.</li><li><b>Why not:</b> one flat rate above a tax-free amount is the income tax Friedman proposed in <i>Capitalism and Freedom</i> (1962). So the two cards would look alike, which defeats the reason for this change.</li></ul></label>
+<label class="opt" for="pick-way-keep"><span class="opt-head"><input type="radio" name="pick-way" id="pick-way-keep" value="keep"><b>Keep both taxes flat</b></span><p class="why">My own addition, not the panel's. Nothing changes in the rules. I would only reword Roosevelt's cards so "the more a farm sells, the more it pays" stops sounding like a rising rate.</p></label>
+  </div>
+  <details><summary>How the panel scored them (each out of 10)</summary>
+  <div class="scroll"><table>
+    <thead><tr><th>Design</th><th class="n">True to Roosevelt</th><th class="n">Clear to a child</th><th class="n">Easy to build</th><th class="n">Order and budget</th><th class="n">Differs from Friedman</th><th class="n">Total</th></tr></thead>
+    <tbody>
+<tr><td>Option A: two rates, one 4,000-coin line counted once over the four seasons, today's rate kept as the low rate</td><td class="n">8</td><td class="n">7</td><td class="n">5</td><td class="n">8</td><td class="n">8</td><td class="n"><b>36</b></td></tr>
+<tr><td>The first designer's draft (A was built from it): two rates at a 1,000-coin line counted each season (Drought 10% then 20%, three crises 10% then 15%, Prices drop 20% then 30%)</td><td class="n">8</td><td class="n">5</td><td class="n">3</td><td class="n">6</td><td class="n">7</td><td class="n"><b>29</b></td></tr>
+<tr><td>Option B: three farm sizes by plots owned (5 points less under 15 plots, 5 points more from 30 plots)</td><td class="n">4</td><td class="n">9</td><td class="n">9</td><td class="n">5</td><td class="n">5</td><td class="n"><b>32</b></td></tr>
+<tr><td>Option C: first 500 coins each season tax-free, one rate above (Prices drop raised to 35%)</td><td class="n">4</td><td class="n">8</td><td class="n">5</td><td class="n">2</td><td class="n">3</td><td class="n"><b>22</b></td></tr>
+    </tbody>
+  </table></div>
+  <p class="why">Option A as scored said every farm pays more than under Friedman. A checker showed that is too strong: the true claim is "the order is the same as today". The page below uses the corrected wording.</p>
+  </details>
+</section>
+
+<section class="block" id="farms">
+  <p class="kicker">Option A in numbers</p>
+  <h2>What farms would pay</h2>
+  <p class="why">Coins are for the four seasons the tax lasts. Bold marks a bill that goes up. The sales figures come from test bots (computer-played farms), not real players.</p>
+  <p class="swipe">Swipe the table sideways to see every column.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Farm</th><th class="n">Harvests bring in</th><th class="n">Friedman's 5%</th><th class="n">Roosevelt today</th><th class="n">Roosevelt, option A</th><th class="n">Share</th></tr></thead>
+    <tbody>
+<tr><td><b>Typical farm</b><br><span class="dim">Drought, year 2</span><br><span class="dim">This step can't pass this early with default settings.</span></td><td class="n">104</td><td class="n">5</td><td class="n">16</td><td class="n">16</td><td class="n">15%</td></tr>
+<tr><td><b>Small farm</b><br><span class="dim">Drought, year 18</span><br><span class="dim">Never reaches the line.</span></td><td class="n">510</td><td class="n">25.5</td><td class="n">77</td><td class="n">77</td><td class="n">15%</td></tr>
+<tr><td><b>Typical farm</b><br><span class="dim">Drought, year 18</span></td><td class="n">5,884</td><td class="n">294</td><td class="n">883</td><td class="n up">1,071</td><td class="n">18.2%</td></tr>
+<tr><td><b>Big farm</b><br><span class="dim">Drought, year 18</span></td><td class="n">58,440</td><td class="n">2,922</td><td class="n">8,766</td><td class="n up">14,210</td><td class="n">24.3%</td></tr>
+<tr><td><b>Typical farm</b><br><span class="dim">Prices drop, year 22</span><br><span class="dim">Sales counted at the held-up prices. Under Friedman's step prices are not held up, so his 5% is taken from lower sales.</span></td><td class="n">7,076</td><td class="n">297</td><td class="n">1,769</td><td class="n up">2,076</td><td class="n">29.3%</td></tr>
+<tr><td><b>Big farm</b><br><span class="dim">Prices drop, year 22</span><br><span class="dim">Sales counted at the held-up prices. Under Friedman's step prices are not held up, so his 5% is taken from lower sales.</span></td><td class="n">44,603</td><td class="n">1,811</td><td class="n">11,151</td><td class="n up">15,211</td><td class="n">34.1%</td></tr>
+<tr><td><b>Small farm</b><br><span class="dim">Land for the town, year 26</span></td><td class="n">510</td><td class="n">25.5</td><td class="n">51</td><td class="n">51</td><td class="n">10%</td></tr>
+<tr><td><b>Typical farm</b><br><span class="dim">Too much of one crop, year 30</span><br><span class="dim">Before this step's own sales limit, so the real bill is lower.</span></td><td class="n">12,984</td><td class="n">649</td><td class="n">1,298</td><td class="n up">2,197</td><td class="n">16.9%</td></tr>
+<tr><td><b>Big farm</b><br><span class="dim">Crop disease, year 38</span></td><td class="n">58,560</td><td class="n">2,928</td><td class="n">5,856</td><td class="n up">11,312</td><td class="n">19.3%</td></tr>
+    </tbody>
+  </table></div>
+  <p class="label">The same rule on three round numbers</p>
+  <p class="swipe">Swipe the table sideways to see every column.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Tax</th><th class="n">Brings in 500</th><th class="n">Brings in 6,000</th><th class="n">Brings in 40,000</th></tr></thead>
+    <tbody>
+<tr><td><b>Drought</b><br><span class="dim">15%, then 25%</span></td><td class="n">75<br><span class="dim">15%</span></td><td class="n">1,100<br><span class="dim">about 18%</span></td><td class="n">9,600<br><span class="dim">24%</span></td></tr>
+<tr><td><b>Crop disease, Land for the town, Too much of one crop</b><br><span class="dim">10%, then 20%</span></td><td class="n">50<br><span class="dim">10%</span></td><td class="n">800<br><span class="dim">about 13%</span></td><td class="n">7,600<br><span class="dim">19%</span></td></tr>
+<tr><td><b>Prices drop</b><br><span class="dim">25%, then 35%</span></td><td class="n">125<br><span class="dim">25%</span></td><td class="n">1,700<br><span class="dim">about 28%</span></td><td class="n">13,600<br><span class="dim">34%</span></td></tr><tr><td><b>Friedman's tax, any crisis</b><br><span class="dim">flat 5%</span></td><td class="n">25<br><span class="dim">5%</span></td><td class="n">300<br><span class="dim">5%</span></td><td class="n">2,000<br><span class="dim">5%</span></td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><b>How to read it:</b> in Drought, a farm that brings in 6,000 coins pays 15% of the first 4,000 (600 coins) plus 25% of the other 2,000 (500 coins). That is 1,100 coins, or about 18%.</li>
+    <li><b>Friedman's floor rarely pays.</b> It pays only farms that bring in under 100 coins in the four seasons. From year 10 on, no test farm sells that little, so in practice his tax is a plain flat 5%.</li>
+    <li><b>A typical farm could sell about half as much, or a quarter more.</b> Across three test bots it brings in 3,096 to 7,404 coins around year 18. So its Drought share under option A could be anywhere from 15% (under the line) to 19.6%.</li>
+  </ul>
+</section>
+
+<section class="block" id="texts">
+  <p class="kicker">Option A in words</p>
+  <h2>The new text, crisis by crisis</h2>
+  <p class="why">Only the tax sentences change. What each tax pays for stays the same. Friedman's cards and policies are untouched.</p>
+</section>
+<section class="item pm40" id="text-1">
+  <header class="item-head"><div><p class="kicker">Roosevelt's step (17 on the meter)</p><h2>Drought</h2><p class="tag">Today: 15% flat. Proposed: 15% of the first 4,000 coins, then 25% above that.</p></div></header>
+  <p class="label">Roosevelt's card</p>
+  <p class="line">Let farms keep their wells and buy and sell water. But in a drought, the cost of water should be shared fairly. Every crop needs water, so farms that run short of water shouldn't be the only ones who pay that cost. So let a tax on every harvest sold pay part of the price of water. That help should go to any farm, rich or poor, that must buy water. <ins>Yes, a farm that sells a lot pays a bigger share of its coins.</ins> <ins>But it can spare more, and that is what makes the sharing fair.</ins></p><p class="count">Reading grade 3.5 (today 3.9)</p>
+  <details><summary>The card today</summary><p class="line">Let farms keep their wells and buy and sell water. But in a drought, the cost of water should be shared fairly. Every crop needs water, so farms that run short of water shouldn't be the only ones who pay that cost. So let a tax on every harvest sold pay part of the price of water. That help should go to any farm, rich or poor, that must buy water. <del>Yes, the more a farm sells, the more it pays, and that is what makes the sharing fair.</del></p></details>
+  <p class="label">What the council passes</p>
+  <p class="line">Courts make sure every water deal is kept. For the next four seasons, the council takes <ins>a share</ins> of the coins from every harvest you sell. <ins>It takes 15% of the first 4,000 of those coins in the four seasons, and 25% of every coin above 4,000.</ins> <ins>So a farm that sells a lot pays a bigger share.</ins> During this drought, when you buy water for a thirsty crop, the council pays 4 coins of the market price. You pay the other 12. Any farm gets this help, rich or poor.</p><p class="count">Reading grade 3.6 (today 2.9)</p>
+  <details><summary>The policy text today</summary><p class="line">Courts make sure every water deal is kept. For the next four seasons, the council takes <del>15%</del> of the coins from every harvest you sell. <del>The more you sell, the more you pay.</del> During this drought, when you buy water for a thirsty crop, the council pays 4 coins of the market price. You pay the other 12. Any farm gets this help, rich or poor.</p></details>
+  <p class="game"><b>Budget:</b> No farm pays less than today, so the water help is paid for as well as today. One gap from today stays: in a year-2 drought the tax is too small to pay for water on every plot. This step can't pass that early with default settings.</p>
+</section>
+<section class="item pm40" id="text-2">
+  <header class="item-head"><div><p class="kicker">Roosevelt's step (17 on the meter)</p><h2>Crop disease</h2><p class="tag">Today: 10% flat. Proposed: 10% of the first 4,000 coins, then 20% above that.</p></div></header>
+  <p class="label">Roosevelt's card</p>
+  <p class="line">Safe seed should be shared fairly, with every farm family, rich or poor. So let the county check every seller's seed, and let a tax on every harvest help pay for it. <ins>A farm that sells a lot should pay a bigger share of its coins, because it can spare more.</ins> Yes, every farm needs a permit to plant and must switch crops on each plot. And treated seed costs more and grows 10% less. But safe seed then reaches every field, not just farms that can pay more.</p><p class="count">Reading grade 4.5 (today 3.9)</p>
+  <details><summary>The card today</summary><p class="line">Safe seed should be shared fairly, with every farm family, rich or poor. So let the county check every seller's seed, and let a tax on every harvest help pay for it. <del>The more a farm sells, the more it pays.</del> Yes, every farm needs a permit to plant and must switch crops on each plot. And treated seed costs more and grows 10% less. But safe seed then reaches every field, not just farms that can pay more.</p></details>
+  <p class="label">What the council passes</p>
+  <p class="line">The county now checks every seller's seed. Checked seed costs about a quarter more, to pay the seed checkers. For the next four seasons, a tax takes <ins>a share</ins> of the coins from every harvest you sell. <ins>It takes 10% of the first 4,000 of those coins in the four seasons, and 20% of every coin above 4,000.</ins> <ins>So a farm that sells a lot pays a bigger share.</ins> The tax pays to run the county's permit office. With every farm's seed checked, the disease can't come back to your fields. You don't need a permit this season. Your lost crop isn't blocked, so you can plant it again in its next planting season.</p><p class="count">Reading grade 3.9 (today 3.4)</p>
+  <details><summary>The policy text today</summary><p class="line">The county now checks every seller's seed. Checked seed costs about a quarter more, to pay the seed checkers. For the next four seasons, a tax takes <del>10%</del> of the coins from every harvest you sell. The tax pays to run the county's permit office. <del>The more you sell, the more you pay.</del> With every farm's seed checked, the disease can't come back to your fields. You don't need a permit this season. Your lost crop isn't blocked, so you can plant it again in its next planting season.</p></details>
+  <p class="game"><b>Budget:</b> This tax runs the county's permit office. It pays no coins to farms, so there is no budget to test.</p>
+</section>
+<section class="item pm40" id="text-3">
+  <header class="item-head"><div><p class="kicker">Roosevelt's step (17 on the meter)</p><h2>Land for the town</h2><p class="tag">Today: 10% flat. Proposed: 10% of the first 4,000 coins, then 20% above that.</p></div></header>
+  <p class="label">Roosevelt's card</p>
+  <p class="line">Every family in a growing town, rich or poor, should get a fair share of room. Room shouldn't go only to the families who can pay the most. So the county should take the land its plan needs. And a tax on every harvest sold should help pay the owner full price. <ins>A farm that sells a lot should pay a bigger share of its coins, because it can spare more.</ins> Yes, a farm may lose fields it wanted to keep, but then the town's room is shared fairly.</p><p class="count">Reading grade 4.1 (today 3.4)</p>
+  <details><summary>The card today</summary><p class="line">Every family in a growing town, rich or poor, should get a fair share of room. Room shouldn't go only to the families who can pay the most. So the county should take the land its plan needs. And a tax on every harvest sold should help pay the owner full price. <del>The more a farm sells, the more it pays.</del> Yes, a farm may lose fields it wanted to keep, but then the town's room is shared fairly.</p></details>
+  <p class="label">What the council passes</p>
+  <p class="line">The county takes 6 plots from all over your farm, wherever its plan needs them. The county pays you what the plots are worth. Most of those coins come from the families who buy the new homes. The rest come from a tax. For the next four seasons, the tax takes <ins>a share</ins> of the coins from every harvest you sell. <ins>It takes 10% of the first 4,000 of those coins in the four seasons, and 20% of every coin above 4,000.</ins> <ins>So a farm that sells a lot pays a bigger share.</ins> Your farm's other plots are now part of the town's plan, so the county has to approve what you build.</p><p class="count">Reading grade 3.6 (today 2.9)</p>
+  <details><summary>The policy text today</summary><p class="line">The county takes 6 plots from all over your farm, wherever its plan needs them. The county pays you what the plots are worth. Most of those coins come from the families who buy the new homes. The rest come from a tax. For the next four seasons, the tax takes <del>10%</del> of the coins from every harvest you sell. <del>The more you sell, the more you pay.</del> Your farm's other plots are now part of the town's plan, so the county has to approve what you build.</p></details>
+  <p class="game"><b>Budget:</b> The tax pays the part of the land price that the home buyers don't. The text gives no split, so nothing can be tested. The tax collects at least as much as today.</p>
+</section>
+<section class="item pm40" id="text-4">
+  <header class="item-head"><div><p class="kicker">Roosevelt's step (17 on the meter)</p><h2>Too much of one crop</h2><p class="tag">Today: 10% flat. Proposed: 10% of the first 4,000 coins, then 20% above that.</p></div></header>
+  <p class="label">Roosevelt's card</p>
+  <p class="line">Sales should be shared fairly. Every farm family, rich or poor, should get its turn to sell at a fair price. So let the council limit how much each farm plants and sells. And let a tax on every harvest keep prices up. <ins>A farm that sells a lot should pay a bigger share of its coins, because it can spare more.</ins> Yes, the council will destroy this crop on your extra plots, and your prices won't rise. But every farm keeps a place in the market.</p><p class="count">Reading grade 3.6 (today 3.1)</p>
+  <details><summary>The card today</summary><p class="line">Sales should be shared fairly. Every farm family, rich or poor, should get its turn to sell at a fair price. So let the council limit how much each farm plants and sells. And let a <del>10%</del> tax on every harvest keep prices up. <del>The more a farm sells, the more it pays.</del> Yes, the council will destroy this crop on your extra plots, and your prices won't rise. But every farm keeps a place in the market.</p></details>
+  <p class="label">What the council passes</p>
+  <p class="line">The council destroys your top crop on every plot after the first 5. From now on, the council limits how much each farm plants and sells, so every farm gets its turn. Starting now, the council also locks every crop at its normal price from before the drop. This fall, the council holds up your top crop's price, so your top crop sells for only 10% less than normal, not 25%. For the next four seasons, a tax takes <ins>a share</ins> of the coins from every harvest you sell and gives them to the council. <ins>It takes 10% of the first 4,000 of those coins in the four seasons, and 20% of every coin above 4,000.</ins> <ins>So a farm that sells a lot pays a bigger share.</ins></p><p class="count">Reading grade 5.7 (today 5.5)</p>
+  <details><summary>The policy text today</summary><p class="line">The council destroys your top crop on every plot after the first 5. From now on, the council limits how much each farm plants and sells, so every farm gets its turn. Starting now, the council also locks every crop at its normal price from before the drop. This fall, the council holds up your top crop's price, so your top crop sells for only 10% less than normal, not 25%. For the next four seasons, a tax takes <del>10%</del> of the coins from every harvest you sell and gives them to the council. <del>The more you sell, the more you pay.</del></p></details>
+  <p class="game"><b>Budget:</b> The price hold-up is small (about 28 coins for a small farm, by the designers' estimate) and stays covered. The card loses its &quot;10%&quot;, because the tax no longer has one rate. &quot;From now on&quot; and &quot;Starting now&quot; in this policy are about the planting limits and the price lock, not the tax, and were already there.</p>
+</section>
+<section class="item pm40" id="text-5">
+  <header class="item-head"><div><p class="kicker">Roosevelt's step (17 on the meter)</p><h2>Prices drop</h2><p class="tag">Today: 25% flat. Proposed: 25% of the first 4,000 coins, then 35% above that.</p></div></header>
+  <p class="label">Roosevelt's card</p>
+  <p class="line">Every farm family, rich or poor, should get a fair price for its work, even in a bad year. So a tax on every harvest should pay to keep crop prices from falling too far. Then prices drop only 25%, not 40%, for every farm. <ins>A farm that sells a lot should pay a bigger share of its coins, because it can spare more.</ins> That's a fair way to share a bad year.</p><p class="count">Reading grade 4.1 (today 3.3)</p>
+  <details><summary>The card today</summary><p class="line">Every farm family, rich or poor, should get a fair price for its work, even in a bad year. So a tax on every harvest should pay to keep crop prices from falling too far. Then prices drop only 25%, not 40%, for every farm. <del>The more a farm sells, the more it pays.</del> That's a fair way to share a bad year.</p></details>
+  <p class="label">What the council passes</p>
+  <p class="line">Your prices drop only 25%, not 40%. The same goes for every farm, big or small. The council pays for the difference. For the next four seasons, a tax takes <ins>a share</ins> of the coins from every harvest you sell and gives them to the council. <ins>It takes 25% of the first 4,000 of those coins in the four seasons, and 35% of every coin above 4,000.</ins> <ins>So a farm that sells a lot pays a bigger share.</ins></p><p class="count">Reading grade 3.5 (today 2.7)</p>
+  <details><summary>The policy text today</summary><p class="line">Your prices drop only 25%, not 40%. The same goes for every farm, big or small. The council pays for the difference. For the next four seasons, a tax takes <del>25%</del> of the coins from every harvest you sell and gives them to the council. <del>The more you sell, the more you pay.</del></p></details>
+  <p class="label">The worked example under this policy</p>
+  <p class="line">Say a crop would sell for 100 coins in a normal year. With no help, it sells for 60 coins while prices are low. With the council's help, it sells for 75 coins. But the tax takes about 19 of those coins. So you keep about 56 coins, which is less than with no help at all. <ins>That is for the first 4,000 coins your harvests bring in over the four seasons.</ins> <ins>Once your harvests have brought in more than 4,000 coins, the tax takes about 26 of the 75 coins.</ins> <ins>Then you keep only about 49 coins.</ins></p><p class="count">Reading grade 2.1. The first five sentences stay word for word.</p>
+  <p class="game"><b>Budget:</b> This is the tight budget, and it gets easier. Year 22, tax left after waste (1 coin in 4 of a crisis tax is lost on the way) against the cost of the help: small farm 76 against 63; typical farm 1,557 against 1,145; big farm 11,408 against 8,375 (today it is 12 short). A mid-size farm that sells only crops and stays under the line is 37 coins short of 590, as today. Summed over those three sample farms, 3,459 coins are left over after the help is paid for. Today 183 are.</p>
+</section>
+
+<section class="block" id="order">
+  <p class="kicker">Option A against the other steps</p>
+  <h2>Does each step still cost more?</h2>
+  <ul>
+    <li><b>Against Friedman's step (33): the order is exactly what it is today.</b> No farm pays less Roosevelt tax than today, and farms above the line pay more. Year-18 Drought: a small farm pays 77 coins against 25.5 under Friedman, a typical farm 1,071 against 294, a big farm 14,210 against 2,922.</li>
+    <li><b>Two thin spots from today stay.</b> In Too much of one crop, a small farm's money cost is about 23 coins against Friedman's 25.5, so only the planting rules keep the order. In Drought, a small farm that buys water for all 12 plots is only 3 coins worse off than under Friedman (28.5 against 25.5).</li>
+    <li><b>A year-2 Drought is back to front, as today.</b> A farm that buys water for every plot comes out ahead under Roosevelt (a typical farm is 4 coins ahead, against 5 coins behind under Friedman). This step can't pass that early with default settings.</li>
+    <li><b>Against Marx's step (0): rough sums say Roosevelt's still costs less.</b> Marx's losses last, and Roosevelt's tax ends after four seasons. The simulator can't test this directly, because Marx's steps have no harvest tax.</li>
+    <li><b>The one close case is Crop disease.</b> Roosevelt's step there costs less than Marx's whenever more than about 2 harvest years follow it (today: about 1.3). It only gets close if the game has a meeting in year 38 and also ends in year 40. The live game's last meeting is year 30, and the simulator never ends.</li>
+    <li><b>With the community tax added</b> (15%, 25%, 40% or 60% of every harvest you sell, set by the council's mood; none at 55 or higher): in a game of 8 meetings, the highest total on coins above the line is 60% (today 50%). In a 10-meeting game it reaches 65% in the year-34 Drought when the community tax is 40% (today 55%). Picking Roosevelt every time is one of those games.</li>
+    <li><b>Highest possible total: 95%</b> on coins above the line (Prices drop with the 60% community tax; today 85%). It needs a game of at least 14 meetings. It never passes 100%.</li>
+    <li><b>In the simulator's end report,</b> picking Roosevelt every time for 8 meetings gives an average share of 15.7% to 16.6%, and for 10 meetings 21.0% to 22.1%. That still sits between Friedman every time (11.9% and 14.6%) and Marx every time (20.3% to 20.9%, and 27.9% to 28.3%).</li>
+  </ul>
+</section>
+
+<section class="item" id="d-small">
+  <header class="item-head"><span class="num">2</span><div><p class="kicker">Decision</p><h2>Should small farms also pay less than today?</h2></div></header>
+  <p class="why">In the draft, no farm pays less than today. The change only adds tax on bigger sellers.</p>
+  <div class="opts">
+<label class="opt rec" for="pick-small-no"><span class="opt-head"><input type="radio" name="pick-small" id="pick-small-no" value="no" checked><b>No. Keep today's rate on the first 4,000 coins</b><span class="badge">Recommended</span></span><ul class="changes"><li>Small farms pay what they pay today.</li><li>Next to Friedman's step, the order stays exactly what it is today, and every budget is as good as today.</li><li>The Prices drop example stays true.</li><li>The cost: no one gets relief. The tax only goes up.</li></ul></label>
+<label class="opt" for="pick-small-yes"><span class="opt-head"><input type="radio" name="pick-small" id="pick-small-yes" value="yes"><b>Yes, in Drought and Prices drop: 10% then 20%, and 20% then 30%</b></span><ul class="changes"><li>Every farm that brings in under 8,000 coins in the four seasons pays less than today. Small farm: 51 coins, not 77, in Drought, and 81, not 101, in Prices drop. Typical farm: 777, not 883, and 1,723, not 1,769. Farms above 8,000 pay more.</li><li>This is the version that goes easier on small farms, which is the usual point of a progressive tax.</li><li>The order breaks for small farms. In Drought, a small farm that buys water for 7 or more crops pays up to 22.5 coins less than under Friedman. In Prices drop, a small farm ties Friedman's step.</li><li>A small farm's tax no longer covers its own help (short by 2 to 10 coins), so the text must add "Bigger farms pay the rest." Summed over a small, a typical and a big farm, the help is still paid for.</li><li>The Prices drop example must then say "the same as with no help" for the first 4,000 coins.</li></ul></label>
+  </div>
+  <p class="why"><b>Why the first one:</b> It makes the tax rise with sales without making the order against Friedman's step any worse than today. The kinder version can be added later by changing one number per crisis.</p>
+</section>
+<section class="item" id="d-step">
+  <header class="item-head"><span class="num">3</span><div><p class="kicker">Decision</p><h2>How much higher should the rate be above the line?</h2></div></header>
+  
+  <div class="opts">
+<label class="opt rec" for="pick-step-10"><span class="opt-head"><input type="radio" name="pick-step" id="pick-step-10" value="10" checked><b>10 points higher in all five: 15/25, 10/20, 25/35</b><span class="badge">Recommended</span></span><ul class="changes"><li>One rule to remember, and easy sums in three of the five crises (10% and 20%).</li><li>A typical farm pays about 16% to 22% where today it pays 10% to 15%. In Prices drop it pays 29% (today 25%).</li><li>A big farm pays 19% to 24%, and 34% in Prices drop.</li><li>One thin spot: in Crop disease, this step comes close to costing as much as Marx's. That only happens if the game has a meeting in year 38 and also ends in year 40. The live game's last meeting is year 30, and the simulator never ends.</li></ul></label>
+<label class="opt" for="pick-step-5"><span class="opt-head"><input type="radio" name="pick-step" id="pick-step-5" value="5"><b>5 points higher in all five: 15/20, 10/15, 25/30</b></span><ul class="changes"><li>Gentler. A typical farm pays about 13% to 18% (27% in Prices drop). A big farm pays 15% to 20% (30% in Prices drop).</li><li>The rise is harder to feel, and 15% is a harder sum than 20%.</li><li>In Prices drop, once the price help is counted, a typical farm ends up paying a slightly bigger share (11.0%) than a big farm (10.8%).</li></ul></label>
+<label class="opt" for="pick-step-mixed"><span class="opt-head"><input type="radio" name="pick-step" id="pick-step-mixed" value="mixed"><b>Mixed: 10 points in Drought and Prices drop, 5 points in the other three</b></span><ul class="changes"><li>Keeps Crop disease safely under Marx's step and still bites in the two big-tax crises.</li><li>One more pattern to learn: 15/25, 10/15, 25/35.</li></ul></label>
+  </div>
+  <p class="why"><b>Why the first one:</b> Roosevelt backed steep rates, and a 10-point step is one a player can feel next to Friedman's flat 5%. Even 10 points is mild next to his real rates.</p>
+</section>
+<section class="item" id="d-line">
+  <header class="item-head"><span class="num">4</span><div><p class="kicker">Decision</p><h2>Where should the line sit, and how is it counted?</h2></div></header>
+  <p class="why">A line that moves with the average farm was not drafted. It would fit every year, but it copies Marx's rule in Too much of one crop.</p>
+  <div class="opts">
+<label class="opt rec" for="pick-line-4000"><span class="opt-head"><input type="radio" name="pick-line" id="pick-line-4000" value="4000" checked><b>4,000 coins, counted once over the four seasons</b><span class="badge">Recommended</span></span><ul class="changes"><li>Small farms never reach it. In the year-18 Drought a typical farm pays 18.2% and a big farm 24.3%, so three kinds of farm pay three different shares.</li><li>Crop farms and animal farms are treated alike.</li><li>Before about year 14 no ordinary farm reaches the line, so the tax is flat in the early game.</li></ul></label>
+<label class="opt" for="pick-line-2000"><span class="opt-head"><input type="radio" name="pick-line" id="pick-line-2000" value="2000"><b>2,000 coins over the four seasons</b></span><ul class="changes"><li>Bites sooner. But by year 18 the typical farm is nearly at the top rate (21.6% against the big farm's 24.7%), so it is close to "small farms and everyone else".</li></ul></label>
+<label class="opt" for="pick-line-8000"><span class="opt-head"><input type="radio" name="pick-line" id="pick-line-8000" value="8000"><b>8,000 coins over the four seasons</b></span><ul class="changes"><li>The typical farm pays no more than today until about year 26. For many players nothing would look different when this step first passes.</li></ul></label>
+<label class="opt" for="pick-line-season"><span class="opt-head"><input type="radio" name="pick-line" id="pick-line-season" value="season"><b>1,000 coins, counted fresh each season</b></span><ul class="changes"><li>About the same bill for a typical farm (19.3% in the year-18 Drought). But a farm that sells everything in summer and fall pays more than a farm that sells the same amount spread over four seasons. A child will not see a reason for that.</li></ul></label>
+  </div>
+  <p class="why"><b>Why the first one:</b> It spreads small, typical and big farms apart in the years this step can pass, and it uses the same four-season count Friedman's floor already uses.</p>
+</section>
+<section class="item" id="d-spare">
+  <header class="item-head"><span class="num">5</span><div><p class="kicker">Decision</p><h2>What happens to the extra coins?</h2></div></header>
+  <p class="why">The higher rate adds cost only. No help grows with it, so the council collects more than the help costs. In Prices drop, three sample farms leave 3,459 coins spare after waste and after paying for the help. Today they leave 183. The texts don't say where those coins go. A checker raised this question, so the suggestion here is mine, not the panel's.</p>
+  <div class="opts">
+<label class="opt rec" for="pick-spare-say"><span class="opt-head"><input type="radio" name="pick-spare" id="pick-spare-say" value="say" checked><b>Say it in one sentence</b><span class="badge">My suggestion</span></span><ul class="changes"><li>Add to each policy, after the rule sentence: "The council keeps any coins left over."</li><li>This sentence is not in the texts above. With it, the five policies score reading grade 3.3 to 5.3.</li><li>No numbers change.</li></ul></label>
+<label class="opt" for="pick-spare-nothing"><span class="opt-head"><input type="radio" name="pick-spare" id="pick-spare-nothing" value="nothing"><b>Say nothing</b></span><ul class="changes"><li>Taxes are meant to be the main harm, and the policy text stays shorter.</li><li>The player never learns where the extra coins go.</li></ul></label>
+<label class="opt" for="pick-spare-cut"><span class="opt-head"><input type="radio" name="pick-spare" id="pick-spare-cut" value="cut"><b>Use them to cut the lower rate</b></span><ul class="changes"><li>Pick this only with "Yes" in question 2. It is the same change.</li></ul></label>
+  </div>
+  <p class="why"><b>Why the first one:</b> It tells the player the truth in one short sentence. Without it, Roosevelt has a reason for who pays (&quot;it can spare more&quot;) but the text never says what the extra coins do.</p>
+</section>
+<section class="item" id="d-town">
+  <header class="item-head"><span class="num">6</span><div><p class="kicker">Decision</p><h2>Should the community tax stay flat?</h2></div></header>
+  <p class="why">The community tax is separate: 15%, 25%, 40% or 60% of every harvest you sell, set by the council's mood. Added to the crisis tax, the total on coins above the line runs from 45% to 65% in ten-meeting games (80% in 3 of about a million possible games).</p>
+  <div class="opts">
+<label class="opt rec" for="pick-town-flat"><span class="opt-head"><input type="radio" name="pick-town" id="pick-town-flat" value="flat" checked><b>Stay flat for now</b><span class="badge">Recommended</span></span><ul class="changes"><li>Nothing else changes.</li><li>For a small farm, the community tax is still as big as the crisis tax or bigger, and it is paid every year.</li></ul></label>
+<label class="opt" for="pick-town-later"><span class="opt-head"><input type="radio" name="pick-town" id="pick-town-later" value="later"><b>Give the lowest community-tax steps two rates too, as a separate later change</b></span><ul class="changes"><li>The whole low end of the meter would have rising rates, not just one crisis year.</li><li>A much bigger change: new text for every community-tax step, new report numbers, and totals that could pass 100% unless rates are cut.</li></ul></label>
+  </div>
+  <p class="why"><b>Why the first one:</b> It is a separate and larger change, and it is easier to judge once you have tried the two-rate crisis tax in the simulator.</p>
+</section>
+<section class="item" id="d-show">
+  <header class="item-head"><span class="num">7</span><div><p class="kicker">Decision</p><h2>How should the simulator show a tax that depends on sales?</h2></div></header>
+  <p class="why">The simulator has no farm of its own, so it can't know how much you sell.</p>
+  <div class="opts">
+<label class="opt rec" for="pick-show-both"><span class="opt-head"><input type="radio" name="pick-show" id="pick-show-both" value="both" checked><b>Show both rates, a range in the report, and a three-farm box</b><span class="badge">Recommended</span></span><ul class="changes"><li>The result screen shows both rates and three worked farms. The chart gets a band. The end report's average and highest year become ranges, such as 15.7% to 16.6%.</li><li>Honest, and it needs no made-up farm.</li></ul></label>
+<label class="opt" for="pick-show-switch"><span class="opt-head"><input type="radio" name="pick-show" id="pick-show-switch" value="switch"><b>Add a farm-size switch (small, typical, big)</b></span><ul class="changes"><li>Every screen keeps showing one number, for the farm you picked.</li><li>More to build. The sales behind each size are estimates from test bots, not real players.</li></ul></label>
+  </div>
+  <p class="why"><b>Why the first one:</b> It shows the rule itself without resting your review on guessed farm sizes.</p>
+</section>
+
+<section class="block" id="build">
+  <p class="kicker">If you say yes to option A</p>
+  <h2>What would change in the simulator</h2>
+  <ul>
+    <li><b>The five Roosevelt cards and five policy texts</b> change as shown above. The Prices drop example gains three sentences. Policy names stay.</li>
+    <li><b>Result screen:</b> the tax line names both rates, for example "Water help tax: 15% of the first 4,000 coins your harvests bring in over the next four seasons, and 25% of every coin above 4,000. Then it ends."</li>
+    <li><b>A three-farm box</b> under it, worked out by the simulator: "What the Water help tax takes from three farms. Over the four seasons, a farm that gets 500 coins for its harvests pays 75 coins. That is 15%. A farm that gets 6,000 coins pays 1,100 coins. That is about 18%. A farm that gets 40,000 coins pays 9,600 coins. That is 24%."</li>
+    <li><b>The chart</b> shows a band in a year with a two-rate tax: the bottom is the total share on the first 4,000 coins (community tax plus the lower rate), and the top is the total share above that.</li>
+    <li><b>The end report</b> shows ranges, with this note: "Where a crisis tax has two rates, the first number is for a farm that gets 4,000 coins or less for its harvests in the four seasons. The second number uses the higher rate on every coin. No farm pays quite that much, but a very big farm comes close."</li>
+    <li><b>Friedman's screens</b> don't change.</li>
+  </ul>
+  <details><summary>Notes for the game later</summary><ul>
+    <li>The game needs one new saved number: the coins a farm's harvests have brought in since the vote, kept for four seasons. Friedman's floor needs the same count, so the cost is shared. Rough size: about a day with tests.</li>
+    <li>The player needs to see the count, for example "Coins from harvests since the vote: 2,640. The first 4,000 are taxed at the lower rate." Without it, nothing looks different when a farm crosses the line.</li>
+    <li>The sale that crosses 4,000 pays part at each rate.</li>
+    <li>Planting cards promise the exact coins a harvest will pay after tax. With two rates, the card should show the rate the farm is on now and switch once the line is crossed.</li>
+    <li>In the live game the second tax is taken from what the first leaves (60% and 25% make 70%). The simulator adds them (85%). A two-rate tax needs one rule for the whole game.</li>
+    <li>In the live game, "harvest" also covers eggs, milk, wool, honey and fruit, so those coins count toward the 4,000.</li>
+    <li>Counting once over four seasons means a player can't dodge the line by moving sales between seasons. One dodge from today remains and gets bigger: in Too much of one crop the tax ends before the next fall, so a summer crop held until fall is not taxed at all.</li>
+  </ul></details>
+</section>
+
+<section class="block" id="limits">
+  <p class="kicker">Before you say yes</p>
+  <h2>Limits of option A</h2>
+  <ul>
+    <li><b>It only adds tax.</b> No farm pays less than today. Typical and big farms pay about 17% to 93% more Roosevelt tax, and a big farm's tax nearly doubles in the three 10% crises.</li>
+    <li><b>One coin line can't fit a whole game.</b> Farm sales grow about 100 times. The tax is flat before about year 14. By year 30 a typical farm (16.9%) is within about 2.5 points of the biggest farm (19.3%).</li>
+    <li><b>A player may not see it for a long time.</b> With default settings Roosevelt's step can first pass in year 18. A player who picks Roosevelt every time hears his new argument five times before a two-rate tax first passes in year 22.</li>
+    <li><b>Small farms, and typical farms on the low side, will feel "more tax", not "a different kind of tax".</b> Under the line, Roosevelt's tax is a flat rate 2 to 5 times Friedman's.</li>
+    <li><b>The numbers rest on test bots.</b> They leave out what the crises themselves do to sales, except the lower prices in Prices drop.</li>
+    <li><b>A small wording choice:</b> the cards say a big farm "can spare more". If "spare" is too hard for a 9-year-old, "has more left over" works too.</li>
+  </ul>
+</section>
+
+<section class="picks" aria-labelledby="picks-h">
+  <h2 id="picks-h">Your picks</h2>
+  <p class="why">This updates as you choose. Copy it and paste it into the chat. If you pick B, C or "keep both flat" for question 1, the other answers won't be used.</p>
+  <textarea id="picks-text" readonly aria-label="Your picks"></textarea>
+  <button type="button" id="copy">Copy my picks</button><span class="done" id="copied" role="status"></span>
+</section>
+</main>
+<script>
+(function () {
+  var names = [{"id":"way","n":1,"title":"Which way the tax rises","words":{"A":"A, two rates and one line","B":"B, three farm sizes by plots","C":"C, first 500 coins tax-free","keep":"keep both taxes flat"}},{"id":"small","n":2,"title":"Should small farms also pay less than today","words":{"no":"No. Keep today's rate on the first 4,000 coins","yes":"Yes, in Drought and Prices drop: 10% then 20%, and 20% then 30%"}},{"id":"step","n":3,"title":"How much higher should the rate be above the line","words":{"5":"5 points higher in all five: 15/20, 10/15, 25/30","10":"10 points higher in all five: 15/25, 10/20, 25/35","mixed":"Mixed: 10 points in Drought and Prices drop, 5 points in the other three"}},{"id":"line","n":4,"title":"Where should the line sit, and how is it counted","words":{"2000":"2,000 coins over the four seasons","4000":"4,000 coins, counted once over the four seasons","8000":"8,000 coins over the four seasons","season":"1,000 coins, counted fresh each season"}},{"id":"spare","n":5,"title":"What happens to the extra coins","words":{"say":"Say it in one sentence","nothing":"Say nothing","cut":"Use them to cut the lower rate"}},{"id":"town","n":6,"title":"Should the community tax stay flat","words":{"flat":"Stay flat for now","later":"Give the lowest community-tax steps two rates too, as a separate later change"}},{"id":"show","n":7,"title":"How should the simulator show a tax that depends on sales","words":{"both":"Show both rates, a range in the report, and a three-farm box","switch":"Add a farm-size switch (small, typical, big)"}}];
+  var box = document.getElementById('picks-text');
+  function update() {
+    box.value = names.map(function (it) {
+      var el = document.querySelector('input[name="pick-' + it.id + '"]:checked');
+      return it.n + '. ' + it.title + ': ' + (el ? it.words[el.value] : '(no pick)');
+    }).join('\n');
+  }
+  document.addEventListener('change', update);
+  update();
+  document.getElementById('copy').addEventListener('click', function () {
+    var done = document.getElementById('copied');
+    function fallback() { box.focus(); box.select(); done.textContent = 'Selected. Press Copy on your keyboard.'; }
+    try { navigator.clipboard.writeText(box.value).then(function () { done.textContent = 'Copied.'; }, fallback); } catch (e) { fallback(); }
+  });
+})();
+</script>
+</body>
+</html>

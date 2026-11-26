@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crisis Text Review</title>
+<style>
+:root {
+  --bg: #faf8f4; --panel: #ffffff; --ink: #1f1d1a; --muted: #6b665e; --line: #e4dfd6; --accent: #3d5a4a;
+  --p80: #d7ece6; --p80b: #2f7a66; --p40: #e8f3ee; --p40b: #6fae9a;
+  --p0: #f1eee8; --p0b: #9a9387;
+  --pm40: #efe8f5; --pm40b: #9d84bd; --pm80: #e3d7ef; --pm80b: #6e4f99;
+  --callout: #fbf3df;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #171614; --panel: #201f1c; --ink: #ece8e1; --muted: #a39d93; --line: #35322d; --accent: #9cc7b3;
+    --p80: #1d3a33; --p80b: #5fbfa4; --p40: #1f2f2a; --p40b: #4f8f7c;
+    --p0: #2a2824; --p0b: #8a8378;
+    --pm40: #2b2433; --pm40b: #8b73ad; --pm80: #33264a; --pm80b: #a88bd6;
+    --callout: #2e2818;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #171614; --panel: #201f1c; --ink: #ece8e1; --muted: #a39d93; --line: #35322d; --accent: #9cc7b3;
+  --p80: #1d3a33; --p80b: #5fbfa4; --p40: #1f2f2a; --p40b: #4f8f7c;
+  --p0: #2a2824; --p0b: #8a8378;
+  --pm40: #2b2433; --pm40b: #8b73ad; --pm80: #33264a; --pm80b: #a88bd6;
+  --callout: #2e2818;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 32px 16px 80px; }
+h1 { font-size: 30px; line-height: 1.2; margin: 0 0 6px; letter-spacing: -0.01em; }
+h2 { font-size: 26px; margin: 0; letter-spacing: -0.01em; }
+h3 { font-size: 17px; margin: 28px 0 10px; }
+h3 small { font-weight: 400; color: var(--muted); font-size: 14px; margin-left: 6px; }
+p { margin: 0 0 10px; }
+.lede { color: var(--muted); margin-bottom: 20px; }
+.rules { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; }
+.rules ul { margin: 0; padding-left: 20px; }
+.rules li { margin: 4px 0; }
+.run { list-style: none; padding: 0; margin: 18px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.run a { display: flex; gap: 8px; align-items: center; min-height: 44px; padding: 8px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; color: var(--ink); text-decoration: none; font-size: 14px; }
+.run a:hover { border-color: var(--accent); }
+.run span { font-weight: 700; color: var(--accent); }
+.legend { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--muted); }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: 0; flex: none; }
+.dot.p80 { background: var(--p80b); } .dot.p40 { background: var(--p40b); } .dot.p0 { background: var(--p0b); }
+.dot.pm40 { background: var(--pm40b); } .dot.pm80 { background: var(--pm80b); }
+.crisis { margin-top: 56px; padding-top: 28px; border-top: 2px solid var(--ink); }
+.kicker { text-transform: uppercase; letter-spacing: 0.06em; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+.trigger { font-size: 17px; max-width: 70ch; }
+.args, .pols { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.arg { background: var(--panel); border: 1px solid var(--line); border-left: 5px solid var(--p0b); border-radius: 8px; padding: 14px 16px; }
+.arg.p80, .pol.p80 { border-left-color: var(--p80b); } .arg.p40, .pol.p40 { border-left-color: var(--p40b); }
+.arg.pm40, .pol.pm40 { border-left-color: var(--pm40b); } .arg.pm80, .pol.pm80 { border-left-color: var(--pm80b); }
+.arg-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.num { font-weight: 700; color: var(--muted); }
+.who { font-weight: 700; }
+.tag { font-size: 13px; color: var(--muted); }
+.words { font-size: 12px; color: var(--muted); margin-left: auto; }
+blockquote { margin: 8px 0 10px; font-size: 17px; line-height: 1.5; max-width: 72ch; }
+.facts { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 6px 18px; font-size: 14px; }
+.facts dt { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+.facts dd { margin: 0; }
+.pol { background: var(--panel); border: 1px solid var(--line); border-left: 5px solid var(--p0b); border-radius: 8px; padding: 12px 16px; font-size: 15px; }
+.pol-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin-bottom: 6px; }
+.pos { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; color: var(--muted); min-width: 120px; }
+.pos small { font-weight: 400; }
+.pol-name { font-weight: 700; font-size: 16px; }
+.askers { font-size: 13px; color: var(--muted); margin-left: auto; }
+.pol p { margin: 4px 0; max-width: 80ch; }
+.land { font-weight: 600; }
+.hint { color: var(--muted); font-size: 14px; max-width: 80ch; }
+.grid-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.grid { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 14px; }
+.grid th, .grid td { padding: 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.grid thead th { font-size: 13px; background: var(--bg); }
+.grid thead th small { display: block; font-weight: 400; color: var(--muted); }
+.grid tbody th { width: 180px; font-weight: 600; }
+.grid tbody th small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+.grid tr.exact th, .grid tr.exact td { padding-top: 6px; padding-bottom: 6px; }
+.grid tr.exact th { font-style: italic; }
+.grid td { border-left: 1px solid var(--line); }
+.grid td.p80 { background: var(--p80); } .grid td.p40 { background: var(--p40); } .grid td.p0 { background: var(--p0); }
+.grid td.pm40 { background: var(--pm40); } .grid td.pm80 { background: var(--pm80); }
+.grid .note { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.grid td.cut .note { font-style: italic; }
+.grid tr.total th, .grid tr.total td { background: var(--bg); font-weight: 600; }
+.callout { margin-top: 14px; background: var(--callout); border-radius: 8px; padding: 12px 16px; font-size: 15px; }
+.callout ul { margin: 4px 0 0; padding-left: 20px; }
+.appendix { margin-top: 56px; padding-top: 28px; border-top: 2px solid var(--ink); }
+.answers td, .answers th { font-size: 14px; }
+@media (max-width: 600px) {
+  h1 { font-size: 25px; } h2 { font-size: 22px; }
+  .askers { margin-left: 0; width: 100%; }
+}
+@media print {
+  body { background: #fff; font-size: 12px; }
+  main { max-width: none; padding: 0; }
+  .crisis, .appendix { break-before: page; border-top: 0; margin-top: 0; }
+  .arg, .pol, tr { break-inside: avoid; }
+  .grid-wrap { overflow: visible; border: 0; }
+  .grid { min-width: 0; }
+  .run a { min-height: 0; }
+}
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">What We Sow · Council crises</p>
+  <h1>Crisis text for review</h1>
+  <p class="lede">Every crisis the council faces: what happened, the five arguments you can pick, and which policy passes depending on the council's mood. Taken from the current game text, including the card changes that aren't committed yet.</p>
+  <div class="rules">
+    <ul>
+      <li>The council's mood sits on a line from more control (−80) to more freedom (+80). It starts every game at +50, leaning toward freedom.</li>
+      <li>Your argument pushes the mood. Tom's argument is always "the other side", and it pushes 5 toward control at every meeting, even when you don't pick him.</li>
+      <li>The mood moves first, then the council votes.</li>
+      <li>The council is only open to ideas within 40 points of its mood. If your speaker asks for more than that, it passes the closest idea it will accept.</li>
+    </ul>
+    <ul class="legend"><li><span class="dot p80"></span>Most freedom (+80)</li><li><span class="dot p40"></span>Freedom (+40)</li><li><span class="dot p0"></span>Middle (0)</li><li><span class="dot pm40"></span>Control (−40)</li><li><span class="dot pm80"></span>Most control (−80)</li></ul>
+  </div>
+  <ol class="run"><li><a href="#drought"><span>1</span>Drought</a></li><li><a href="#blight"><span>2</span>Crop disease</a></li><li><a href="#eminent-domain"><span>3</span>Land for a dam</a></li><li><a href="#overproduction"><span>4</span>Too much of one crop</a></li><li><a href="#drought"><span>5</span>Drought</a></li><li><a href="#price-crash"><span>6</span>Prices drop</a></li><li><a href="#eminent-domain"><span>7</span>Land for a dam</a></li><li><a href="#overproduction"><span>8</span>Too much of one crop</a></li></ol>
+  <section class="crisis" id="drought">
+    <header class="crisis-head"><p class="kicker">Crisis 1 of 5 · Meetings 1 and 5</p><h2>Drought</h2></header>
+    <h3>What happened</h3>
+    <p class="trigger">The whole valley is in a drought. All the farms pump from the same water under the ground, so if some farms pump too much, the rest may get none. While the drought lasts, your thirsty crops (the ones that need lots of water) grow only half as much.</p>
+    <h3>The five arguments <small>in the order they appear in the hand</small></h3>
+    <ol class="args"><li class="arg p40">
+    <div class="arg-head"><span class="num">1</span><span class="who">Walt Finch</span><span class="tag">Practical libertarian</span><span class="words">30 words</span></div>
+    <blockquote>The water may run low, but a farm with its own well can still reach it. Let each farm build one, and its crops are safe in the next drought.</blockquote>
+    <dl class="facts">
+      <div><dt>Asks for</dt><dd><span class="dot p40"></span>Every farm can build its own well</dd></div>
+      <div><dt>Kind of reason</dt><dd>What works</dd></div>
+      <div><dt>Moves the mood</dt><dd>none (5 toward control with the other side)</dd></div>
+    </dl>
+  </li><li class="arg p40">
+    <div class="arg-head"><span class="num">2</span><span class="who">June Calloway</span><span class="tag">Bleeding-heart libertarian</span><span class="words">33 words</span></div>
+    <blockquote>When only big farms have wells, small farms go dry while the big ones pump, so let each farm build its own well and the whole valley gets water. That's best for everyone.</blockquote>
+    <dl class="facts">
+      <div><dt>Asks for</dt><dd><span class="dot p40"></span>Every farm can build its own well</dd></div>
+      <div><dt>Kind of reason</dt><dd>What's best for everyone</dd></div>
+      <div><dt>Moves the mood</dt><dd>6 toward control (11 toward control with the other side)</dd></div>
+    </dl>
+  </li><li class="arg pm40">
+    <div class="arg-head"><span class="num">3</span><span class="who">Nora Delgado</span><span class="tag">Progressive</span><span class="words">36 words</span></div>
+    <blockquote>Every farm family, rich or poor, is owed enough water before the big farms pump it all. So the water board should keep each farm's first gallons cheap and make the biggest users pay the most.</blockquote>
+    <dl class="facts">
+      <div><dt>Asks for</dt><dd><span class="dot pm40"></span>A water board with a rising water tax</dd></div>
+      <div><dt>Kind of reason</dt><dd>Everyone is owed the basics</dd></div>
+      <div><dt>Moves the mood</dt><dd>7 toward control (12 toward control with the other side)</dd></div>
+    </dl>
+  </li><li class="arg pm80">
+    <div class="arg-head"><span class="num">4</span><span class="who">Tom Brennan</span><span class="tag">Socialist</span><span class="words">31 words</span></div>
+    <blockquote>This water belongs to all of us, and the good of the whole valley comes first. So no farm gets to pump it dry, and we hand it out by need.</blockquote>
+    <dl class="facts">
+      <div><dt>Asks for</dt><dd><span class="dot pm80"></span>Water handed out by need</dd></div>
+      <div><dt>Kind of reason</dt><dd>The group comes first</dd></div>
+      <div><dt>Moves the mood</dt><dd>10 toward control (15 toward control with the other side)</dd></div>
+    </dl>
+  </li><li class="arg p80">
+    <div class="arg-head"><span class="num">5</span><span class="who">Ada Kessler</span><span class="tag">Objectivist</span><span class="words">32 words</span></div>
+    <blockquote>Your water, your choice. You should own your part of the valley's water like your land, so nobody can pump yours away, and it's your right to use it or sell it.</blockquote>
+    <dl class="facts">
+      <div><dt>Asks for</dt><dd><span class="dot p80"></span>Farms can buy and sell water</dd></div>
+      <div><dt>Kind of reason</dt><dd>Your rights</dd></div>
+      <div><dt>Moves the mood</dt><dd>10 toward freedom (5 toward freedom with the other side)</dd></div>
+    </dl>
+  </li></ol>
+    <h3>The five policies <small>from most freedom to most control</small></h3>
+    <ol class="pols"><li class="pol p80">
+      <div class="pol-head"><span class="pos">Most freedom <small>+80</small></span><span class="pol-name">Farms can buy and sell water</span>
+      <span class="askers">Asked for by Ada</span></div>
+      <p><b>What happens:</b> You can buy and sell water. In a drought, buying water costs 12 coins for each thirsty crop, and selling your water earns 6 coins for each one.</p>
+      
+      
+    </li><li class="pol p40">
+      <div class="pol-head"><span class="pos">Freedom <small>+40</small></span><span class="pol-name">Every farm can build its own well</span>
+      <span class="askers">Asked for by Walt and June</span></div>
+      <p><b>What happens:</b> You can build your own well. In a drought, it waters your thirsty crops. But every farm pumps hard, and that drains the water under the valley. So the next drought lasts two seasons.</p>
+      
+      
+    </li><li class="pol p0">
+      <div class="pol-head"><span class="pos">Middle <small>0</small></span><span class="pol-name">A public water company does the pumping</span>
+      <span class="askers">No one in the hand asks for this</span></div>
+      <p><b>What happens:</b> A public water company now pumps water for the whole valley. So any well on your farm is sealed. While this drought lasts, the company sells you water for just what it costs to pump.</p>
+      <p><b>Rule that stays:</b> From now on, you pay a water bill. Any well on your farm stays sealed. You can't build a new well, and you can't buy or sell water.</p>
+      
+    </li><li class="pol pm40">
+      <div class="pol-head"><span class="pos">Control <small>−40</small></span><span class="pol-name">A water board with a rising water tax</span>
+      <span class="askers">Asked for by Nora</span></div>
+      <p><b>What happens:</b> The water board now does all the pumping. So any well on your farm is sealed. You pay a tax on every gallon the board pumps for you, and the tax goes up as you use more. Only about 60% of your thirsty crops get water. The rest dry up and die.</p>
+      <p><b>Rule that stays:</b> The rising water tax stays. From now on, only about 60% of your thirsty crops get water each season, and the rest die. Any well on your farm stays sealed. You can't build a new well, and you can't buy or sell water.</p>
+      <p class="land">The council takes 4 of your 24 tiles.</p>
+    </li><li class="pol pm80">
+      <div class="pol-head"><span class="pos">Most control <small>−80</small></span><span class="pol-name">Water handed out by need</span>
+      <span class="askers">Asked for by Tom</span></div>
+      <p><b>What happens:</b> Water is handed out by need. Your farm gets water for only about 40% of your thirsty crops. The rest die. Your well is sealed.</p>
+      <p><b>Rule that stays:</b> Your water stays limited to about 40% of your thirsty crops. Your well stays sealed. You can't buy or sell water.</p>
+      <p class="land">The council takes 6 of your 24 tiles.</p>
+    </li></ol>
+    <h3>What passes, by the council's mood</h3>
+    <p class="hint">Each row is where the mood sits when the council votes, after this meeting's arguments have moved it. At these meetings the mood at the vote can be anywhere from −25 to +75. "Scaled back" means the speaker asked for more than the council was open to, so it passed the closest idea it would accept.</p>
+    <div class="grid-wrap"><table class="grid"><thead><tr><th scope="col">Mood at the vote</th><th scope="col"><span class="dot p40"></span>Walt<small>asks: freedom</small></th><th scope="col"><span class="dot p40"></span>June<small>asks: freedom</small></th><th scope="col"><span class="dot pm40"></span>Nora<small>asks: control</small></th><th scope="col"><span class="dot pm80"></span>Tom<small>asks: most control</small></th><th scope="col"><span class="dot p80"></span>Ada<small>asks: most freedom</small></th></tr></thead><tbody><tr class="band"><th scope="row">Between +40 and +80<small>Open to: Most freedom, Freedom</small><small>Can happen at meeting 1 or 5</small></th><td class="p40">Every farm can build its own well</td><td class="p40">Every farm can build its own well</td><td class="p40 cut">Every farm can build its own well<span class="note">scaled back</span></td><td class="p40 cut">Every farm can build its own well<span class="note">scaled back</span></td><td class="p80">Farms can buy and sell water</td></tr><tr class="band"><th scope="row">Between 0 and +40<small>Open to: Freedom, Middle</small><small>Can happen at meeting 1 or 5</small></th><td class="p40">Every farm can build its own well</td><td class="p40">Every farm can build its own well</td><td class="p0 cut">A public water company does the pumping<span class="note">scaled back</span></td><td class="p0 cut">A public water company does the pumping<span class="note">scaled back</span></td><td class="p40 cut">Every farm can build its own well<span class="note">scaled back</span></td></tr><tr class="exact"><th scope="row">Exactly 0<small>Open to: Freedom, Middle, Control</small><small>Can happen at meeting 5</small></th><td class="p40">Every farm can build its own well</td><td class="p40">Every farm can build its own well</td><td class="pm40">A water board with a rising water tax</td><td class="pm40 cut">A water board with a rising water tax<span class="note">scaled back</span></td><td class="p40 cut">Every farm can build its own well<span class="note">scaled back</span></td></tr><tr class="band"><th scope="row">Between −40 and 0<small>Open to: Middle, Control</small><small>Can happen at meeting 5</small></th><td class="p0 cut">A public water company does the pumping<span class="note">scaled back</span></td><td class="p0 cut">A public water company does the pumping<span class="note">scaled back</span></td><td class="pm40">A water board with a rising water tax</td><td class="pm40 cut">A water board with a rising water tax<span class="note">scaled back</span></td><td class="p0 cut">A public water company does the pumping<span class="note">scaled back</span></td></tr></tbody></table></div>
+    <div class="callout"><p><b>At meeting 1</b> the mood always starts at +50, so each card has a fixed result:</p><ul><li><b>Walt:</b> mood moves to +45, and the council passes <span class="dot p40"></span>Every farm can build its own well.</li><li><b>June:</b> mood moves to +39, and the council passes <span class="dot p40"></span>Every farm can build its own well.</li><li><b>Nora:</b> mood moves to +38, and the council passes <span class="dot p0"></span>A public water company does the pumping (scaled back).</li><li><b>Tom:</b> mood moves to +35, and the council passes <span class="dot p0"></span>A public water company does the pumping (scaled back).</li><li><b>Ada:</b> mood moves to +55, and the council passes <span class="dot p80"></span>Farms can buy and sell water.</li></ul></div>
+  </section><section class="crisis" id="blight">
+    <header class="crisis-head"><p class="kicker">Crisis 2 of 5 · Meeting 2</p><h2>Crop disease</h2></header>
+    <h3>What happened</h3>
+    <p class="trigger">A crop disease is spreading through the valley. It came from bad seed, and every farm that plants that seed spreads the disease to the farms next door. It already killed one of your crops, and you can't plant that crop again for two planting seasons.</p>
+    <h3>The five arguments <small>in the order they appear in the hand</small></h3>
+    <ol class="args"><li class="arg p40">
+    <div class="arg-head"><span class="num">1</span><span class="who">Walt Finch</span><span class="tag">Practical libertarian</span><span class="words">28 words</span></div>
+    <blockquote>Buyers pay more for seed they can trust. If sellers can add a 'checked safe' label, they'll all want one, and safe seed will soon outsell bad seed.</blockquote>
+    <dl class="facts">
+      <div><dt>Asks for</dt><dd><span class="dot p40"></span>Sellers may add a 'checked safe' label</dd></div>
+      <div><dt>Kind of reason</dt><dd>What works</dd></div>
+      <div><dt>Moves the mood</dt><dd>none (5 toward control with the other side)</dd></div>
+    </dl>
+  </li><li class="arg p40">
+    <div class="arg-head"><span class="num">2</span><span class="who">June Calloway</span><span class="tag">Bleeding-heart libertarian</span><span class="words">24 words</span></div>
+    <blockquote>When farms can spot safe seed, the whole valley's fields stay healthier, so let sellers add a 'checked safe' label. That's best for everyone.</blockquote>
+    <dl class="facts">
+      <div><dt>Asks for</dt><dd><span class="dot p40"></span>Sellers may add a 'checked safe' label</dd></div>
+      <div><dt>Kind of reason</dt><dd>What's best for everyone</dd></div>
+      <div><dt>Moves the mood</dt><dd>6 toward control (11 toward control with the other side)</dd></div>
+    </dl>
+  </li><li class="arg pm40">
+    <div class="arg-head"><span class="num">3</span><span class="who">Nora Delgado</span><span class="tag">Progressive</span><span class="words">27 words</span></div>
+    <blockquote>Every farm family is owed seed that won't make its crops sick. So every farm's seed must be tested, and no farm may plant without a permit.</blockquote>
+    <dl class="facts">
+      <div><dt>Asks for</dt><dd><span class="dot pm40"></span>You need a permit and checked seed</dd></div>
+      <div><dt>Kind of reason</dt><dd>Everyone is owed the basics</dd></div>
+      <div><dt>Moves the mood</dt><dd>7 toward control (12 toward control with the other side)</dd></div>
+    </dl>
+  </li><li class="arg pm80">
+    <div class="arg-head"><span class="num">4</span><span class="who">Tom Brennan</span><span class="tag">Socialist</span><span class="words">35 words</span></div>
+    <blockquote>The food we grow belongs to all of us, and the good of the whole valley comes first. So one seed board should give us all the same free seed and pick what we plant.</blockquote>
+    <dl class="facts">
+      <div><dt>Asks for</dt><dd><span class="dot pm80"></span>A valley seed board picks your crops</dd></div>
+      <div><dt>Kind of reason</dt><dd>The group comes first</dd></div>
+      <div><dt>Moves the mood</dt><dd>10 toward control (15 toward control with the other side)</dd></div>
+    </dl>
+  </li><li class="arg p80">
+    <div class="arg-head"><span class="num">5</span><span class="who">Ada Kessler</span><span class="tag">Objectivist</span><span class="words">29 words</span></div>
+    <blockquote>Your farm, your seed. It's your right to buy from any seller you trust, and if your seed makes a neighbor's crop sick, you should pay them for it.</blockquote>
+    <dl class="facts">
+      <div><dt>Asks for</dt><dd><span class="dot p80"></span>Buy any seed, safe or not</dd></div>
+      <div><dt>Kind of reason</dt><dd>Your rights</dd></div>
+      <div><dt>Moves the mood</dt><dd>10 toward freedom (5 toward freedom with the other side)</dd></div>
+    </dl>
+  </li></ol>
+    <h3>The five policies <small>from most freedom to most control</small></h3>
+    <ol class="pols"><li class="pol p80">
+      <div class="pol-head"><span class="pos">Most freedom <small>+80</small></span><span class="pol-name">Buy any seed, safe or not</span>
+      <span class="askers">Asked for by Ada</span></div>
+      <p><b>What happens:</b> You can now buy premium seed. It costs 50% more, and you harvest 30% more from it. But about one planting in eight has the disease and dies.</p>
+      
+      
+    </li><li class="pol p40">
+      <div class="pol-head"><span class="pos">Freedom <small>+40</small></span><span class="pol-name">Sellers may add a 'checked safe' label</span>
+      <span class="askers">Asked for by Walt and June</span></div>
+      <p><b>What happens:</b> Seed sellers hurry to get the 'checked safe' label. Buyers pay more for seed with the label. So soon almost all seed has the label, and it costs more.</p>
+      <p><b>Rule that stays:</b> From now on, seed costs about a quarter more.</p>
+      
+    </li><li class="pol p0">
+      <div class="pol-head"><span class="pos">Middle <small>0</small></span><span class="pol-name">You pay the county to check seed</span>
+      <span class="askers">No one in the hand asks for this</span></div>
+      <p><b>What happens:</b> The county now checks your seed, so it's safe to replant sooner. You can plant your lost crop again after one planting season, not two.</p>
+      <p><b>Rule that stays:</b> You pay a fee every time you plant. Checked seed costs about a quarter more. It is treated to stop the disease, so you harvest 10% less. To keep the disease out of the soil, you can't plant the same crop twice in a row on one plot. If you break that rule, you pay a fine.</p>
+      
+    </li><li class="pol pm40">
+      <div class="pol-head"><span class="pos">Control <small>−40</small></span><span class="pol-name">You need a permit and checked seed</span>
+      <span class="askers">Asked for by Nora</span></div>
+      <p><b>What happens:</b> Every farm's seed is checked, so the disease can't come back to your fields. You can plant your lost crop again right away.</p>
+      <p><b>Rule that stays:</b> You pay a fee every time you plant. Checked seed costs about a quarter more. It is treated to stop the disease, so you harvest 10% less. You need a permit to plant. Get it at the council office the season before you plant. You can't plant the same crop twice in a row on one plot. If you plant without a permit, or plant the same crop twice in a row, you pay a fine.</p>
+      
+    </li><li class="pol pm80">
+      <div class="pol-head"><span class="pos">Most control <small>−80</small></span><span class="pol-name">A valley seed board picks your crops</span>
+      <span class="askers">Asked for by Tom</span></div>
+      <p><b>What happens:</b> All your seed is now free. Each season, the seed board chooses one crop for you to grow.</p>
+      <p><b>Rule that stays:</b> The seed board decides what you grow. You harvest 20% less from every crop. If you plant any other crop, you pay a fine.</p>
+      
+    </li></ol>
+    <h3>What passes, by the council's mood</h3>
+    <p class="hint">Each row is where the mood sits when the council votes, after this meeting's arguments have moved it. At this meeting the mood at the vote can be anywhere from +20 to +60. "Scaled back" means the speaker asked for more than the council was open to, so it passed the closest idea it would accept.</p>
+    <div class="grid-wrap"><table class="grid"><thead><tr><th scope="col">Mood at the vote</th><th scope="col"><span class="dot p40"></span>Walt<small>asks: freedom</small></th><th scope="col"><span class="dot p40"></span>June<small>asks: freedom</small></th><th scope="col"><span class="dot pm40"></span>Nora<small>asks: control</small></th><th scope="col"><span class="dot pm80"></span>Tom<small>asks: most control</small></th><th scope="col"><span class="dot p80"></span>Ada<small>asks: most freedom</small></th></tr></thead><tbody><tr class="band"><th scope="row">Between +40 and +80<small>Open to: Most freedom, Freedom</small><small>Can happen at meeting 2</small></th><td class="p40">Sellers may add a 'checked safe' label</td><td class="p40">Sellers may add a 'checked safe' label</td><td class="p40 cut">Sellers may add a 'checked safe' label<span class="note">scaled back</span></td><td class="p40 cut">Sellers may add a 'checked safe' label<span class="note">scaled back</span></td><td class="p80">Buy any seed, safe or not</td></tr><tr class="exact"><th scope="row">Exactly +40<small>Open to: Most freedom, Freedom, Middle</small><small>Can happen at meeting 2</small></th><td class="p40">Sellers may add a 'checked safe' label</td><td class="p40">Sellers may add a 'checked safe' label</td><td class="p0 cut">You pay the county to check seed<span class="note">scaled back</span></td><td class="p0 cut">You pay the county to check seed<span class="note">scaled back</span></td><td class="p80">Buy any seed, safe or not</td></tr><tr class="band"><th scope="row">Between 0 and +40<small>Open to: Freedom, Middle</small><small>Can happen at meeting 2</small></th><td class="p40">Sellers may add a 'checked safe' label</td><td class="p40">Sellers may add a 'checked safe' label</td><td class="p0 cut">You pay the county to check seed<span class="note">scaled back</span></td><td class="p0 cut">You pay the county to check seed<span class="note">scaled back</span></td><td class="p40 cut">Sellers may add a 'checked safe' label<span class="note">scaled back</span></td></tr></tbody></table></div>
+    
+  </section><section class="crisis" id="eminent-domain">
+    <header class="crisis-head"><p class="kicker">Crisis 3 of 5 · Meetings 3 and 7</p><h2>Land for a dam</h2></header>
+    <h3>What happened</h3>
+    <p class="trigger">The county is building a dam on the river to make a new lake. The lake will give the towns down the river water all year. The plan runs right through your east fields.</p>
+    <h3>The five arguments <small>in the order they appear in the hand</small></h3>
+    <ol class="args"><li class="arg p40">
+    <div class="arg-head"><span class="num">1</span><span class="who">Walt Finch</span><span class="tag">Practical libertarian</span><span class="words">32 words</span></div>
+    <blockquote>Owners who want to sell say yes fast. So if the county buys only from them, and pays a bit more than the land is worth, work on the dam starts sooner.</blockquote>
+    <dl class="facts">
+      <div><dt>Asks for</dt><dd><span class="dot p40"></span>Buy only if the owner says yes</dd></div>
+      <div><dt>Kind of reason</dt><dd>What works</dd></div>
+      <div><dt>Moves the mood</dt><dd>none (5 toward control with the other side)</dd></div>
+    </dl>
+  </li><li class="arg p40">
+    <div class="arg-head"><span class="num">2</span><span class="who">June Calloway</span><span class="tag">Bleeding-heart libertarian</span><span class="words">28 words</span></div>
+    <blockquote>The whole valley needs the lake, and it needs its farms too, so the county should buy only from owners who want to sell. That's best for everyone.</blockquote>
+    <dl class="facts">
+      <div><dt>Asks for</dt><dd><span class="dot p40"></span>Buy only if the owner says yes</dd></div>
+      <div><dt>Kind of reason</dt><dd>What's best for everyone</dd></div>
+      <div><dt>Moves the mood</dt><dd>6 toward control (11 toward control with the other side)</dd></div>
+    </dl>
+  </li><li class="arg pm40">
+    <div class="arg-head"><span class="num">3</span><span class="who">Nora Delgado</span><span class="tag">Progressive</span><span class="words">31 words</span></div>
+    <blockquote>Every family down the river has a right to be given water all year. So the county should take the land, and the owner should still get half price for it.</blockquote>
+    <dl class="facts">
+      <div><dt>Asks for</dt><dd><span class="dot pm40"></span>Take the land, pay half price</dd></div>
+      <div><dt>Kind of reason</dt><dd>Everyone is owed the basics</dd></div>
+      <div><dt>Moves the mood</dt><dd>7 toward control (12 toward control with the other side)</dd></div>
+    </dl>
+  </li><li class="arg pm80">
+    <div class="arg-head"><span class="num">4</span><span class="who">Tom Brennan</span><span class="tag">Socialist</span><span class="words">35 words</span></div>
+    <blockquote>This land belongs to all of us, not just the family that farms it, and the good of the whole valley comes first. So the county should take the best of it and pay nothing.</blockquote>
+    <dl class="facts">
+      <div><dt>Asks for</dt><dd><span class="dot pm80"></span>Take the best land, pay nothing</dd></div>
+      <div><dt>Kind of reason</dt><dd>The group comes first</dd></div>
+      <div><dt>Moves the mood</dt><dd>10 toward control (15 toward control with the other side)</dd></div>
+    </dl>
+  </li><li class="arg p80">
+    <div class="arg-head"><span class="num">5</span><span class="who">Ada Kessler</span><span class="tag">Objectivist</span><span class="words">31 words</span></div>
+    <blockquote>Your fields, your choice. The county should build on land it already owns, because keeping your land is your right, even if the county has a good reason to want it.</blockquote>
+    <dl class="facts">
+      <div><dt>Asks for</dt><dd><span class="dot p80"></span>The county builds only on its own land</dd></div>
+      <div><dt>Kind of reason</dt><dd>Your rights</dd></div>
+      <div><dt>Moves the mood</dt><dd>10 toward freedom (5 toward freedom with the other side)</dd></div>
+    </dl>
+  </li></ol>
+    <h3>The five policies <small>from most freedom to most control</small></h3>
+    <ol class="pols"><li class="pol p80">
+      <div class="pol-head"><span class="pos">Most freedom <small>+80</small></span><span class="pol-name">The county builds only on its own land</span>
+      <span class="askers">Asked for by Ada</span></div>
+      <p><b>What happens:</b> None</p>
+      
+      
+    </li><li class="pol p40">
+      <div class="pol-head"><span class="pos">Freedom <small>+40</small></span><span class="pol-name">Buy only if the owner says yes</span>
+      <span class="askers">Asked for by Walt and June</span></div>
+      <p><b>What happens:</b> The county offers to buy 4 plots at the edge of your farm. It will pay 20% more than they're worth. You can say no.</p>
+      
+      <p class="land">It's a deal: you can sell 4 tiles or say no.</p>
+    </li><li class="pol p0">
+      <div class="pol-head"><span class="pos">Middle <small>0</small></span><span class="pol-name">Take the land, pay full price</span>
+      <span class="askers">No one in the hand asks for this</span></div>
+      <p><b>What happens:</b> The county takes 4 plots at the edge of your farm. It pays you full price. You can't say no.</p>
+      
+      <p class="land">The council takes 4 of your 24 tiles.</p>
+    </li><li class="pol pm40">
+      <div class="pol-head"><span class="pos">Control <small>−40</small></span><span class="pol-name">Take the land, pay half price</span>
+      <span class="askers">Asked for by Nora</span></div>
+      <p><b>What happens:</b> The county takes 6 plots from all over your farm. It pays you half of what they're worth. Water from your fields runs into the new lake. To keep the lake clean, the county now has to approve what you build. It also decides what you plant. From now on, all seed is free.</p>
+      <p><b>Rule that stays:</b> The county has to approve new buildings and upgrades. So they take one season longer to build. You need a permit to plant. Get it at the council office the season before you plant. Each season the county picks the one crop you may plant. All seed is free. You pay a fine if you plant anything else or plant without a permit.</p>
+      <p class="land">The council takes 6 of your 24 tiles.</p>
+    </li><li class="pol pm80">
+      <div class="pol-head"><span class="pos">Most control <small>−80</small></span><span class="pol-name">Take the best land, pay nothing</span>
+      <span class="askers">Asked for by Tom</span></div>
+      <p><b>What happens:</b> The county picks the land it wants. It takes your 8 best plots and pays you nothing. Water from the rest of your land runs into the new lake. So the county now decides what you plant on your land. From now on, all seed is free.</p>
+      <p><b>Rule that stays:</b> The county limits building on your farm. You can't build more of any kind of building than you have now, or any kind you don't have yet. Trees don't count. You need a permit to plant. Get it at the council office the season before you plant. Each season the county picks the one crop you may plant. All seed is free. You pay a fine if you plant anything else or plant without a permit.</p>
+      <p class="land">The council takes 8 of your 24 tiles.</p>
+    </li></ol>
+    <h3>What passes, by the council's mood</h3>
+    <p class="hint">Each row is where the mood sits when the council votes, after this meeting's arguments have moved it. At these meetings the mood at the vote can be anywhere from −55 to +85. "Scaled back" means the speaker asked for more than the council was open to, so it passed the closest idea it would accept.</p>
+    <div class="grid-wrap"><table class="grid"><thead><tr><th scope="col">Mood at the vote</th><th scope="col"><span class="dot p40"></span>Walt<small>asks: freedom</small></th><th scope="col"><span class="dot p40"></span>June<small>asks: freedom</small></th><th scope="col"><span class="dot pm40"></span>Nora<small>asks: control</small></th><th scope="col"><span class="dot pm80"></span>Tom<small>asks: most control</small></th><th scope="col"><span class="dot p80"></span>Ada<small>asks: most freedom</small></th></tr></thead><tbody><tr class="band"><th scope="row">Above +80<small>Open to: Most freedom</small><small>Can happen at meeting 7</small></th><td class="p80 cut">The county builds only on its own land<span class="note">scaled back</span></td><td class="p80 cut">The county builds only on its own land<span class="note">scaled back</span></td><td class="p80 cut">The county builds only on its own land<span class="note">scaled back</span></td><td class="p80 cut">The county builds only on its own land<span class="note">scaled back</span></td><td class="p80">The county builds only on its own land</td></tr><tr class="band"><th scope="row">Between +40 and +80<small>Open to: Most freedom, Freedom</small><small>Can happen at meeting 3 or 7</small></th><td class="p40">Buy only if the owner says yes</td><td class="p40">Buy only if the owner says yes</td><td class="p40 cut">Buy only if the owner says yes<span class="note">scaled back</span></td><td class="p40 cut">Buy only if the owner says yes<span class="note">scaled back</span></td><td class="p80">The county builds only on its own land</td></tr><tr class="band"><th scope="row">Between 0 and +40<small>Open to: Freedom, Middle</small><small>Can happen at meeting 3 or 7</small></th><td class="p40">Buy only if the owner says yes</td><td class="p40">Buy only if the owner says yes</td><td class="p0 cut">Take the land, pay full price<span class="note">scaled back</span></td><td class="p0 cut">Take the land, pay full price<span class="note">scaled back</span></td><td class="p40 cut">Buy only if the owner says yes<span class="note">scaled back</span></td></tr><tr class="exact"><th scope="row">Exactly 0<small>Open to: Freedom, Middle, Control</small><small>Can happen at meeting 7</small></th><td class="p40">Buy only if the owner says yes</td><td class="p40">Buy only if the owner says yes</td><td class="pm40">Take the land, pay half price</td><td class="pm40 cut">Take the land, pay half price<span class="note">scaled back</span></td><td class="p40 cut">Buy only if the owner says yes<span class="note">scaled back</span></td></tr><tr class="band"><th scope="row">Between −40 and 0<small>Open to: Middle, Control</small><small>Can happen at meeting 7</small></th><td class="p0 cut">Take the land, pay full price<span class="note">scaled back</span></td><td class="p0 cut">Take the land, pay full price<span class="note">scaled back</span></td><td class="pm40">Take the land, pay half price</td><td class="pm40 cut">Take the land, pay half price<span class="note">scaled back</span></td><td class="p0 cut">Take the land, pay full price<span class="note">scaled back</span></td></tr><tr class="exact"><th scope="row">Exactly −40<small>Open to: Middle, Control, Most control</small><small>Can happen at meeting 7</small></th><td class="p0 cut">Take the land, pay full price<span class="note">scaled back</span></td><td class="p0 cut">Take the land, pay full price<span class="note">scaled back</span></td><td class="pm40">Take the land, pay half price</td><td class="pm80">Take the best land, pay nothing</td><td class="p0 cut">Take the land, pay full price<span class="note">scaled back</span></td></tr><tr class="band"><th scope="row">Between −80 and −40<small>Open to: Control, Most control</small><small>Can happen at meeting 7</small></th><td class="pm40 cut">Take the land, pay half price<span class="note">scaled back</span></td><td class="pm40 cut">Take the land, pay half price<span class="note">scaled back</span></td><td class="pm40">Take the land, pay half price</td><td class="pm80">Take the best land, pay nothing</td><td class="pm40 cut">Take the land, pay half price<span class="note">scaled back</span></td></tr></tbody></table></div>
+    
+  </section><section class="crisis" id="overproduction">
+    <header class="crisis-head"><p class="kicker">Crisis 4 of 5 · Meetings 4 and 8</p><h2>Too much of one crop</h2></header>
+    <h3>What happened</h3>
+    <p class="trigger">Your farm had its best year ever. Now there's so much of your top crop for sale that its price has already dropped 25%. Other farmers say they can't sell their own crops because of you. They want the council to do something.</p>
+    <h3>The five arguments <small>in the order they appear in the hand</small></h3>
+    <ol class="args"><li class="arg p40">
+    <div class="arg-head"><span class="num">1</span><span class="who">Walt Finch</span><span class="tag">Practical libertarian</span><span class="words">31 words</span></div>
+    <blockquote>Less for sale means a higher price. If farmers choose to team up and grow less of this crop, the price climbs back fast, and they earn 15% more for it.</blockquote>
+    <dl class="facts">
+      <div><dt>Asks for</dt><dd><span class="dot p40"></span>Farmers can choose to grow less together</dd></div>
+      <div><dt>Kind of reason</dt><dd>What works</dd></div>
+      <div><dt>Moves the mood</dt><dd>none (5 toward control with the other side)</dd></div>
+    </dl>
+  </li><li class="arg p40">
+    <div class="arg-head"><span class="num">2</span><span class="who">June Calloway</span><span class="tag">Bleeding-heart libertarian</span><span class="words">29 words</span></div>
+    <blockquote>The whole valley does better when farms stay open, so let farmers who want a better price choose to join a group that grows less. That's best for everyone.</blockquote>
+    <dl class="facts">
+      <div><dt>Asks for</dt><dd><span class="dot p40"></span>Farmers can choose to grow less together</dd></div>
+      <div><dt>Kind of reason</dt><dd>What's best for everyone</dd></div>
+      <div><dt>Moves the mood</dt><dd>6 toward control (11 toward control with the other side)</dd></div>
+    </dl>
+  </li><li class="arg pm40">
+    <div class="arg-head"><span class="num">3</span><span class="who">Nora Delgado</span><span class="tag">Progressive</span><span class="words">33 words</span></div>
+    <blockquote>Every farm family is owed enough sales to make a living. So the county farm office should limit how much each farm plants and sells, and every farm gets its turn to sell.</blockquote>
+    <dl class="facts">
+      <div><dt>Asks for</dt><dd><span class="dot pm40"></span>The farm office limits planting and sales</dd></div>
+      <div><dt>Kind of reason</dt><dd>Everyone is owed the basics</dd></div>
+      <div><dt>Moves the mood</dt><dd>7 toward control (12 toward control with the other side)</dd></div>
+    </dl>
+  </li><li class="arg pm80">
+    <div class="arg-head"><span class="num">4</span><span class="who">Tom Brennan</span><span class="tag">Socialist</span><span class="words">32 words</span></div>
+    <blockquote>The good of the whole valley comes first. So ban this crop, and when a farm earns more money for a crop than the average farm, let the valley take the extra.</blockquote>
+    <dl class="facts">
+      <div><dt>Asks for</dt><dd><span class="dot pm80"></span>Ban the crop and take what's above average</dd></div>
+      <div><dt>Kind of reason</dt><dd>The group comes first</dd></div>
+      <div><dt>Moves the mood</dt><dd>10 toward control (15 toward control with the other side)</dd></div>
+    </dl>
+  </li><li class="arg p80">
+    <div class="arg-head"><span class="num">5</span><span class="who">Ada Kessler</span><span class="tag">Objectivist</span><span class="words">30 words</span></div>
+    <blockquote>Your land, your crop. You chose to plant it, and it's your right to grow and sell as much as you want, so the council should make no new rules.</blockquote>
+    <dl class="facts">
+      <div><dt>Asks for</dt><dd><span class="dot p80"></span>No new rules</dd></div>
+      <div><dt>Kind of reason</dt><dd>Your rights</dd></div>
+      <div><dt>Moves the mood</dt><dd>10 toward freedom (5 toward freedom with the other side)</dd></div>
+    </dl>
+  </li></ol>
+    <h3>The five policies <small>from most freedom to most control</small></h3>
+    <ol class="pols"><li class="pol p80">
+      <div class="pol-head"><span class="pos">Most freedom <small>+80</small></span><span class="pol-name">No new rules</span>
+      <span class="askers">Asked for by Ada</span></div>
+      <p><b>What happens:</b> None</p>
+      
+      
+    </li><li class="pol p40">
+      <div class="pol-head"><span class="pos">Freedom <small>+40</small></span><span class="pol-name">Farmers can choose to grow less together</span>
+      <span class="askers">Asked for by Walt and June</span></div>
+      <p><b>What happens:</b> A group of farmers offers you a deal. If every member grows less of the top crop, the price goes back up. Then you'd get 15% more for yours. In return, you must grow it on 5 plots or fewer. You can say no.</p>
+      <p><b>Rule that stays:</b> You can grow your top crop on 5 plots at most. That's your part of the deal.</p>
+      <p class="land">It's a deal: you can take it or say no.</p>
+    </li><li class="pol p0">
+      <div class="pol-head"><span class="pos">Middle <small>0</small></span><span class="pol-name">A fee for each top-crop plot over 5</span>
+      <span class="askers">No one in the hand asks for this</span></div>
+      <p><b>What happens:</b> You pay a fee for every plot of your top crop after the first 5. While more than 5 plots of it are planted, you have to wait a season to sell it.</p>
+      <p><b>Rule that stays:</b> You keep paying the fee for every plot of your top crop after the first 5. While more than 5 plots of it are planted, you must wait a season to sell it.</p>
+      
+    </li><li class="pol pm40">
+      <div class="pol-head"><span class="pos">Control <small>−40</small></span><span class="pol-name">The farm office limits planting and sales</span>
+      <span class="askers">Asked for by Nora</span></div>
+      <p><b>What happens:</b> Your top crop is destroyed on every plot after the first 5. The county farm office now limits how much each farm sells, so every farm gets its turn. When the price drop ends, the office locks every crop at the normal price it has today.</p>
+      <p><b>Rule that stays:</b> You can't grow your top crop on more than 5 plots. One plot in five must stay empty each season. Breaking either rule costs a fine. Each season you can make about one sale for every two plots you have. Sales over that number earn nothing and don't count toward upgrades. Crop prices never go up, even when you improve your farm.</p>
+      <p class="land">The council takes 5 of your 24 tiles.</p>
+    </li><li class="pol pm80">
+      <div class="pol-head"><span class="pos">Most control <small>−80</small></span><span class="pol-name">Ban the crop and take what's above average</span>
+      <span class="askers">Asked for by Tom</span></div>
+      <p><b>What happens:</b> Your top crop is banned. Every plot of it is destroyed.</p>
+      <p><b>Rule that stays:</b> At every harvest, you earn no more for a crop than the average farm in the valley does. Anything above that is taken. Crop prices never go up. Your buildings can't be upgraded. Each season the council sets a limit on how many sales you can make, and the limit changes each season. Sales over the limit earn nothing and don't count toward upgrades. Planting the banned crop costs a fine.</p>
+      <p class="land">The council takes 10 of your 24 tiles.</p>
+    </li></ol>
+    <h3>What passes, by the council's mood</h3>
+    <p class="hint">Each row is where the mood sits when the council votes, after this meeting's arguments have moved it. At these meetings the mood at the vote can be anywhere from −70 to +90. "Scaled back" means the speaker asked for more than the council was open to, so it passed the closest idea it would accept.</p>
+    <div class="grid-wrap"><table class="grid"><thead><tr><th scope="col">Mood at the vote</th><th scope="col"><span class="dot p40"></span>Walt<small>asks: freedom</small></th><th scope="col"><span class="dot p40"></span>June<small>asks: freedom</small></th><th scope="col"><span class="dot pm40"></span>Nora<small>asks: control</small></th><th scope="col"><span class="dot pm80"></span>Tom<small>asks: most control</small></th><th scope="col"><span class="dot p80"></span>Ada<small>asks: most freedom</small></th></tr></thead><tbody><tr class="band"><th scope="row">Above +80<small>Open to: Most freedom</small><small>Can happen at meeting 8</small></th><td class="p80 cut">No new rules<span class="note">scaled back</span></td><td class="p80 cut">No new rules<span class="note">scaled back</span></td><td class="p80 cut">No new rules<span class="note">scaled back</span></td><td class="p80 cut">No new rules<span class="note">scaled back</span></td><td class="p80">No new rules</td></tr><tr class="exact"><th scope="row">Exactly +80<small>Open to: Most freedom, Freedom</small><small>Can happen at meeting 8</small></th><td class="p40">Farmers can choose to grow less together</td><td class="p40">Farmers can choose to grow less together</td><td class="p40 cut">Farmers can choose to grow less together<span class="note">scaled back</span></td><td class="p40 cut">Farmers can choose to grow less together<span class="note">scaled back</span></td><td class="p80">No new rules</td></tr><tr class="band"><th scope="row">Between +40 and +80<small>Open to: Most freedom, Freedom</small><small>Can happen at meeting 4 or 8</small></th><td class="p40">Farmers can choose to grow less together</td><td class="p40">Farmers can choose to grow less together</td><td class="p40 cut">Farmers can choose to grow less together<span class="note">scaled back</span></td><td class="p40 cut">Farmers can choose to grow less together<span class="note">scaled back</span></td><td class="p80">No new rules</td></tr><tr class="exact"><th scope="row">Exactly +40<small>Open to: Most freedom, Freedom, Middle</small><small>Can happen at meeting 4 or 8</small></th><td class="p40">Farmers can choose to grow less together</td><td class="p40">Farmers can choose to grow less together</td><td class="p0 cut">A fee for each top-crop plot over 5<span class="note">scaled back</span></td><td class="p0 cut">A fee for each top-crop plot over 5<span class="note">scaled back</span></td><td class="p80">No new rules</td></tr><tr class="band"><th scope="row">Between 0 and +40<small>Open to: Freedom, Middle</small><small>Can happen at meeting 4 or 8</small></th><td class="p40">Farmers can choose to grow less together</td><td class="p40">Farmers can choose to grow less together</td><td class="p0 cut">A fee for each top-crop plot over 5<span class="note">scaled back</span></td><td class="p0 cut">A fee for each top-crop plot over 5<span class="note">scaled back</span></td><td class="p40 cut">Farmers can choose to grow less together<span class="note">scaled back</span></td></tr><tr class="exact"><th scope="row">Exactly 0<small>Open to: Freedom, Middle, Control</small><small>Can happen at meeting 4 or 8</small></th><td class="p40">Farmers can choose to grow less together</td><td class="p40">Farmers can choose to grow less together</td><td class="pm40">The farm office limits planting and sales</td><td class="pm40 cut">The farm office limits planting and sales<span class="note">scaled back</span></td><td class="p40 cut">Farmers can choose to grow less together<span class="note">scaled back</span></td></tr><tr class="band"><th scope="row">Between −40 and 0<small>Open to: Middle, Control</small><small>Can happen at meeting 4 or 8</small></th><td class="p0 cut">A fee for each top-crop plot over 5<span class="note">scaled back</span></td><td class="p0 cut">A fee for each top-crop plot over 5<span class="note">scaled back</span></td><td class="pm40">The farm office limits planting and sales</td><td class="pm40 cut">The farm office limits planting and sales<span class="note">scaled back</span></td><td class="p0 cut">A fee for each top-crop plot over 5<span class="note">scaled back</span></td></tr><tr class="exact"><th scope="row">Exactly −40<small>Open to: Middle, Control, Most control</small><small>Can happen at meeting 8</small></th><td class="p0 cut">A fee for each top-crop plot over 5<span class="note">scaled back</span></td><td class="p0 cut">A fee for each top-crop plot over 5<span class="note">scaled back</span></td><td class="pm40">The farm office limits planting and sales</td><td class="pm80">Ban the crop and take what's above average</td><td class="p0 cut">A fee for each top-crop plot over 5<span class="note">scaled back</span></td></tr><tr class="band"><th scope="row">Between −80 and −40<small>Open to: Control, Most control</small><small>Can happen at meeting 8</small></th><td class="pm40 cut">The farm office limits planting and sales<span class="note">scaled back</span></td><td class="pm40 cut">The farm office limits planting and sales<span class="note">scaled back</span></td><td class="pm40">The farm office limits planting and sales</td><td class="pm80">Ban the crop and take what's above average</td><td class="pm40 cut">The farm office limits planting and sales<span class="note">scaled back</span></td></tr></tbody></table></div>
+    
+  </section><section class="crisis" id="price-crash">
+    <header class="crisis-head"><p class="kicker">Crisis 5 of 5 · Meeting 6</p><h2>Prices drop</h2></header>
+    <h3>What happened</h3>
+    <p class="trigger">People across the country have less money to spend, so buyers pay less for crops. For the next two seasons, you get 40% less for everything you sell. Some farmers in the valley will lose their farms.</p>
+    <h3>The five arguments <small>in the order they appear in the hand</small></h3>
+    <ol class="args"><li class="arg p40">
+    <div class="arg-head"><span class="num">1</span><span class="who">Walt Finch</span><span class="tag">Practical libertarian</span><span class="words">37 words</span></div>
+    <blockquote>Prices just fell 40%, and a farm can't plan without a price it can count on. Let farmers agree on a price with buyers now, so each farm knows what it will earn for the next year.</blockquote>
+    <dl class="facts">
+      <div><dt>Asks for</dt><dd><span class="dot p40"></span>Let farmers agree on a price with buyers now</dd></div>
+      <div><dt>Kind of reason</dt><dd>What works</dd></div>
+      <div><dt>Moves the mood</dt><dd>none (5 toward control with the other side)</dd></div>
+    </dl>
+  </li><li class="arg p40">
+    <div class="arg-head"><span class="num">2</span><span class="who">June Calloway</span><span class="tag">Bleeding-heart libertarian</span><span class="words">27 words</span></div>
+    <blockquote>If small farms shut down, the whole valley loses food and jobs, so let farmers agree on a steady price with buyers now. That's best for everyone.</blockquote>
+    <dl class="facts">
+      <div><dt>Asks for</dt><dd><span class="dot p40"></span>Let farmers agree on a price with buyers now</dd></div>
+      <div><dt>Kind of reason</dt><dd>What's best for everyone</dd></div>
+      <div><dt>Moves the mood</dt><dd>6 toward control (11 toward control with the other side)</dd></div>
+    </dl>
+  </li><li class="arg pm40">
+    <div class="arg-head"><span class="num">3</span><span class="who">Nora Delgado</span><span class="tag">Progressive</span><span class="words">33 words</span></div>
+    <blockquote>Every farmer is owed enough to pay for food and a home, even in a bad year. So a tax on every harvest should pay to keep crop prices from falling too far.</blockquote>
+    <dl class="facts">
+      <div><dt>Asks for</dt><dd><span class="dot pm40"></span>A harvest tax pays to hold prices up</dd></div>
+      <div><dt>Kind of reason</dt><dd>Everyone is owed the basics</dd></div>
+      <div><dt>Moves the mood</dt><dd>7 toward control (12 toward control with the other side)</dd></div>
+    </dl>
+  </li><li class="arg pm80">
+    <div class="arg-head"><span class="num">4</span><span class="who">Tom Brennan</span><span class="tag">Socialist</span><span class="words">33 words</span></div>
+    <blockquote>We're all in this valley together, and the good of the whole valley comes first. So the government should buy our crops at the old price, and we all get the same deal.</blockquote>
+    <dl class="facts">
+      <div><dt>Asks for</dt><dd><span class="dot pm80"></span>The government buys crops at set prices</dd></div>
+      <div><dt>Kind of reason</dt><dd>The group comes first</dd></div>
+      <div><dt>Moves the mood</dt><dd>10 toward control (15 toward control with the other side)</dd></div>
+    </dl>
+  </li><li class="arg p80">
+    <div class="arg-head"><span class="num">5</span><span class="who">Ada Kessler</span><span class="tag">Objectivist</span><span class="words">23 words</span></div>
+    <blockquote>Your crop, your choice. It's your right to sell at whatever price a buyer will pay, so the council should leave prices alone.</blockquote>
+    <dl class="facts">
+      <div><dt>Asks for</dt><dd><span class="dot p80"></span>Leave prices alone</dd></div>
+      <div><dt>Kind of reason</dt><dd>Your rights</dd></div>
+      <div><dt>Moves the mood</dt><dd>10 toward freedom (5 toward freedom with the other side)</dd></div>
+    </dl>
+  </li></ol>
+    <h3>The five policies <small>from most freedom to most control</small></h3>
+    <ol class="pols"><li class="pol p80">
+      <div class="pol-head"><span class="pos">Most freedom <small>+80</small></span><span class="pol-name">Leave prices alone</span>
+      <span class="askers">Asked for by Ada</span></div>
+      <p><b>What happens:</b> None</p>
+      
+      
+    </li><li class="pol p40">
+      <div class="pol-head"><span class="pos">Freedom <small>+40</small></span><span class="pol-name">Let farmers agree on a price with buyers now</span>
+      <span class="askers">Asked for by Walt and June</span></div>
+      <p><b>What happens:</b> While prices are low, you can make a deal with buyers to get 85% of the normal price for the next four seasons. If prices go back up before the four seasons end, you still get only 85%.</p>
+      
+      
+    </li><li class="pol p0">
+      <div class="pol-head"><span class="pos">Middle <small>0</small></span><span class="pol-name">Loans that farmers pay back later</span>
+      <span class="askers">No one in the hand asks for this</span></div>
+      <p><b>What happens:</b> You get a loan now.</p>
+      <p><b>Rule that stays:</b> You pay it back over the next four seasons.</p>
+      
+    </li><li class="pol pm40">
+      <div class="pol-head"><span class="pos">Control <small>−40</small></span><span class="pol-name">A harvest tax pays to hold prices up</span>
+      <span class="askers">Asked for by Nora</span></div>
+      <p><b>What happens:</b> Your prices drop only 10%, not 40%. The valley relief fund pays for the difference.</p>
+      <p><b>Rule that stays:</b> From now on, 10% of the coins from every harvest go into the valley relief fund.</p>
+      
+    </li><li class="pol pm80">
+      <div class="pol-head"><span class="pos">Most control <small>−80</small></span><span class="pol-name">The government buys crops at set prices</span>
+      <span class="askers">Asked for by Tom</span></div>
+      <p><b>What happens:</b> Prices stay where they were before the drop.</p>
+      <p><b>Rule that stays:</b> You can sell only to the government, at a price that never goes up. Each season the government allows only a set number of sales, and that number changes every season. Sales over it earn no coins and don't count toward upgrades. Seed costs 50% more.</p>
+      
+    </li></ol>
+    <h3>What passes, by the council's mood</h3>
+    <p class="hint">Each row is where the mood sits when the council votes, after this meeting's arguments have moved it. At this meeting the mood at the vote can be anywhere from −40 to +80. "Scaled back" means the speaker asked for more than the council was open to, so it passed the closest idea it would accept.</p>
+    <div class="grid-wrap"><table class="grid"><thead><tr><th scope="col">Mood at the vote</th><th scope="col"><span class="dot p40"></span>Walt<small>asks: freedom</small></th><th scope="col"><span class="dot p40"></span>June<small>asks: freedom</small></th><th scope="col"><span class="dot pm40"></span>Nora<small>asks: control</small></th><th scope="col"><span class="dot pm80"></span>Tom<small>asks: most control</small></th><th scope="col"><span class="dot p80"></span>Ada<small>asks: most freedom</small></th></tr></thead><tbody><tr class="exact"><th scope="row">Exactly +80<small>Open to: Most freedom, Freedom</small><small>Can happen at meeting 6</small></th><td class="p40">Let farmers agree on a price with buyers now</td><td class="p40">Let farmers agree on a price with buyers now</td><td class="p40 cut">Let farmers agree on a price with buyers now<span class="note">scaled back</span></td><td class="p40 cut">Let farmers agree on a price with buyers now<span class="note">scaled back</span></td><td class="p80">Leave prices alone</td></tr><tr class="band"><th scope="row">Between +40 and +80<small>Open to: Most freedom, Freedom</small><small>Can happen at meeting 6</small></th><td class="p40">Let farmers agree on a price with buyers now</td><td class="p40">Let farmers agree on a price with buyers now</td><td class="p40 cut">Let farmers agree on a price with buyers now<span class="note">scaled back</span></td><td class="p40 cut">Let farmers agree on a price with buyers now<span class="note">scaled back</span></td><td class="p80">Leave prices alone</td></tr><tr class="exact"><th scope="row">Exactly +40<small>Open to: Most freedom, Freedom, Middle</small><small>Can happen at meeting 6</small></th><td class="p40">Let farmers agree on a price with buyers now</td><td class="p40">Let farmers agree on a price with buyers now</td><td class="p0 cut">Loans that farmers pay back later<span class="note">scaled back</span></td><td class="p0 cut">Loans that farmers pay back later<span class="note">scaled back</span></td><td class="p80">Leave prices alone</td></tr><tr class="band"><th scope="row">Between 0 and +40<small>Open to: Freedom, Middle</small><small>Can happen at meeting 6</small></th><td class="p40">Let farmers agree on a price with buyers now</td><td class="p40">Let farmers agree on a price with buyers now</td><td class="p0 cut">Loans that farmers pay back later<span class="note">scaled back</span></td><td class="p0 cut">Loans that farmers pay back later<span class="note">scaled back</span></td><td class="p40 cut">Let farmers agree on a price with buyers now<span class="note">scaled back</span></td></tr><tr class="exact"><th scope="row">Exactly 0<small>Open to: Freedom, Middle, Control</small><small>Can happen at meeting 6</small></th><td class="p40">Let farmers agree on a price with buyers now</td><td class="p40">Let farmers agree on a price with buyers now</td><td class="pm40">A harvest tax pays to hold prices up</td><td class="pm40 cut">A harvest tax pays to hold prices up<span class="note">scaled back</span></td><td class="p40 cut">Let farmers agree on a price with buyers now<span class="note">scaled back</span></td></tr><tr class="band"><th scope="row">Between −40 and 0<small>Open to: Middle, Control</small><small>Can happen at meeting 6</small></th><td class="p0 cut">Loans that farmers pay back later<span class="note">scaled back</span></td><td class="p0 cut">Loans that farmers pay back later<span class="note">scaled back</span></td><td class="pm40">A harvest tax pays to hold prices up</td><td class="pm40 cut">A harvest tax pays to hold prices up<span class="note">scaled back</span></td><td class="p0 cut">Loans that farmers pay back later<span class="note">scaled back</span></td></tr><tr class="exact"><th scope="row">Exactly −40<small>Open to: Middle, Control, Most control</small><small>Can happen at meeting 6</small></th><td class="p0 cut">Loans that farmers pay back later<span class="note">scaled back</span></td><td class="p0 cut">Loans that farmers pay back later<span class="note">scaled back</span></td><td class="pm40">A harvest tax pays to hold prices up</td><td class="pm80">The government buys crops at set prices</td><td class="p0 cut">Loans that farmers pay back later<span class="note">scaled back</span></td></tr></tbody></table></div>
+    
+  </section>
+  <section class="appendix" id="same-speaker">
+    <h2>If you back the same speaker every meeting</h2>
+    <p class="hint">Played through the game's own rules, so you can see where each speaker leads over a whole game.</p>
+    <div class="grid-wrap"><table class="grid path"><thead><tr><th scope="col">Meeting</th><th scope="col">Always Walt</th><th scope="col">Always June</th><th scope="col">Always Nora</th><th scope="col">Always Tom</th><th scope="col">Always Ada</th></tr></thead>
+    <tbody><tr><th scope="row">1. Drought</th><td class="p40">Every farm can build its own well<span class="note">mood +45</span></td><td class="p40">Every farm can build its own well<span class="note">mood +39</span></td><td class="p0 cut">A public water company does the pumping<span class="note">mood +38 · scaled back</span></td><td class="p0 cut">A public water company does the pumping<span class="note">mood +35 · scaled back</span></td><td class="p80">Farms can buy and sell water<span class="note">mood +55</span></td></tr><tr><th scope="row">2. Crop disease</th><td class="p40">Sellers may add a 'checked safe' label<span class="note">mood +40</span></td><td class="p40">Sellers may add a 'checked safe' label<span class="note">mood +28</span></td><td class="p0 cut">You pay the county to check seed<span class="note">mood +26 · scaled back</span></td><td class="p0 cut">You pay the county to check seed<span class="note">mood +20 · scaled back</span></td><td class="p80">Buy any seed, safe or not<span class="note">mood +60</span></td></tr><tr><th scope="row">3. Land for a dam</th><td class="p40">Buy only if the owner says yes<span class="note">mood +35</span></td><td class="p40">Buy only if the owner says yes<span class="note">mood +17</span></td><td class="p0 cut">Take the land, pay full price<span class="note">mood +14 · scaled back</span></td><td class="p0 cut">Take the land, pay full price<span class="note">mood +5 · scaled back</span></td><td class="p80">The county builds only on its own land<span class="note">mood +65</span></td></tr><tr><th scope="row">4. Too much of one crop</th><td class="p40">Farmers can choose to grow less together<span class="note">mood +30</span></td><td class="p40">Farmers can choose to grow less together<span class="note">mood +6</span></td><td class="p0 cut">A fee for each top-crop plot over 5<span class="note">mood +2 · scaled back</span></td><td class="pm40 cut">The farm office limits planting and sales<span class="note">mood −10 · scaled back</span></td><td class="p80">No new rules<span class="note">mood +70</span></td></tr><tr><th scope="row">5. Drought</th><td class="p40">Every farm can build its own well<span class="note">mood +25</span></td><td class="p0 cut">A public water company does the pumping<span class="note">mood −5 · scaled back</span></td><td class="pm40">A water board with a rising water tax<span class="note">mood −10</span></td><td class="pm40 cut">A water board with a rising water tax<span class="note">mood −25 · scaled back</span></td><td class="p80">Farms can buy and sell water<span class="note">mood +75</span></td></tr><tr><th scope="row">6. Prices drop</th><td class="p40">Let farmers agree on a price with buyers now<span class="note">mood +20</span></td><td class="p0 cut">Loans that farmers pay back later<span class="note">mood −16 · scaled back</span></td><td class="pm40">A harvest tax pays to hold prices up<span class="note">mood −22</span></td><td class="pm80">The government buys crops at set prices<span class="note">mood −40</span></td><td class="p80">Leave prices alone<span class="note">mood +80</span></td></tr><tr><th scope="row">7. Land for a dam</th><td class="p40">Buy only if the owner says yes<span class="note">mood +15</span></td><td class="p0 cut">Take the land, pay full price<span class="note">mood −27 · scaled back</span></td><td class="pm40">Take the land, pay half price<span class="note">mood −34</span></td><td class="pm80">Take the best land, pay nothing<span class="note">mood −55</span></td><td class="p80">The county builds only on its own land<span class="note">mood +85</span></td></tr><tr><th scope="row">8. Too much of one crop</th><td class="p40">Farmers can choose to grow less together<span class="note">mood +10</span></td><td class="p0 cut">A fee for each top-crop plot over 5<span class="note">mood −38 · scaled back</span></td><td class="pm40">The farm office limits planting and sales<span class="note">mood −46</span></td><td class="pm80">Ban the crop and take what's above average<span class="note">mood −70</span></td><td class="p80">No new rules<span class="note">mood +90</span></td></tr><tr class="total"><th scope="row">Passed as asked</th><td>8 of 8</td><td>4 of 8</td><td>4 of 8</td><td>3 of 8</td><td>8 of 8</td></tr><tr class="total"><th scope="row">Tiles the council took</th><td>0 of 24</td><td>4 of 24</td><td>19 of 24</td><td>31 of 24</td><td>0 of 24</td></tr></tbody></table></div>
+    <p class="hint">Deals are counted as refused, so no tiles are sold.</p>
+    <h3>What the game says after your pick</h3>
+    <div class="grid-wrap"><table class="grid answers"><thead><tr><th scope="col">Kind of reason</th><th scope="col">Speakers</th><th scope="col">Line shown after the vote</th></tr></thead><tbody><tr><th scope="row">Your rights</th><td>Ada</td><td>You stood up for your rights. You said the choice is yours to make. The council heard both sides, and you won that argument.</td></tr><tr><th scope="row">What works</th><td>Walt</td><td>You showed your plan would work. But you never said why it was right. So the council heard only one argument about right and wrong. It was the one for more control.</td></tr><tr><th scope="row">What's best for everyone</th><td>June</td><td>You argued about what's best for everyone. The other side said more control is best for the whole valley, so they beat you on your own idea.</td></tr><tr><th scope="row">Everyone is owed the basics</th><td>Nora</td><td>You argued for more control yourself.</td></tr><tr><th scope="row">The group comes first</th><td>Tom</td><td>You argued for more control yourself.</td></tr></tbody></table></div>
+  </section>
+</main>
+</body>
+</html>
