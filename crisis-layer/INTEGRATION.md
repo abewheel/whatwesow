@@ -62,7 +62,7 @@ effects = Engine.effectsFor(state.ledger[state.ledger.length - 1]);
 |---|---|
 | `center` | The council's mood after the last pick, on a −100…+100 scale (+ is freedom) |
 | `ledger` | One record per crisis played, below |
-| `standing` | Rules still in force: `{ crisisId, pos, policy, text }`. A repeated policy adds one entry, not two |
+| `standing` | Rules still in force: `{ crisisId, pos, policy, text }`. A repeated policy adds one entry, not two. The engine never rewords or removes an entry; What We Sow shapes the list on the game side before showing it (§3) |
 | `tilesTaken`, `tilesSold`, `tilesRemaining` | The prototype's stand-in for farm damage. The farm game applies the effects instead and can ignore these |
 | `done` | True after the last crisis in `params.runOrder` |
 
@@ -79,26 +79,38 @@ effects = Engine.effectsFor(state.ledger[state.ledger.length - 1]);
 
 ## 3. Text
 
-`Engine.text.reveal(state)` returns plain strings, in the order the result screen shows them. The farm game decides the layout; the words are settled here.
+`Engine.text.reveal(state)` returns plain strings, in the order the result screen shows them. The farm game decides the layout. The words are the engine's, with three exceptions in What We Sow, the first two built from templates in `strings`, the third from fields on the policy. It words `shift` itself, and swaps the `opposition` lead, when the player's own card asks for control (`conclusionPos` below 0): the case for control is not the other side there. It words `attribution` itself (`strings.attributionNow`) when the argument that closed the door was made at this same meeting. And it shapes the `standing` list before showing it, below.
 
 | Field | What it is | Show it |
 |---|---|---|
 | `heading` | "Crisis 3 of 8: Eminent domain" | As the title |
 | `argument`, `label` | The player's argument, and who made it: "Objectivist · Your rights" | The label only after the pick, never on the hand |
-| `opposition` | The case for control, made every crisis: `{ lead, argument, label }`. `null` when the player picked it | After the player's argument |
+| `opposition` | The case for control, made every crisis: `{ lead, argument, label }`. `null` when the player picked it. When the player's card asks for control too, What We Sow shows `strings.revealOppositionAlly` as the lead | After the player's argument |
 | `answer` | Whether the player answered the case for control, by the kind of argument they made | One line |
-| `shift` | How far each side moved the council, and where it sits now | One line |
+| `shift` | How far each side moved the council, and where it sits now. It calls the case for control's push "the other side" whatever was picked. When the player's card asks for control, What We Sow builds the line from the same templates with `strings.oppositionAlly` as the label; when `opposition` is `null`, it shows `strings.shiftMood` alone, filled with the whole move | One line |
 | `resolution` | What was asked for and what passed | One line |
 | `attribution` | Which earlier argument put the ask out of reach, quoting it. Empty when there is nothing to say | One line, when present |
 | `immediateHeading`, `immediate` | "What happens to you" and the policy's immediate effect in words | Before the effects land |
 | `offer`, `offerResult` | `null`, `'pending'`, `'accepted'` or `'declined'`, and the sentence for an answered offer | Accept / Decline buttons while pending |
-| `standing` | The standing rules as sentences | On the farm screen, under "Rules you still have to follow" |
+| `standing` | The standing rules as sentences | On the farm screen, under "Rules you still have to follow". What We Sow shows its own shaped list there, below |
 
 For the crisis screen itself: `crisis.trigger` is the description, `card.argument` the text of each card in the hand, and `strings.handHeading` / `strings.handHint` the heading and prompt. If the same crisis has fired before, `strings.facedBefore` takes the policy name that passed last time.
 
-All sentence templates live in `content.json` under `strings`. Placeholders in `{braces}` are filled by the engine. Edit the wording there, not in code.
+All sentence templates live in `content.json` under `strings`. Placeholders in `{braces}` are filled by the engine. Edit the wording there, not in code. Two kinds of sentence sit elsewhere: a policy's `dragCrop` and `dragCrops`, which are on the policy and which What We Sow fills (below), and the notes What We Sow adds to its own outcome line, which are in its code (section 6).
 
 Two labels in `strings` are worth knowing: `premiseLabel` names the five kinds of argument, and a card's optional `personaLabel` overrides its persona name on screen (the two libertarian cards use it).
+
+### The rules list in What We Sow
+
+The engine adds a policy's `drag` to `standing` when the policy passes and never changes it. The farm's rules move on: a later vote can give back part of what an earlier one took, and a rule about "your top crop" is tied to the crop saved at its meeting. So What We Sow shapes the list on the game side (`standingRules` in `src/crisis/council.ts`) from `state.standing`, the ledger, the saved crops and the farm rules in force, and shows that at the meeting and in the farmhouse. It uses three optional fields on a policy, right under its `drag`. The engine ignores all three, so the prototype's page and the game's development Crisis test, which have no farm, keep showing `standing` as it is.
+
+| Field | Meaning |
+|---|---|
+| `dragLater` | Later wordings of the line: a list of `{ when, text }`, each `text` the whole line as it reads then. The first entry whose `when` holds on the farm is shown in place of `drag`. An empty `text` takes the line off the list. When none holds, `drag` shows. `when` is `waterTrade` (water can be bought and sold again), `wellsOpen` (wells are not sealed, and new ones can be built) or `freeSeed` (seed costs nothing). A later wording only cuts from `drag`: every word of it must also be there |
+| `dragCrop` | For a policy about one crop: a sentence shown first, right after the policy's name, with `{crop}` filled in by the game. The crop is the one saved at the meeting that put the line in force; an offer counts only where it was accepted |
+| `dragCrops` | The same sentence for two crops, with `{crops}`, when the policy took effect at both of its crisis's meetings for different crops. A policy that has it also has `dragCrop` |
+
+When you reword a `drag` that has a `dragLater`, reword the later wording with it. What We Sow's unit tests fail on an unknown `when`, on a later wording with a word its `drag` lacks, and on a `dragCrops` without a `dragCrop`.
 
 ## 4. Effects
 
@@ -115,13 +127,13 @@ Each effect has a `type`, a `duration`, and its own fields. Fields with defaults
 | `once` | Apply when the pick (or the offer's answer) is committed, one time |
 | `season` | Lasts the season the crisis fired in |
 | `crisis` | Lasts as long as the crisis's own effect does: Drought 1 season, Price crash 2, Overproduction 2, Blight until its recovery seasons have passed, counted in the blighted crop's planting seasons |
-| `standing` | Permanent from the season the pick was committed. Also listed in `state.standing` in words. A policy that passes twice binds once, and an offer binds only once accepted, so a declined offer does not count toward that. What We Sow counts Overproduction's per crop |
+| `standing` | Permanent from the season the pick was committed. Also listed in `state.standing` in words, which What We Sow shapes before showing (§3). A policy that passes twice binds once, and an offer binds only once accepted, so a declined offer does not count toward that. What We Sow counts Overproduction's per crop |
 
 Effect types, with the policy that uses each:
 
 | Type | Fields | Meaning | Used by |
 |---|---|---|---|
-| `unlockAction` | `action` | The player gains an action: `tradeWaterRights`, `drillWell`, `premiumSeed`, `forwardContract` | Drought +80, +40; Blight +80; Price crash +40 |
+| `unlockAction` | `action` | The player gains an action: `tradeWaterRights`, `drillWell`, `premiumSeed`, `forwardContract`. In What We Sow `drillWell` also lifts an earlier policy's seal and lock on wells, so the newest vote on wells counts; the rest of that policy stays | Drought +80, +40; Blight +80; Price crash +40 |
 | | `buy` (12), `sell` (6) | `tradeWaterRights`: coins per thirsty crop to buy water in a drought, or earned by selling it. In What We Sow, bought water reaches the crops growing when it is bought, and selling gives up every other source of water that season (wells, water at cost) | Drought +80 |
 | | `seedMult` (1.5), `yieldMult` (1.3), `failOneIn` (8) | `premiumSeed`: seed price and yield multipliers, and about one planting in `failOneIn` dies of disease | Blight +80 |
 | | `mult` (0.85), `seasons` (4) | `forwardContract`: during the crash's seasons, lock this share of the normal price for this many seasons | Price crash +40 |
@@ -141,7 +153,7 @@ Effect types, with the policy that uses each:
 | `loan` | `repayOverSeasons` | Cash now (100 coins, or 20 per tile if more), repaid in equal parts over that many seasons | Price crash 0 |
 | `priceFloor` | `mult` | Sale prices can't fall below this multiple of normal (the crash alone would be 0.6) | Price crash −40 |
 | `harvestTax` | `rate`, `fund` | This share of every harvest's income goes to the named fund | Price crash −40 |
-| `priceFixed` | `level` (`preCrash`, `current`) | Each crop's price is frozen at its value when the policy passes, before any crash or glut cut, and no multiplier lifts a sale above normal. `level` is only a label. In What We Sow a crash's cut is cancelled, while a glut's still runs its two seasons | Price crash −80 (`preCrash`); Overproduction −40, −80 (`current`) |
+| `priceFixed` | `level` (`preCrash`, `current`) | Each crop's price is frozen at its value when the policy passes, before any crash or glut cut, and no multiplier lifts a sale above normal. `level` is only a label. In What We Sow a crash's cut is cancelled, while a glut's still runs its two seasons. An accepted `priceMult` offer is the one exception: accepted before or after, it still lifts its crop's sale, unless `confiscateAboveAverage` is in force. Then What We Sow takes the offer's multiplier back out of that crop's price | Price crash −80 (`preCrash`); Overproduction −40, −80 (`current`) |
 | `sellViaBoard` | | All sales go through the state board | Price crash −80 |
 | `quota` | `varies`, `progress` | The player may make only so many sales each season. `varies`: the allowance changes every season; `false` keeps it steady. `progress: false`: sales over it earn nothing and don't count toward upgrades | Price crash −80; Overproduction −40 (steady), −80 |
 | `seedCostMult` | `mult` | Seed costs this multiple | Blight +40, 0, −40 (1.25); Price crash −80 (1.5) |
@@ -194,7 +206,7 @@ The farm game should pass whatever it wants fixed and leave the rest. What We So
 
 ## 6. Keeping the two in step
 
-- Change wording or numbers in `content.json` only, then regenerate `content.js` with `npm run content`. The engine, the prototype and the farm game all read the same file.
+- Change wording or numbers in `content.json`, then regenerate `content.js` with `npm run content`. The engine, the prototype and the farm game all read the same file. Some numbers live in What We Sow's code instead: the crash's 60% and the glut's 75% (`crashMult`, `glutMult` in `src/game/crisis-rules.ts`), the planting fee, the water bill and the loan amount. So do its two outcome sentences about a deal already taken ("Your deal still pays 15% more for corn." and the one for Overproduction −80), in `commit()` in `src/game/crisis.ts`, which carry the deal's 15% and 5 plots as words. Change those by hand if the numbers change.
 - Run `npm test` after any change to `content.json` or `engine.js`. It replays the three runs from the design workbook and fails if any number differs. The reference runs for the other rules print alongside; those may legitimately change when the designer retunes.
 - If the engine is ported to another language, port `test.js` too and keep both passing. The window arithmetic is small but easy to get subtly wrong, and the attribution logic (which earlier argument is quoted) is the part a port is most likely to miss.
 - `params.handKeys` controls which five cards are in the hand and their order. The farm game should use `Engine.hand` rather than filtering cards itself, so a change there carries over.

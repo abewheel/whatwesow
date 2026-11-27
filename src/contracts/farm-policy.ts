@@ -10,9 +10,9 @@ export type FarmPolicy = {
   allowWork?: boolean;
   /** Sale multiplier per crop or fruit tree kind, 0–10. */
   cropPrices?: Record<string, number>;
-  /** Sale value per crop; replaces harvestValue and ignores multipliers above 1. */
+  /** Sale value per crop; replaces harvestValue. Multipliers stop at priceCeiling, or at 1. */
   fixedPrices?: Record<string, number>;
-  /** Cap on the combined sale multiplier (1 under fixed prices). */
+  /** Cap on every sale's price multiplier (cropPrices or a price lock): 1 under a price rule, or a taken deal's price. */
   priceCeiling?: number;
   bannedCrops?: string[];
   /** Blight recovery: a hard block, never a fine. */

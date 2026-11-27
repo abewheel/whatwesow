@@ -20,7 +20,12 @@ import {
   type MicroState,
 } from "../micro/state";
 import { buildings, isTree, type BuildingKind } from "../micro/world";
-import { councilLedger, cropIds, pendingCrisis } from "./crisis-rules";
+import {
+  councilLedger,
+  crisisRules,
+  cropIds,
+  pendingCrisis,
+} from "./crisis-rules";
 import {
   advanceSeason,
   farmContext,
@@ -360,13 +365,24 @@ function commit(
         `${plural(ids.length, `${crops[crop].name.toLowerCase()} plot`)} plowed under.`,
       );
   }
-  if (find("priceFixed"))
+  if (find("priceFixed")) {
     record = {
       ...record,
       prices: Object.fromEntries(
         cropIds.map((id) => [id, harvestValue(farm, id, policy)]),
       ),
     };
+    // What this price rule does to a deal already taken, in the deal's own 15% and 5 plots:
+    // only taking what is above average ends the extra.
+    for (const held of crisisRules(current, turn).dealPrices) {
+      const name = crops[held.crop].name.toLowerCase();
+      notes.push(
+        find("confiscateAboveAverage")
+          ? `The valley now takes the extra 15% from your deal for ${name}. The deal's 5-plot limit stays.`
+          : `Your deal still pays 15% more for ${name}.`,
+      );
+    }
+  }
   if (find("buildingCap")) record = { ...record, limits: buildingCounts(farm) };
   // A permit rule passed now still lets the player plant this season.
   if (find("permitDelay"))

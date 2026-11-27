@@ -85,11 +85,14 @@ export function meter(
   return `<figure class="council-meter"><div class="meter-track">${band(from, "meter-window")}${record ? band(record.after, "meter-window after") : ""}${rungs.map((pos) => `<span class="meter-tick" style="left:${pct(pos)}%"></span>`).join("")}${mood(from, "meter-mood")}${record ? mood(record.after, "meter-mood after") : ""}</div><div class="meter-ends"><span>${esc(S.axisControl)}</span><span>${esc(S.axisFreedom)}</span></div><ol class="meter-policies" style="padding-left:${pct(rungs[0]) - column / 2}%">${policies}</ol><figcaption>${esc(legend)}</figcaption></figure>`;
 }
 
-/** "Rules you still have to follow", from the policies that passed with a lasting drag. */
-export function standing(state: CrisisState) {
+/**
+ * "Rules you still have to follow". The farm passes the lines its rules still hold to
+ * (`standingRules`); the Crisis test has no farm and passes the engine's own list.
+ */
+export function standing(rules: CrisisState["standing"]) {
   return `<h3>${esc(S.standingHeading)}</h3>${
-    state.standing.length
-      ? `<ul class="crisis-standing">${state.standing.map((rule) => `<li><strong>${esc(rule.policy)}:</strong> ${esc(rule.text)}</li>`).join("")}</ul>`
+    rules.length
+      ? `<ul class="crisis-standing">${rules.map((rule) => `<li><strong>${esc(rule.policy)}:</strong> ${esc(rule.text)}</li>`).join("")}</ul>`
       : `<p class="crisis-note">${esc(S.standingNone)}</p>`
   }`;
 }
@@ -126,6 +129,31 @@ export function revealView(state: CrisisState, after = "", stated = false) {
           tail: S.answerPast[record.premiseType as keyof typeof S.answerPast],
         })
       : text.attribution;
+  // The engine credits the case for control's push to "the other side" on every card. A card that
+  // asks for control has no other side: Tom Brennan's speech is one more argument for control, or
+  // it is the player's own and the only one shown. The game words the mood line for those two.
+  const { amount, position } = engine.text;
+  const ally =
+    text.opposition !== null &&
+    engine.cardById[record.cardId].conclusionPos < 0;
+  const moved = {
+    amount: amount(record.net),
+    position: position(record.after),
+  };
+  const shift = !text.opposition
+    ? fill(S.shiftMood, moved)
+    : ally
+      ? [
+          record.explicitShift
+            ? fill(S.shiftMine, { amount: amount(record.explicitShift) })
+            : S.shiftMineNone,
+          fill(S.shiftOpp, {
+            oppLabel: S.oppositionAlly,
+            amount: amount(record.oppositionShift),
+          }),
+          fill(S.shiftNet, moved),
+        ].join(" ")
+      : text.shift;
   const offer =
     text.offer === "pending"
       ? '<div class="crisis-actions"><button data-offer="accept">Take the deal</button><button data-offer="decline">Say no</button></div>'
@@ -135,6 +163,6 @@ export function revealView(state: CrisisState, after = "", stated = false) {
   return {
     heading: text.heading,
     pending: text.offer === "pending",
-    body: `${speech(engine.cardById[record.cardId], text.argument, "mine")}${text.opposition ? `<p class="crisis-line">${esc(text.opposition.lead)}</p>${speech(engine.opposition(record.crisisId), text.opposition.argument, "opposing")}` : ""}<p class="crisis-line">${esc(text.answer)}</p><p class="crisis-line">${esc(text.shift)}</p><p class="crisis-line">${esc(text.resolution)}</p>${attribution ? `<p class="crisis-line crisis-attribution">${esc(attribution)}</p>` : ""}${meter(state, crisis, record)}<h3>${esc(text.immediateHeading)}</h3><p>${esc(text.immediate)}</p>${offer}${after}`,
+    body: `${speech(engine.cardById[record.cardId], text.argument, "mine")}${text.opposition ? `<p class="crisis-line">${esc(ally ? S.revealOppositionAlly : text.opposition.lead)}</p>${speech(engine.opposition(record.crisisId), text.opposition.argument, "opposing")}` : ""}<p class="crisis-line">${esc(text.answer)}</p><p class="crisis-line">${esc(shift)}</p><p class="crisis-line">${esc(text.resolution)}</p>${attribution ? `<p class="crisis-line crisis-attribution">${esc(attribution)}</p>` : ""}${meter(state, crisis, record)}<h3>${esc(text.immediateHeading)}</h3><p>${esc(text.immediate)}</p>${offer}${after}`,
   };
 }

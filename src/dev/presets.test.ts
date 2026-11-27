@@ -6,6 +6,7 @@ import { councilLedger, crisisRules } from "../game/crisis-rules";
 import { content } from "../crisis/engine";
 import { turnNumber } from "../macro/state";
 import { thirstyPlots } from "../micro/state";
+import { buildingLevel } from "../micro/world";
 it("provides valid construction scenarios with supported layouts at each era", () => {
   for (const [id, turn] of [
     ["homestead", 1],
@@ -114,6 +115,26 @@ it("shows the council's harsher rules when a control preset is answered with Nor
   expect(glut.policy.quota).toBe(5);
   expect(glut.state.crises!.at(-1)!.prices).toBeDefined();
   expect(glut.policy.priceCeiling).toBe(1);
+});
+it("opens the sealed well again when the second drought's control preset is answered with Ada Kessler's card", () => {
+  // The water company from the first drought sealed the preset's well.
+  const next = endTurn(presetState("crisis-5-control")).state;
+  const before = farmContext(next);
+  expect(before.policy.sealedBuildings).toEqual(["well"]);
+  expect(buildingLevel(next, "well", before.policy)).toBe(0);
+  // She asks for water trading; the council passes wells, the closest idea it is open to.
+  const card = content.cards.find(
+    (c) => c.crisis === "Drought" && c.key === "OBJ",
+  )!;
+  const { state, message } = answerCrisis(next, card.id);
+  expect(message).toBe("Passed: Every farm can build its own well.");
+  const after = farmContext(state);
+  expect(after.policy.sealedBuildings).toBeUndefined();
+  expect(after.policy.blockedBuildings).toBeUndefined();
+  expect(buildingLevel(state, "well", after.policy)).toBe(1);
+  // The well waters this drought's thirsty crops at once; the water bill stays.
+  expect(after.water).toMatchObject({ well: true, thirsty: 5, drying: 0 });
+  expect(crisisRules(state, turnNumber(state)).waterBill).toBe(true);
 });
 it("grows thirsty crops into the first drought, at year 2 spring", () => {
   const state = presetState("crisis-1");

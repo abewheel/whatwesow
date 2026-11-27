@@ -71,7 +71,7 @@ import {
   pendingCrisis,
 } from "./game/crisis";
 import { mountCrisisDialog, type CouncilAnswer } from "./crisis/dialog";
-import { councilFacts, waterFact } from "./crisis/council";
+import { councilFacts, rotationNamed, waterFact } from "./crisis/council";
 import { openSaveStore } from "./storage/save";
 import "./style.css";
 import { waterCrops, type FarmAction } from "./micro/rules";
@@ -1219,7 +1219,7 @@ function refreshContext() {
           note(`Growing · ${plot.growth}/${crops[plot.crop].steps}`);
       } else {
         const last = state.lastCrops?.[String(state.plotIds[index])];
-        if (policy.rotation && last)
+        if (rotationNamed(policy) && last)
           note(
             `${crops[last].name} grew here last; the council's rotation rule applies.`,
           );
@@ -1550,7 +1550,7 @@ function refreshContext() {
   }
   positionContext();
 }
-/** The farmhouse's council rules: what they mean this season, the trades on offer, and every standing rule. */
+/** The farmhouse's council rules: what they mean this season, the trades on offer, and the standing rules still in force. */
 function councilRules(waiting: boolean) {
   const council = councilFacts(state, rules());
   // Icons carry the visible outlook; retain its precise account for screen readers.
@@ -2505,6 +2505,7 @@ function act(action: FarmAction | { type: "season" } | CouncilAnswer) {
 }
 const crisisDialog = mountCrisisDialog(document.querySelector(".farm-card")!, {
   records: () => state.crises ?? [],
+  policy: () => rules().policy,
   answer: act,
   // The meeting's opener is often hidden or disabled once it closes: focus the way back
   // to it while it waits (on the HUD, or in the open menu), else End turn, else the farm.
@@ -2618,7 +2619,7 @@ scene.onLayout = (targets) => {
     const plot = index === undefined ? null : state.plots[index];
     // Under crop rotation, an empty plot names the crop that cannot follow itself there.
     const last =
-      index !== undefined && !plot && policy.rotation
+      index !== undefined && !plot && rotationNamed(policy)
         ? state.lastCrops?.[String(state.plotIds[index])]
         : undefined;
     const label =

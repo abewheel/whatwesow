@@ -66,3 +66,91 @@ it("names this meeting when its own arguments closed the door", () => {
   );
   expect(view.body).not.toContain("back in crisis 4");
 });
+
+// Today's vote order, and the one kept by saves whose first crisis fired before the mood moved first.
+const orders = [shiftFirst, {}];
+const line = (text: string) => `<p class="crisis-line">${text}</p>`;
+
+it("keeps the engine's mood line for a card that asks for more freedom", () => {
+  for (const order of orders)
+    for (const key of ["OBJ", "LIB-P", "LIB-M"]) {
+      const state = engine.replay([card("Drought", key)], order);
+      const shift = engine.text.shift(state.ledger[0]);
+      expect(shift).toContain("The other side");
+      const view = revealView(state);
+      expect(view.body).toContain(line(content.strings.revealOpposition));
+      expect(view.body).toContain(line(shift));
+    }
+});
+
+it("calls Tom Brennan's case the other argument when the player asked for control too", () => {
+  for (const order of orders) {
+    const view = revealView(engine.replay([card("Drought", "PRO-M")], order));
+    expect(view.body).toContain(
+      line("Someone else also argued for more control:"),
+    );
+    expect(view.body).toContain(
+      line(
+        "Your argument moved the council 7 points toward control. The other argument moved the council 5 points toward control. In total, the council's mood moved 12 points toward control. Now it leans 38 points toward freedom overall.",
+      ),
+    );
+    expect(view.body).not.toContain(content.strings.revealOpposition);
+    expect(view.body).not.toContain("other side");
+  }
+});
+
+it("gives the whole move in one line when Tom Brennan's case is the player's own", () => {
+  for (const order of orders) {
+    const view = revealView(engine.replay([card("Drought", "SOC")], order));
+    expect(view.body).toContain(
+      line(
+        "The council's mood moved 15 points toward control. Now it leans 35 points toward freedom overall.",
+      ),
+    );
+    for (const words of ["other side", "Your argument", "Someone else"])
+      expect(view.body).not.toContain(words);
+  }
+});
+
+it("ends both of the game's own mood lines in the middle when the mood lands there", () => {
+  const answers = (...keys: string[]) =>
+    keys.map((key, n) => card(content.params.runOrder[n], key));
+  for (const order of orders) {
+    // Tom Brennan's card last: 50 − 12 − 12 − 11 − 15 = 0.
+    expect(
+      revealView(
+        engine.replay(answers("PRO-M", "PRO-M", "LIB-M", "SOC"), order),
+      ).body,
+    ).toContain(
+      line(
+        "The council's mood moved 15 points toward control. Now it sits right in the middle.",
+      ),
+    );
+    // Nora Delgado's card last: 50 − 15 − 12 − 11 − 12 = 0.
+    expect(
+      revealView(
+        engine.replay(answers("SOC", "PRO-M", "LIB-M", "PRO-M"), order),
+      ).body,
+    ).toContain(
+      line(
+        "Your argument moved the council 7 points toward control. The other argument moved the council 5 points toward control. In total, the council's mood moved 12 points toward control. Now it sits right in the middle.",
+      ),
+    );
+  }
+});
+
+it("tells of a loan under What happens to you and keeps it off the standing rules", () => {
+  // June Calloway's card every time passes the loan at the price crash, in either vote order.
+  const loan = "Loans that farmers pay back later";
+  const picks = content.params.runOrder
+    .slice(0, 6)
+    .map((id) => card(id, "LIB-M"));
+  for (const order of orders) {
+    const state = engine.replay(picks, order);
+    expect(state.ledger[5].enactedName).toBe(loan);
+    expect(revealView(state).body).toContain(
+      `<h3>${content.strings.immediateHeading}</h3><p>You get a loan now. You pay it back over the next four seasons.</p>`,
+    );
+    expect(state.standing.map((rule) => rule.policy)).not.toContain(loan);
+  }
+});

@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crisis Rule Fixes</title>
+<style>
+:root {
+  --bg: #faf8f4; --panel: #ffffff; --ink: #1f1d1a; --muted: #6b665e; --line: #e4dfd6; --accent: #3d5a4a;
+  --p80b: #2f7a66; --p40b: #6fae9a; --p0b: #9a9387; --pm40b: #9d84bd; --pm80b: #6e4f99;
+  --callout: #fbf3df; --add: #dcefe4; --add-ink: #1d4d36; --bad: #b0412e; --rec: #eef6f1; --rule-bg: #f6efe2;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #171614; --panel: #201f1c; --ink: #ece8e1; --muted: #a39d93; --line: #35322d; --accent: #9cc7b3;
+    --p80b: #5fbfa4; --p40b: #4f8f7c; --p0b: #8a8378; --pm40b: #8b73ad; --pm80b: #a88bd6;
+    --callout: #2e2818; --add: #1f3a2d; --add-ink: #bfe6cf; --bad: #ef8a76; --rec: #1c2a23; --rule-bg: #26221b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #171614; --panel: #201f1c; --ink: #ece8e1; --muted: #a39d93; --line: #35322d; --accent: #9cc7b3;
+  --p80b: #5fbfa4; --p40b: #4f8f7c; --p0b: #8a8378; --pm40b: #8b73ad; --pm80b: #a88bd6;
+  --callout: #2e2818; --add: #1f3a2d; --add-ink: #bfe6cf; --bad: #ef8a76; --rec: #1c2a23; --rule-bg: #26221b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+main { max-width: 820px; margin: 0 auto; padding: 32px 16px 80px; }
+h1 { font-size: 30px; line-height: 1.2; margin: 0 0 6px; letter-spacing: -0.01em; text-wrap: balance; }
+h2 { font-size: 21px; margin: 0; letter-spacing: -0.01em; }
+p { margin: 0 0 10px; }
+.lede { color: var(--muted); margin-bottom: 18px; max-width: 70ch; }
+.key { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; font-size: 15px; display: grid; gap: 6px; }
+.key p { margin: 0; }
+.kicker { text-transform: uppercase; letter-spacing: 0.06em; font-size: 12px; font-weight: 600; color: var(--muted); margin: 0 0 2px; }
+.tag { font-size: 14px; color: var(--muted); margin: 2px 0 0; }
+del { color: var(--bad); text-decoration: line-through; text-decoration-thickness: 2px; }
+ins { text-decoration: none; background: var(--add); color: var(--add-ink); border-radius: 3px; padding: 0 2px; }
+.item { margin-top: 40px; padding-top: 22px; border-top: 2px solid var(--ink); }
+.item.rule { background: var(--rule-bg); border-radius: 0 0 12px 12px; padding: 22px 16px 12px; }
+.item-head { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 14px; }
+.item-head > div { min-width: 0; }
+.num { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: var(--bg); background: var(--p0b); }
+.item.p80 .num { background: var(--p80b); } .item.p40 .num { background: var(--p40b); }
+.item.pm40 .num { background: var(--pm40b); } .item.pm80 .num { background: var(--pm80b); }
+.label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; color: var(--muted); margin: 0 0 4px; }
+.line { font-size: 17px; margin: 0 0 6px; max-width: 70ch; }
+.sub { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; color: var(--muted); }
+.count { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.now { border-left: 3px solid var(--bad); padding: 2px 0 2px 14px; margin-bottom: 12px; }
+.now .count { margin: 0; }
+.game { background: var(--callout); border-radius: 8px; padding: 10px 14px; font-size: 15px; }
+.opts { display: grid; gap: 10px; margin: 14px 0 10px; }
+.opt { display: block; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; cursor: pointer; }
+.opt.rec { background: var(--rec); }
+.opt:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.opt:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.opt-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-bottom: 4px; }
+.opt-head input { margin: 0; width: 18px; height: 18px; accent-color: var(--accent); }
+.opt-head .count { margin-left: auto; }
+.opt.keep { padding: 10px 14px; }
+.opt.keep .opt-head { margin: 0; }
+.opt.keep .why { margin: 6px 0 0; }
+.changes { margin: 8px 0 2px; padding-left: 20px; font-size: 15px; color: var(--muted); }
+.changes li { margin: 4px 0; }
+.badge { font-size: 12px; font-weight: 600; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 8px; }
+.why { font-size: 15px; color: var(--muted); max-width: 72ch; }
+details { font-size: 15px; color: var(--muted); }
+summary { cursor: pointer; min-height: 32px; }
+details .line { font-size: 15px; }
+.also { margin-top: 48px; padding-top: 22px; border-top: 2px solid var(--ink); }
+.also ul { padding-left: 20px; margin: 8px 0 0; }
+.also li { margin: 8px 0; max-width: 72ch; }
+.picks { margin-top: 48px; padding: 16px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.picks textarea { width: 100%; min-height: 190px; font: 14px/1.5 ui-monospace, Menlo, monospace; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px; resize: vertical; }
+.picks button { font: inherit; margin-top: 8px; padding: 8px 16px; min-height: 40px; border-radius: 6px; border: 1px solid var(--ink); background: var(--ink); color: var(--bg); cursor: pointer; }
+.picks .done { margin-left: 10px; font-size: 14px; color: var(--muted); }
+@media (max-width: 600px) { h1 { font-size: 25px; } .line { font-size: 16px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.also.part { margin-top: 64px; } .also.part h2 { font-size: 24px; } .also li ul { margin: 4px 0 6px; } .also li li { margin: 3px 0; }
+.rule-line { font-size: 17px; margin: 2px 0 8px; max-width: 70ch; } .label.reads { margin-top: 10px; } .kind { margin-left: auto; font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; } .often { font-size: 15px; margin: 10px 0 0; max-width: 72ch; } .eg { display: block; font-size: 14px; color: var(--muted); margin-top: 2px; } .note { font-size: 13px; color: var(--muted); } .opt .line { font-size: 16px; } .tbl { overflow-x: auto; margin: 14px 0 4px; } .tbl table { border-collapse: collapse; font-size: 14px; width: 100%; min-width: 520px; } .tbl caption { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; color: var(--muted); padding-bottom: 6px; } .tbl th, .tbl td { text-align: left; vertical-align: top; padding: 6px 10px 6px 0; border-top: 1px solid var(--line); } .tbl thead th { border-top: 0; color: var(--muted); font-weight: 600; } .tbl tbody th { font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">What We Sow · Council crises</p>
+  <h1>Crisis rule fixes</h1>
+  <p class="lede">Draft fixes for the four rule notes left open on the crisis text page. Two of the notes hold more than one decision, so there are seven picks. Each pick shows what the player reads now, what the game does, how often it can happen, and the options. Nothing in the game has changed.</p>
+  <div class="key">
+    <p><b>Counts</b> are ways the meetings can go, with each of the five cards counted as equally likely: 3,125 ways for the first five meetings, 390,625 for all eight. They show how reachable a case is, not how many real players will meet it.</p>
+    <p><del>Struck red</del> is text that is untrue in the case named above it. <ins>Green</ins> is new or changed text. <b>{crop}</b> marks where the game fills in a crop's name.</p>
+    <p><b>Speakers</b> are named by thinker here: Rand (Ada Kessler), Friedman (Walt Finch for what works, June Calloway for best for everyone), Roosevelt (Nora Delgado), Marx (Tom Brennan). No player text uses those names.</p>
+    <p><b>How it was checked:</b> a designer and a skeptic worked on each note, and three more checkers read this page. Every count was made at least twice with separate scripts. The rule options were built on copies of the game and run through its unit tests. Nothing was looked at in a browser.</p>
+  </div>
+
+<section class="item" id="wells">
+  <header class="item-head"><span class="num">1</span><div><p class="kicker">Drought · years 2 and 18</p><h2>Wells stay sealed after the water company</h2><p class="tag">A vote the player wins that opens nothing</p></div></header>
+  <div class="now"><p class="label">What the player reads now</p><p class="line"><span class="sub">Policy that passes at the second drought, after the water company passed at the first</span><del>Every farm can build its own well</del></p><p class="line"><span class="sub">Its text, with the caveat added on 26 November</span>You can build your own well, unless a rule you still have to follow says you can't. A new well is ready next season. In a drought, a working well waters your thirsty crops.</p><p class="line"><span class="sub">Farmhouse, every season after that vote, while every well is still sealed</span>A working well waters your thirsty crops in a drought.</p></div>
+  <p class="game"><b>What the game does:</b> The water company seals wells and blocks new ones, and nothing in the game ever lifts that. So when the wells policy passes at the second drought after the water company passed at the first, the screen says it passed, but the well button still says &quot;Not allowed by the council&quot; and a well you own stays grey. Water trading is different: a later buy-and-sell vote already brings it back.</p>
+  <p class="often"><b>How often:</b> 547 of the 3,125 ways the first five meetings can go, about 1 in 6. In 228 of those the player picked Rand's card, asked for buy-and-sell, and was told the council passed wells as the closest idea. In 318 the player picked a Friedman card that asks for wells.</p>
+  <div class="tbl"><table><caption>When wells pass after the water company</caption><thead><tr><th></th><th>Wells</th><th>Water bill</th><th>Ways that change</th></tr></thead><tbody>
+<tr><th scope="row">Today</th><td>Stay sealed</td><td>Stays</td><td>None</td></tr>
+<tr><th scope="row">Option A</th><td>Open again</td><td>Stays</td><td>547 of 3,125</td></tr>
+<tr><th scope="row">Option B</th><td>Open again</td><td>Stops</td><td>547 of 3,125</td></tr>
+<tr><th scope="row">Option C</th><td>Stay sealed, and the text says so</td><td>Stays</td><td>None</td></tr>
+</tbody></table></div>
+  <div class="opts">
+    <label class="opt rec" for="pick-wells-A">
+      <span class="opt-head"><input type="radio" name="pick-wells" id="pick-wells-A" value="A" checked><b>Option A: A later wells vote opens wells again</b><span class="badge">Recommended</span><span class="kind">Rule change · small</span></span>
+      <p class="rule-line">A new vote for wells opens wells again. The water bill stays.</p>
+      <p class="label reads">What the player would read</p>
+      <p class="line"><span class="sub">Wells policy text (the 26 November caveat comes back out)</span>You can build your own <ins>well.</ins> A new well is ready next season. In a drought, a working well waters your thirsty crops.</p>
+      <ul class="changes"><li>Only one case changes: water company first, wells second (547 of 3,125). The other 2,578 ways play exactly as today.</li><li>A well you already own works again at once and waters your thirsty crops in that drought. A farm with no well still has its thirsty crops halved that summer: a new well is ready in fall, and no drought comes after year 18. The well still speeds growth and adds a coin to each harvest.</li><li>The water bill stays, so the control vote keeps its one lasting cost. Water trading stays off.</li><li>The other order is unchanged: wells first, then the water company or the water board, still seals wells (602 of 3,125). So the newest vote about wells counts, both ways.</li><li>A later buy-and-sell vote still leaves wells sealed (14 of 3,125), though it is the freer vote. Each vote brings back only its own thing.</li><li>The rules list keeps the policy's name, &quot;A public water company does the pumping&quot;, while your own well pumps again. A child may ask about it. No wording fix is drafted.</li><li>It needs option A in pick 2. With option B or C there, the water company's line in the rules list would still say &quot;Any well on your farm stays sealed&quot; right under &quot;You can build your own well&quot;. The fallback would be to cut that line to &quot;From now on, you pay a water bill.&quot; and move its other sentences up into the water company's own text. The list would then say nothing about sealed wells or water trading while both rules hold: for the 16 years between the droughts in the 1,250 ways where the water company passes first, and at the end of the game in 1,096.</li><li>To build: a few lines in the farm's rule code. The council engine file, which we never edit, is not touched. The designer and the skeptic each built it on a copy, and all 402 of the game's own unit tests still passed. A saved game already in this case would see its wells open when loaded.</li></ul>
+    </label>
+    <label class="opt" for="pick-wells-B">
+      <span class="opt-head"><input type="radio" name="pick-wells" id="pick-wells-B" value="B"><b>Option B: A wells vote closes the water company</b><span class="kind">Rule change · medium</span></span>
+      <p class="rule-line">A vote for wells closes the water company. Wells open again and the water bill stops.</p>
+      <p class="label reads">What the player would read</p>
+      <p class="line"><span class="sub">Wells policy text</span>You can build your own <ins>well.</ins> A new well is ready next season. In a drought, a working well waters your thirsty crops.</p>
+      <ul class="changes"><li>The same 547 ways as option A, with the bill gone too. The bill is 5 coins a season, or 1 for each plot if that is more.</li><li>It removes the one lasting cost of the control vote. That goes against your rule that taxes are the main harm of control.</li><li>No fixed text can tell the player the bill ended: the wells text also shows in games that never had a water company.</li><li>Uneven: a buy-and-sell vote, which is freer, would leave the bill in place.</li><li>The water company's line in the rules list would then be untrue in the same 547: the bill, the sealed wells and &quot;You can't build a new well&quot;. No pick covers that. The game would have to cut the line to &quot;You can't buy or sell water.&quot;</li></ul>
+    </label>
+    <label class="opt" for="pick-wells-C">
+      <span class="opt-head"><input type="radio" name="pick-wells" id="pick-wells-C" value="C"><b>Option C: Keep the rule and say a wells vote can't undo it</b><span class="kind">Words and screen lines · no rule change</span></span>
+      <p class="rule-line">No rule change. Once the water company passes, wells stay sealed, and the text says so.</p>
+      <p class="label reads">What the player would read</p>
+      <p class="line"><span class="sub">Water company's line in the rules list</span>From now on, you pay a water bill. Any well on your farm stays sealed. You can't build a new well, and <ins>a later vote for wells won't change that. You</ins> can't buy or sell water.</p>
+      <p class="line"><span class="sub">New line on the result screen, when wells pass after the water company</span><ins>But the water company's rule has not changed. Wells stay sealed, and you can't build one.</ins></p>
+      <ul class="changes"><li>The policy name &quot;Every farm can build its own well&quot; stays untrue in 547 of 3,125.</li><li>The game then tells a child in plain words that a vote they won does nothing.</li><li>The farmhouse line about a working well would be hidden while wells are sealed. That is one small check in game code.</li></ul>
+    </label>
+    <label class="opt keep" for="pick-wells-keep"><span class="opt-head"><input type="radio" name="pick-wells" id="pick-wells-keep" value="keep"><b>Leave it as it is</b></span><p class="why">The caveat added on 26 November, &quot;unless a rule you still have to follow says you can't&quot;, stays as the only warning.</p></label>
+  </div>
+  <p class="why"><b>Why I suggest this:</b> Option A is the fix the note asked for, and it copies what a later buy-and-sell vote already does for trading. It changes one case, keeps the water bill, and lets the wells text lose its caveat. Words alone cannot make the policy's name true, and option B gives up the water bill.</p>
+</section>
+<section class="item" id="list">
+  <header class="item-head"><span class="num">2</span><div><p class="kicker">Rules you still have to follow · part 1 of 3</p><h2>A later vote undoes part of a line, and the line stays</h2><p class="tag">The list only ever adds lines</p></div></header>
+  <div class="now"><p class="label">What the player reads now</p><p class="line"><span class="sub">Water company, after a later buy-and-sell vote</span>From now on, you pay a water bill. Any well on your farm stays sealed. You can't build a new well, and <del>you can't buy or sell water</del>.</p><p class="line"><span class="sub">Seed label, after a later land vote makes all seed free</span><del>From now on, seed costs about a quarter more.</del></p><p class="line"><span class="sub">County seed check, after the same land vote</span>You pay a fee every time you plant. <del>Checked seed costs about a quarter more.</del> It is treated to stop the disease, so you harvest 10% less. <del>To keep the disease out of the soil, you can't plant the same crop twice in a row on one plot. If you break that rule, you pay a fine.</del></p></div>
+  <p class="game"><b>What the game does:</b> The council part of the game builds the list, and it knows nothing about the farm. It adds a policy's whole line when the policy passes and never touches it again. The farm works its real rules out fresh each season. After the land vote the county also picks your one crop, so the rule about planting the same crop twice no longer does anything.</p>
+  <p class="often"><b>How often:</b> A seed price line sits next to &quot;All seed is free&quot; in 98,050 of the 390,625 ways eight meetings can go, about 1 in 4. The water sentence goes out of date in 14 of 3,125. With option A in pick 1, the two sealed-well sentences would join it in 547 of 3,125.</p>
+  
+  <div class="opts">
+    <label class="opt rec" for="pick-list-A">
+      <span class="opt-head"><input type="radio" name="pick-list" id="pick-list-A" value="A" checked><b>Option A: The list shows only what still binds you</b><span class="badge">Recommended</span><span class="kind">List change · small</span></span>
+      <p class="rule-line">When a later vote ends part of a rule, the list shows a shorter version of that line, or drops the line.</p>
+      <p class="label reads">What the list would show</p>
+      <p class="line"><span class="sub">Water company, after a later buy-and-sell vote</span>From now on, you pay a water bill. Any well on your farm stays sealed. You can't build a new well.</p>
+      <p class="line"><span class="sub">Water company, after a later wells vote (only with option A in pick 1)</span>From now on, you pay a water bill. You can't buy or sell water.</p>
+      <p class="line"><span class="sub">Seed label, once all seed is free</span><del>From now on, seed costs about a quarter more.</del> <span class="note">(this line comes out)</span></p>
+      <p class="line"><span class="sub">County seed check, once all seed is free</span>You pay a fee every time you plant. Checked seed is treated to stop the disease, so you harvest 10% less.</p>
+      <p class="line"><span class="sub">Government set prices, once all seed is free (20 of 390,625): the last sentence, &quot;Seed costs 50% more.&quot;, comes out</span>You can sell only to the government, at a price that never goes up. Each season the government allows only a set number of sales, and that number changes every season. Sales over it earn no coins and don't count toward upgrades.</p>
+      <ul class="changes"><li>Every shorter line is cut from your own sentences. None of your current lines changes, and the farm's rules do not change at all.</li><li>Cost to you: when you reword one of these four lines, its shorter wording must be reworded too. It sits in the game's text file right under the full line, with the vote that switches it on. A test would check that every word of the shorter wording is also in the full one. That catches most slips, though not a sentence reworded with the same words.</li><li>The list stops being fixed text. It changes with later votes, never with the council's mood.</li><li>A sentence drops out of the list with no notice. When the seed lines drop out, the land policy's own text is just above on the same screen, and it says all seed is free.</li><li>Two pages only developers see, the council's stand-alone prototype and the &quot;Crisis test&quot;, would keep showing the full list, since they run without a farm.</li><li>Not seen in a browser: how a list that gets shorter looks on a phone.</li></ul>
+    </label>
+    <label class="opt" for="pick-list-B">
+      <span class="opt-head"><input type="radio" name="pick-list" id="pick-list-B" value="B"><b>Option B: Keep every line and add a note</b><span class="kind">List change · small</span></span>
+      <p class="rule-line">The line stays as it is. A short note after it says what changed.</p>
+      <p class="label reads">Notes the game would add</p>
+      <p class="line"><span class="sub">After the water company's line</span><ins>A later vote lets you buy and sell water.</ins></p>
+      <p class="line"><span class="sub">After a seed price line</span><ins>A later vote made all seed free.</ins></p>
+      <p class="line"><span class="sub">After the county seed check's line</span><ins>You may plant the county's crop twice in a row.</ins></p>
+      <ul class="changes"><li>The untrue sentence stays on screen, followed by its correction, under a heading that says &quot;still have to follow&quot;.</li><li>The list only gets longer: the longest one grows by about 12%.</li><li>Its one advantage: nothing to keep in step when you reword a policy.</li><li>It does not cover option A in pick 1. That would need a fourth note: &quot;A later vote lets you build your own well.&quot;</li></ul>
+    </label>
+    <label class="opt" for="pick-list-C">
+      <span class="opt-head"><input type="radio" name="pick-list" id="pick-list-C" value="C"><b>Option C: Lines that can be undone say so themselves</b><span class="kind">Words only</span></span>
+      <p class="rule-line">No change to how the list works. The lines carry a caveat.</p>
+      <p class="label reads">What the player would read</p>
+      <p class="line"><span class="sub">Water company</span>From now on, you pay a water bill. Any well on your farm stays sealed. You can't build a new <ins>well. You</ins> can't buy or sell <ins>water unless a later vote allows it.</ins></p>
+      <p class="line"><span class="sub">Seed label</span>From now on, seed costs about a quarter more. <ins>That ends if a later rule makes seed free.</ins></p>
+      <p class="line"><span class="sub">County seed check</span>You pay a fee every time you plant. Checked seed costs about a quarter <ins>more, unless a later rule makes seed free.</ins> It is treated to stop the disease, so you harvest 10% less. To keep the disease out of the soil, you can't plant the same crop twice in a row on one plot. If you break that rule, you pay a <ins>fine, unless the county picked that crop for you.</ins></p>
+      <p class="line"><span class="sub">Government set prices</span>You can sell only to the government, at a price that never goes up. Each season the government allows only a set number of sales, and that number changes every season. Sales over it earn no coins and don't count toward upgrades. Seed costs 50% <ins>more, unless a later rule makes it free.</ins></p>
+      <ul class="changes"><li>Everyone who passes the policy reads the caveat. The water one would be read in 1,895 of 3,125 ways for the 14 where it comes true. In 1,082 of those the water company passes at the last drought, so no later water vote can come at all.</li><li>After a land vote the list would show &quot;unless a later rule makes seed free&quot; next to &quot;All seed is free&quot; (98,050 of 390,625). True, but the child has to join the two.</li><li>It does not cover option A in pick 1 without a second caveat on the water company's line, &quot;unless a later vote allows wells&quot;.</li></ul>
+    </label>
+    <label class="opt keep" for="pick-list-keep"><span class="opt-head"><input type="radio" name="pick-list" id="pick-list-keep" value="keep"><b>Leave it as it is</b></span></label>
+  </div>
+  <p class="why"><b>Why I suggest this:</b> This is too common for caveats: about 1 way in 4 ends with a seed price next to &quot;All seed is free&quot;. Option A is the only one that takes these out-of-date sentences off the list without rewording any of your lines. It is also what option A in pick 1 needs. It does not cover the loan line or the crop names. Those are picks 3 and 4.</p>
+</section>
+<section class="item" id="loan">
+  <header class="item-head"><span class="num">3</span><div><p class="kicker">Rules you still have to follow · part 2 of 3</p><h2>The loan line stays after the loan is paid</h2><p class="tag">Paid off in one year, listed for about 18 more</p></div></header>
+  <div class="now"><p class="label">What the player reads now</p><p class="line"><span class="sub">On the result screen, under &quot;What happens to you&quot;</span>You get a loan now.</p><p class="line"><span class="sub">In the rules list, from the fifth season to the end of the game</span><del>You pay it back over the next four seasons.</del></p></div>
+  <p class="game"><b>What the game does:</b> The loan is paid back in four payments, one at the end of each of the next four seasons. Nothing is charged after that. The line stays under &quot;Rules you still have to follow&quot; for the 71 seasons that are left.</p>
+  <p class="often"><b>How often:</b> Every time the loan passes: 138,250 of 390,625, about 1 in 3. In 98,435 of those it is the only out-of-date line on the list.</p>
+  
+  <div class="opts">
+    <label class="opt rec" for="pick-loan-A">
+      <span class="opt-head"><input type="radio" name="pick-loan" id="pick-loan-A" value="A" checked><b>Option A: Say it at the meeting and keep it off the list</b><span class="badge">Recommended</span><span class="kind">Words only</span></span>
+      <p class="rule-line">The pay-back sentence moves up to &quot;What happens to you&quot;. The loan never goes on the list.</p>
+      <p class="label reads">What the player would read</p>
+      <p class="line"><span class="sub">Under &quot;What happens to you&quot;</span>You get a loan now. <ins>You pay it back over the next four seasons.</ins></p>
+      <p class="line"><span class="sub">The loan's line in the rules list</span><del>You pay it back over the next four seasons.</del> <span class="note">(this line comes out)</span></p>
+      <ul class="changes"><li>No code. It clears the most common out-of-date line.</li><li>The player is still told three times: under &quot;What happens to you&quot;, in the &quot;Passed:&quot; line on the same screen (&quot;Loan: +180 coins, repaid over 4 seasons.&quot;), and at each End turn (&quot;Loan payment: −45 coins.&quot;). The amounts are examples.</li><li>Cost: the farmhouse list does not remind you of the loan during its four seasons.</li><li>With this option the list can never go from some lines to none, so &quot;None yet.&quot; stays true. On the screen where the loan passes, the pay-back sentence can sit just above &quot;Rules you still have to follow: None yet.&quot; (7,000 of 390,625 if deals are refused).</li></ul>
+    </label>
+    <label class="opt" for="pick-loan-B">
+      <span class="opt-head"><input type="radio" name="pick-loan" id="pick-loan-B" value="B"><b>Option B: The game takes the line off once the loan is paid</b><span class="kind">List change · small</span></span>
+      <p class="rule-line">The loan line shows for four seasons, then leaves the list.</p>
+      <p class="label reads">What the player would read</p>
+      <p class="line"><span class="sub">The loan's line (so it still reads right in its second to fourth season)</span>You pay it back <ins>in</ins> four <ins>parts, one each season.</ins></p>
+      <p class="line"><span class="sub">Shown when the list is empty</span>None <ins>right now.</ins></p>
+      <ul class="changes"><li>It needs option A in pick 2, plus one more piece of code: a line that leaves the list after a set number of seasons.</li><li>The list can then go from one line to none (7,000 of 390,625 if deals are refused; in 3,228 of those it is still empty when the game ends). That is why &quot;None yet.&quot; would become &quot;None right now.&quot;</li></ul>
+    </label>
+    <label class="opt" for="pick-loan-C">
+      <span class="opt-head"><input type="radio" name="pick-loan" id="pick-loan-C" value="C"><b>Option C: The line says when it ends</b><span class="kind">Words only</span></span>
+      <p class="rule-line">No change to the list. The line names its own end.</p>
+      <p class="label reads">What the player would read</p>
+      <p class="line"><span class="sub">The loan's line</span>You pay it back over four seasons. <ins>After that, this rule is over.</ins></p>
+      <ul class="changes"><li>A line that says &quot;this rule is over&quot; would still sit under &quot;Rules you still have to follow&quot; for about 18 years.</li></ul>
+    </label>
+    <label class="opt keep" for="pick-loan-keep"><span class="opt-head"><input type="radio" name="pick-loan" id="pick-loan-keep" value="keep"><b>Leave it as it is</b></span></label>
+  </div>
+  <p class="why"><b>Why I suggest this:</b> A loan paid back in a year is something that happens to you, not a rule you still have to follow. Moving one sentence fixes it with no code.</p>
+</section>
+<section class="item" id="crop">
+  <header class="item-head"><span class="num">4</span><div><p class="kicker">Rules you still have to follow · part 3 of 3</p><h2>Rules about &quot;your top crop&quot; never say which crop</h2><p class="tag">The crop is fixed on meeting day and then never named in the list</p></div></header>
+  <div class="now"><p class="label">What the player reads now</p><p class="line"><span class="sub">Fee, once your biggest crop is a different one</span>You keep paying the fee for every plot of <del>your top crop</del> after the first 5. While more than 5 plots of it are planted, you must wait a season to sell it.</p><p class="line"><span class="sub">Farm office, once your biggest crop is a different one</span>You can't grow <del>your top crop</del> on more than 5 plots. One plot in five must stay empty each season. Breaking either rule costs a fine. Each season you can make about one sale for every two plots you have. Sales over that number earn nothing and don't count toward upgrades. Crop prices never go up, even when you improve your farm.</p><p class="line"><span class="sub">Farmers' deal, once your biggest crop is a different one</span>You can grow <del>your top crop</del> on 5 plots at most. That's your part of the deal.</p><p class="line"><span class="sub">Ban (true, but it never says which crop)</span>At every harvest, you earn no more for a crop than the average farm in the valley does. Anything above that is taken. Crop prices never go up. Your buildings can't be upgraded. Each season the council sets a limit on how many sales you can make, and the limit changes each season. Sales over the limit earn nothing and don't count toward upgrades. Planting the banned crop costs a fine.</p></div>
+  <p class="game"><b>What the game does:</b> The game works out your top crop once, on the day of the meeting, and ties the rule to that crop for good. The meeting's text and the list never say which crop it was. If the same policy passes at both &quot;Too much of one crop&quot; meetings and your top crop has changed in between, two crops are bound and the list still shows one line. The farm does name the crop where the rule bites: End turn says &quot;Fee on extra pumpkin&quot; and the planting menu says &quot;Pumpkin is limited to 5 plots&quot;.</p>
+  <p class="often"><b>How often:</b> One of these four lines is on the list in 326,482 of 390,625 ways if every deal is refused, and in 389,520 if every deal is taken. The same policy passes at both meetings in 70,544 (deals refused) to 121,180 (deals taken). One line then covers two crops if the top crop changed.</p>
+  
+  <div class="opts">
+    <label class="opt rec" for="pick-crop-A">
+      <span class="opt-head"><input type="radio" name="pick-crop" id="pick-crop-A" value="A" checked><b>Option A: Each line starts by saying which crop &quot;your top crop&quot; is</b><span class="badge">Recommended</span><span class="kind">List change · small</span></span>
+      <p class="rule-line">The game adds a short sentence at the start of the line. It says which crop the rule means by your top crop.</p>
+      <p class="label reads">New sentences, each shown right after the policy's name</p>
+      <p class="line"><span class="sub">Fee, and farm office</span><ins>In this rule, your top crop is {crop}. It was your top crop when the rule passed.</ins><span class="eg">On screen: A fee for each top-crop plot over 5: In this rule, your top crop is pumpkin. It was your top crop when the rule passed. You keep paying the fee for every plot of your top crop after the first 5. …</span></p>
+      <p class="line"><span class="sub">Fee, when it passed for two crops</span><ins>In this rule, your top crops are {crops}. Each was your top crop when the rule passed. Each crop has its own first 5 plots.</ins><span class="eg">On screen: In this rule, your top crops are pumpkin and tomato. Each was your top crop when the rule passed. Each crop has its own first 5 plots.</span></p>
+      <p class="line"><span class="sub">Farm office, two crops</span><ins>In this rule, your top crops are {crops}. Each was your top crop when the rule passed. Each crop has its own 5 plots.</ins></p>
+      <p class="line"><span class="sub">Farmers' deal</span><ins>In this deal, your top crop is {crop}. It was your top crop when you took the deal.</ins></p>
+      <p class="line"><span class="sub">Farmers' deal, taken for two crops</span><ins>In this deal, your top crops are {crops}. You took the deal for each one. Each crop has its own 5 plots.</ins></p>
+      <p class="line"><span class="sub">Ban</span><ins>The banned crop is {crop}.</ins></p>
+      <ul class="changes"><li>The rest of your line still says &quot;your top crop&quot;, and the new first sentence tells the reader which crop that is.</li><li>The list fills in a crop name from the saved game. It never changes with the council's mood.</li><li>Rare: on a farm with nothing planted on meeting day, the game's &quot;top crop&quot; is the crop you have harvested most. The line would name that crop, which is the one the farm really limits.</li><li>This wording came out of the last check of this page. It names the same crop in the same cases as option B, whose sentences the skeptic tested.</li><li>Not seen in a browser: how the longer lines look on a phone.</li></ul>
+    </label>
+    <label class="opt" for="pick-crop-B">
+      <span class="opt-head"><input type="radio" name="pick-crop" id="pick-crop-B" value="B"><b>Option B: Each line starts by naming the crop in the rule's own words</b><span class="kind">List change · small</span></span>
+      <p class="rule-line">The game adds a short sentence at the start of the line that names the crop.</p>
+      <p class="label reads">New sentences, each shown right after the policy's name</p>
+      <p class="line"><span class="sub">Fee</span><ins>This fee is on {crop}. It was your top crop when the rule passed.</ins></p>
+      <p class="line"><span class="sub">Fee, two crops</span><ins>This fee is on {crops}. Each was your top crop when the rule passed. Each crop has its own first 5 plots.</ins></p>
+      <p class="line"><span class="sub">Farm office</span><ins>The 5-plot limit is on {crop}. It was your top crop when the rule passed.</ins></p>
+      <p class="line"><span class="sub">Farm office, two crops</span><ins>The 5-plot limit is on {crops}. Each was your top crop when the rule passed. Each crop has its own 5 plots.</ins></p>
+      <p class="line"><span class="sub">Farmers' deal</span><ins>This deal is about {crop}. It was your top crop when you took the deal.</ins></p>
+      <p class="line"><span class="sub">Farmers' deal, taken for two crops</span><ins>You took this deal for two crops: {crops}. Each crop has its own 5 plots.</ins></p>
+      <p class="line"><span class="sub">Ban</span><ins>The banned crop is {crop}.</ins></p>
+      <ul class="changes"><li>The words match what the farm already says at End turn and in the planting menu.</li><li>The next sentence of your line still says &quot;your top crop&quot; as if it were today's. Once your biggest crop is a different one, the line gives two answers.</li></ul>
+    </label>
+    <label class="opt" for="pick-crop-C">
+      <span class="opt-head"><input type="radio" name="pick-crop" id="pick-crop-C" value="C"><b>Option C: Say &quot;the crop that was your top crop&quot;</b><span class="kind">Words only</span></span>
+      <p class="rule-line">No change to the list. The lines point back at meeting day.</p>
+      <p class="label reads">What the player would read</p>
+      <p class="line"><span class="sub">Fee</span><ins>The</ins> fee <ins>stays on the crop that was your top crop when this rule passed. You pay it</ins> for every plot of <ins>that</ins> crop after the first 5. While more than 5 plots of it are planted, you must wait a season to sell it.</p>
+      <p class="line"><span class="sub">Farm office (first sentence)</span>You can't grow <ins>the crop that was</ins> your top crop <ins>when this passed</ins> on more than 5 plots. One plot in five must stay empty each season. Breaking either rule costs a fine. Each season you can make about one sale for every two plots you have. Sales over that number earn nothing and don't count toward upgrades. Crop prices never go up, even when you improve your farm.</p>
+      <p class="line"><span class="sub">Farmers' deal</span>You can grow <ins>the</ins> crop <ins>from the deal</ins> on 5 plots at most. That's your part of the deal.</p>
+      <ul class="changes"><li>Words cannot name the crop. The child has to remember which crop it was, perhaps 16 years on.</li><li>It speaks of one crop when two are bound: up to 59,437 of 390,625 for the fee, and the same goes for a deal taken for two crops.</li></ul>
+    </label>
+    <label class="opt keep" for="pick-crop-keep"><span class="opt-head"><input type="radio" name="pick-crop" id="pick-crop-keep" value="keep"><b>Leave it as it is</b></span></label>
+  </div>
+  <p class="why"><b>Why I suggest this:</b> Only the game can name the crop, so options A and B both need some code. Option C needs none, and so cannot name it. Option A lets your own line stand as written and tells the reader what its &quot;your top crop&quot; means.</p>
+</section>
+<section class="item" id="deal">
+  <header class="item-head"><span class="num">5</span><div><p class="kicker">Too much of one crop · years 14 and 30</p><h2>The farmers' deal promises 15% more, and a price rule takes it away</h2><p class="tag">The 15% stops, the 5-plot limit stays, and nothing says so</p></div></header>
+  <div class="now"><p class="label">What the player reads now</p><p class="line"><span class="sub">Friedman's what-works card, once a price rule is in force or passes later</span>Growing less of this crop will push its price back up. Let farmers choose to team up and grow less. They can earn <del>15% more</del> for the crop they sell.</p><p class="line"><span class="sub">The deal, under &quot;What happens to you&quot;, in the same cases</span>A group of farmers offers you a deal. If every member grows less of the top crop, the price goes back up. Then you'd get <del>15% more</del> for yours. In return, you must grow it on 5 plots or fewer. You can say no.</p></div>
+  <p class="game"><b>What the game does:</b> Three policies say crop prices can't go up: the farm office, the ban, and government set prices. Only the first two can meet a deal: government set prices and the deal never pass in the same game. When one passes, no crop can sell above its normal price, so the deal's 15% stops and its 5-plot limit stays. The only sign is that the farmhouse line &quot;Sale prices: Corn 115%.&quot; disappears. This was done on purpose: the rules document, written when the council went into the game in October, says no price change lifts a sale above 100%, &quot;a deal's 115% included&quot;.</p>
+  <p class="often"><b>How often:</b> Deal first, price rule later: the deal is offered at the year-14 meeting and a price rule passes at the year-30 meeting in 70,292 of 390,625. It matters only if the player took the deal. In 68,266 of those the player had just picked Roosevelt's or Marx's card. Price rule first, deal later: 538. That makes 70,830 in all. In coins it is small: about 5 to 10 for each plot harvested, on 5 plots at most.</p>
+  <div class="tbl"><table><caption>What happens to a deal you took</caption><thead><tr><th></th><th>Farm office passes</th><th>The ban passes</th><th>What the player is told</th></tr></thead><tbody>
+<tr><th scope="row">Today</th><td>15% stops, limit stays</td><td>15% stops, limit stays</td><td>Nothing</td></tr>
+<tr><th scope="row">Option A</th><td>15% keeps paying, limit stays</td><td>15% stops, limit stays</td><td>One sentence on the result screen, shown once</td></tr>
+<tr><th scope="row">Option B</th><td>15% stops, limit stays</td><td>15% stops, limit stays</td><td>Warned on the card and in the deal. Told on the result screen and in the farmhouse</td></tr>
+<tr><th scope="row">Option C</th><td>15% stops, limit stays</td><td>15% stops, limit stays</td><td>Warned on the card and in the deal. Nothing when it happens</td></tr>
+</tbody></table></div>
+  <div class="opts">
+    <label class="opt rec" for="pick-deal-A">
+      <span class="opt-head"><input type="radio" name="pick-deal" id="pick-deal-A" value="A" checked><b>Option A: Honour the deal</b><span class="badge">Recommended</span><span class="kind">Rule change · small</span></span>
+      <p class="rule-line">A deal you took keeps paying 15% more when the farm office locks prices, whichever came first. The ban still takes the extra.</p>
+      <p class="label reads">What the player would read</p>
+      <p class="line"><span class="sub">Farm office's line in the rules list (the word &quot;even&quot; comes out: today it ends &quot;Crop prices never go up, even when you improve your farm.&quot;)</span>You can't grow your top crop on more than 5 plots. One plot in five must stay empty each season. Breaking either rule costs a fine. Each season you can make about one sale for every two plots you have. Sales over that number earn nothing and don't count toward upgrades. Crop prices never go <ins>up</ins> when you improve your farm.</p>
+      <p class="line"><span class="sub">New line on the result screen, when the farm office passes and you already hold a deal</span><ins>Your deal still pays 15% more for {crop}.</ins><span class="eg">On screen: Passed: The farm office limits planting and sales. Your deal still pays 15% more for corn.</span></p>
+      <p class="line"><span class="sub">New line on the result screen, when the ban passes and you already hold a deal</span><ins>The valley now takes the extra 15% from your deal for {crop}. The deal's 5-plot limit stays.</ins></p>
+      <ul class="changes"><li>The card, the deal and the deal's line in the rules list stay exactly as you wrote them.</li><li>It fixes 67,503 of the 70,830 ways above. The 3,327 left are the ban, and every one of them is a Marx pick at the year-30 meeting.</li><li>Leaving the ban out is a choice, not something the text settles. The farm office's text (&quot;locks every crop at the normal price it has today&quot;) warns about as clearly as the ban's (&quot;Anything above that is taken&quot;). Say so if you want the deal honoured under the ban too.</li><li>It undoes a rule that was written down on purpose, so the price rule gets a little milder.</li><li>The farmhouse keeps showing &quot;Sale prices: Corn 115%.&quot; Each new result-screen sentence shows only once: it is gone at the next meeting, or sooner if the page is reloaded.</li><li>A signed 85% price deal from &quot;Prices drop&quot; still replaces the 15% for its four seasons. Its own text says so.</li><li>A saved game where the deal had stopped paying would pay 15% again.</li><li>To build: about 8 lines in the farm's rule code and about 10 for the two sentences, none in the council engine file. The skeptic built it on a copy, and the unit tests gave the same result as before.</li></ul>
+    </label>
+    <label class="opt" for="pick-deal-B">
+      <span class="opt-head"><input type="radio" name="pick-deal" id="pick-deal-B" value="B"><b>Option B: Keep the rule and say so, before the choice and after</b><span class="kind">Words and screen lines · no rule change</span></span>
+      <p class="rule-line">A price rule still stops the 15% and the limit still stays. The card and the deal warn of it, and the game says it when it happens.</p>
+      <p class="label reads">What the player would read</p>
+      <p class="line"><span class="sub">Friedman's what-works card</span>Growing less of this crop will push its price back up. Let farmers choose to team up and grow less. They can earn 15% more for the crop they <ins>sell, unless a rule says prices can't go up.</ins></p>
+      <p class="line"><span class="sub">The deal</span>A group of farmers offers you a deal. If every member grows less of the top crop, the price goes back up. Then you'd get 15% more for <ins>yours, unless a rule says prices can't go up.</ins> In return, you must grow it on 5 plots or fewer. You can say no.</p>
+      <p class="line"><span class="sub">The deal's line in the rules list</span>You can grow your top crop on 5 plots at most. That's your part of the deal. <ins>The limit stays even if a rule stops the 15%.</ins></p>
+      <p class="line"><span class="sub">New line under the deal's two buttons, when a price rule is already in force</span><ins>A rule already says prices can't go up. So this deal would pay only the normal price.</ins></p>
+      <p class="line"><span class="sub">New line on the result screen, when a price rule passes and you already hold a deal</span><ins>The new rule locks prices. So your deal can't pay more than the normal price for {crop} any more. The deal's 5-plot limit stays.</ins></p>
+      <p class="line"><span class="sub">New farmhouse line, for as long as it is true</span><ins>A rule says prices can't go up. So your {crop} deal pays no extra now.</ins></p>
+      <ul class="changes"><li>The price rule stays absolute, as it was written down.</li><li>The loss is pinned on the council's rule, on the very screen where the player had just argued for control (68,266 of the 70,292).</li><li>The child still keeps the limit and loses the 15%.</li><li>The freedom side's pitch carries an &quot;unless&quot; clause. At the year-14 meeting no price rule can exist yet, so the clause points at nothing there.</li><li>Odd case: if the deal's crop is your top crop again at the year-30 meeting, the deal still lifts its price through the two seasons of the price drop (corn 29 coins, against 25 with no deal). The farmhouse line would start when the drop ends.</li><li>Not built. About 20 lines of game code for the three new lines.</li></ul>
+    </label>
+    <label class="opt" for="pick-deal-C">
+      <span class="opt-head"><input type="radio" name="pick-deal" id="pick-deal-C" value="C"><b>Option C: Just the three caveats</b><span class="kind">Words only</span></span>
+      <p class="rule-line">No rule change and no new screen lines. The card, the deal and its line in the rules list carry the caveat.</p>
+      <p class="label reads">What the player would read</p>
+      <p class="line"><span class="sub">Friedman's what-works card</span>Growing less of this crop will push its price back up. Let farmers choose to team up and grow less. They can earn 15% more for the crop they <ins>sell, unless a rule says prices can't go up.</ins></p>
+      <p class="line"><span class="sub">The deal</span>A group of farmers offers you a deal. If every member grows less of the top crop, the price goes back up. Then you'd get 15% more for <ins>yours, unless a rule says prices can't go up.</ins> In return, you must grow it on 5 plots or fewer. You can say no.</p>
+      <p class="line"><span class="sub">The deal's line in the rules list</span>You can grow your top crop on 5 plots at most. That's your part of the deal. <ins>The limit stays even if a rule stops the 15%.</ins></p>
+      <ul class="changes"><li>Every line becomes true, and nothing is said at the moment corn drops from 39 coins to 34.</li><li>Each time a sixth plot is refused the screen says &quot;Your deal limits corn to 5 plots.&quot;, so the blame lands on the deal.</li></ul>
+    </label>
+    <label class="opt keep" for="pick-deal-keep"><span class="opt-head"><input type="radio" name="pick-deal" id="pick-deal-keep" value="keep"><b>Leave it as it is</b></span></label>
+  </div>
+  <p class="why"><b>Why I suggest this:</b> This one is a real choice about the game's message. Option A keeps a promise: the freedom side's deal pays what it said, and nothing new has to be read at the moment of choice. Option B keeps the price rule absolute and makes its cost visible as the council's doing. I lean to A because today the voluntary deal ends up as a bare crop limit, which makes it look like the trap. If you want control to visibly break the deal, take B.</p>
+</section>
+<section class="item" id="side-r">
+  <header class="item-head"><span class="num">6</span><div><p class="kicker">Result screen · part 1 of 2</p><h2>&quot;The other side&quot; on Roosevelt's screen is on her side</h2><p class="tag">Shown every time her card is picked</p></div></header>
+  <div class="now"><p class="label">What the player reads now (first drought)</p><p class="line"><span class="sub">Above Marx's speech (Tom Brennan in the game)</span>Someone else argued for more control:</p><p class="line"><span class="sub">The line about the council's mood</span>Your argument moved the council 7 points toward control. <del>The other side, which no one answered,</del> moved the council 5 points toward control. In total, the council's mood moved 12 points toward control. Now it leans 38 points toward freedom overall.</p></div>
+  <p class="game"><b>What the game does:</b> At every meeting the council moves 5 points toward control whatever card is picked, on top of the card's own move. The screen calls those 5 points &quot;The other side&quot; on Rand's screen and &quot;The other side, which no one answered,&quot; on the other four. That fits both Friedman cards. On Roosevelt's screen the speech shown just above is Marx's, arguing for control as she does.</p>
+  <p class="often"><b>How often:</b> Every time Roosevelt's card is picked: one of the five cards at each of the eight meetings.</p>
+  
+  <div class="opts">
+    <label class="opt rec" for="pick-side-r-A">
+      <span class="opt-head"><input type="radio" name="pick-side-r" id="pick-side-r-A" value="A" checked><b>Option A: Call the 5 points &quot;The other argument&quot;</b><span class="badge">Recommended</span><span class="kind">Words on this screen only</span></span>
+      <p class="rule-line">No vote or mood changes. On her screen &quot;The other side, which no one answered,&quot; becomes &quot;The other argument&quot;. The rest of your sentence stays.</p>
+      <p class="label reads">What the player would read</p>
+      <p class="line"><span class="sub">Above Marx's speech, on her screen only</span>Someone else <ins>also</ins> argued for more control:</p>
+      <p class="line"><span class="sub">The middle sentence</span>The other <ins>argument</ins> moved the council 5 points toward control.<span class="eg">On screen: Your argument moved the council 7 points toward control. The other argument moved the council 5 points toward control. In total, the council's mood moved 12 points toward control. Now it leans 38 points toward freedom overall.</span></p>
+      <ul class="changes"><li>It adds no new word to the game: &quot;argument&quot; is already yours. Her line gets shorter than today's.</li><li>That sentence alone reads at grade 7.2 (the limit is 8, the aim 6). The whole line is 5.9.</li><li>Rand's screen and both Friedman screens stay word for word as they are.</li><li>True on every way the meetings can go, in today's vote order and in the older one that early saved games use.</li><li>To build: a small change to the game's screen code and two new pieces of text. Not seen in a browser.</li></ul>
+    </label>
+    <label class="opt" for="pick-side-r-B">
+      <span class="opt-head"><input type="radio" name="pick-side-r" id="pick-side-r-B" value="B"><b>Option B: Two shorter sentences: &quot;The other speaker&quot;</b><span class="kind">Words on this screen only</span></span>
+      <p class="rule-line">No vote or mood changes. Her screen says the other speaker argued for control too.</p>
+      <p class="label reads">What the player would read</p>
+      <p class="line"><span class="sub">Above Marx's speech, on her screen only</span>Someone else <ins>also</ins> argued for more control:</p>
+      <p class="line"><span class="sub">The middle sentence</span>The other <ins>speaker argued for more control too. That</ins> moved the council 5 points toward control.</p>
+      <ul class="changes"><li>Easier to read (grade 4.5), but &quot;speaker&quot; is a new word for the game.</li><li>Her screen would then say &quot;argued for more control&quot; three times in a row.</li></ul>
+    </label>
+    <label class="opt" for="pick-side-r-C">
+      <span class="opt-head"><input type="radio" name="pick-side-r" id="pick-side-r-C" value="C"><b>Option C: Name him</b><span class="kind">Words on this screen only</span></span>
+      <p class="rule-line">No vote or mood changes. Her screen names the neighbor who spoke.</p>
+      <p class="label reads">What the player would read</p>
+      <p class="line"><span class="sub">The middle sentence</span><ins>Tom Brennan argued for more control too. That</ins> moved the council 5 points toward control.</p>
+      <ul class="changes"><li>The easiest to read (grade 3.9).</li><li>It would be the first sentence in the game that names a neighbor, and it needs a little more code to fill in his name.</li></ul>
+    </label>
+    <label class="opt keep" for="pick-side-r-keep"><span class="opt-head"><input type="radio" name="pick-side-r" id="pick-side-r-keep" value="keep"><b>Leave it as it is</b></span></label>
+  </div>
+  <p class="why"><b>Why I suggest this:</b> Option A changes the fewest of your words and still makes the line true. Take B or C if reading ease matters more to you than keeping your sentence.</p>
+</section>
+<section class="item" id="side-m">
+  <header class="item-head"><span class="num">7</span><div><p class="kicker">Result screen · part 2 of 2</p><h2>On Marx's screen no one else speaks, yet &quot;the other side&quot; moves the council</h2><p class="tag">Shown every time his card is picked</p></div></header>
+  <div class="now"><p class="label">What the player reads now (first drought)</p><p class="line"><span class="sub">The line about the council's mood</span>Your argument moved the council 10 points toward control. <del>The other side, which no one answered, moved the council 5 points toward control.</del> In total, the council's mood moved 15 points toward control. Now it leans 35 points toward freedom overall.</p></div>
+  <p class="game"><b>What the game does:</b> His is the only speech on the screen. The council still moves his card's 10 points plus the 5 it moves at every meeting, 15 in all. The middle sentence gives those 5 points to an other side that is not there.</p>
+  <p class="often"><b>How often:</b> Every time Marx's card is picked: one of the five cards at each of the eight meetings.</p>
+  
+  <div class="opts">
+    <label class="opt rec" for="pick-side-m-A">
+      <span class="opt-head"><input type="radio" name="pick-side-m" id="pick-side-m-A" value="A" checked><b>Option A: One number, credited to no one</b><span class="badge">Recommended</span><span class="kind">Words on this screen only</span></span>
+      <p class="rule-line">No vote or mood changes. His screen says how far the mood moved and where it stands.</p>
+      <p class="label reads">What the player would read</p>
+      <p class="line"><span class="sub">The whole line</span>The council's mood moved 15 points toward control. Now it leans 35 points toward freedom overall.</p>
+      <ul class="changes"><li>It is your &quot;In total&quot; sentence without &quot;In total,&quot;. Grade 4.5.</li><li>His screen then has no &quot;Your argument…&quot; sentence, unlike the other four. The line above it already says &quot;You argued for more control yourself.&quot;</li><li>To build: the same small change as pick 6 and one new piece of text. Not seen in a browser.</li></ul>
+    </label>
+    <label class="opt" for="pick-side-m-B">
+      <span class="opt-head"><input type="radio" name="pick-side-m" id="pick-side-m-B" value="B"><b>Option B: One number, credited to your argument</b><span class="kind">Words on this screen only</span></span>
+      <p class="rule-line">No vote or mood changes. His screen says your argument moved the council 15 points.</p>
+      <p class="label reads">What the player would read</p>
+      <p class="line"><span class="sub">The whole line</span>Your argument moved the council 15 points toward control. Now it leans 35 points toward freedom overall.</p>
+      <ul class="changes"><li>It keeps the &quot;Your argument…&quot; opening that every other screen has.</li><li>Rand's screen says her argument moved the council 10 points. Side by side, the control argument then looks stronger than the rights argument, though the two cards are built equal.</li></ul>
+    </label>
+    <label class="opt keep" for="pick-side-m-keep"><span class="opt-head"><input type="radio" name="pick-side-m" id="pick-side-m-keep" value="keep"><b>Leave it as it is</b></span><p class="why">A rule change (his card counts 10, not 15) is under &quot;Looked at and dropped&quot; below.</p></label>
+  </div>
+  <p class="why"><b>Why I suggest this:</b> Both options are true. Option A says only what happened to the mood, so it does not hand the standing 5 points to his argument. The skeptic's tested build used option B's sentence and offered option A as the version that credits no one, so recommending A is my call.</p>
+</section>
+<section class="also">
+  <h2>Looked at and dropped</h2>
+  <p class="why">Options the skeptics talked me out of. Say so if you want any of them back on the table.</p>
+  <ul>
+    <li><b>Wells: the newest water vote replaces the old one, for every pair of votes.</b> It changes 1,180 of 3,125 ways to fix 547. In 367 of them a vote for more freedom takes away something the player already had: water trading in 341, and drought water from an old well in 26.</li>
+    <li><b>Rules list: keep each rule in the list as separate sentences, each tagged with what ends it.</b> The player would see the same list as option A in pick 2. It rewords two of your lines, so it is worth it only if you expect to keep editing these lines often.</li>
+    <li><b>Crop names: one shared sentence at the end of each line, &quot;The crop in this rule is {crop}. It was your top crop when the rule passed.&quot;</b> Wrong for a deal refused at the year-14 meeting and taken at the year-30 one: &quot;when the rule passed&quot; could then mean either meeting (the deal is on offer at both in 50,636 of 390,625). At the end of the farm office line it would land after &quot;Crop prices never go up&quot;, which is about every crop.</li>
+    <li><b>Deal: a price rule ends the whole deal, limit and all.</b> In the 538 ways where the rule comes first, &quot;Take the deal&quot; and &quot;Say no&quot; would do the same thing. And a crop limit would vanish at the very moment a control policy passes.</li>
+    <li><b>Deal: a deal taken before a price rule keeps its 15%, and one taken after does not.</b> It needs a rule change and the &quot;unless&quot; small print as well.</li>
+    <li><b>Result screen: one new label for all four screens, such as &quot;The control side, which no one answered,&quot;.</b> Marx's screen would still give one speech two scores, 10 and then 5. Both Friedman screens, which read right today, would change.</li>
+    <li><b>Result screen: no extra 5 points when you argue for control yourself.</b> A different policy would pass in 324,985 of the 390,625 ways. Marx's own policies could never pass, the water tax would pass in 3,125 of the 390,625 ways where today it passes in 55,750, and Friedman's best-for-everyone card would push toward control harder than Marx's. If only Marx's card lost the 5 points, a different policy would pass in 209,482. Old saved games would replay differently. As drafted it needs a change to the council engine file, which we never edit. The same result can be had from the cards' numbers in the text file, but it is the same rule change.</li>
+  </ul>
+</section>
+<section class="also">
+  <h2>Found on the way</h2>
+  <p class="why">Not part of these picks. Tell me if you want any of them drafted.</p>
+  <ul>
+    <li><b>Farmhouse line about premium seed.</b> It says premium seed &quot;costs more&quot;. Once a land vote makes all seed free, premium seed costs nothing too (13,930 of 390,625).</li>
+    <li><b>Farmhouse line about a working well.</b> It shows every season to the end of the game, long after the last drought.</li>
+    <li><b>&quot;Take the best land, pay nothing&quot; says you can't build more &quot;than you have now&quot;.</b> By reading the code, &quot;now&quot; is meeting day, so after tearing a building down you could rebuild it (2,650 of 390,625). Not run.</li>
+    <li><b>&quot;15% more&quot; is rounded down.</b> Corn goes from 34 coins to 39, pumpkin from 32 to 36, turnip from 9 to 10.</li>
+    <li><b>Premium seed still beats a price lock.</b> Its bigger harvest lifts a sale above the locked price (corn 44), and above the ban's &quot;no more for a crop than the average farm&quot;.</li>
+  </ul>
+</section>
+<section class="picks">
+  <h2>Your picks</h2>
+  <p class="why">This updates as you choose. Copy it and paste it into the chat.</p>
+  <textarea id="picks-text" readonly aria-label="Your picks"></textarea>
+  <div><button type="button" id="copy">Copy my picks</button><span class="done" id="copied" role="status"></span></div>
+</section>
+</main>
+<script>
+(function () {
+  var names = [{"id":"wells","n":1,"title":"Wells after the water company","words":null},{"id":"list","n":2,"title":"Rules list, lines a later vote undoes","words":null},{"id":"loan","n":3,"title":"Rules list, the loan line","words":null},{"id":"crop","n":4,"title":"Rules list, naming the crop","words":null},{"id":"deal","n":5,"title":"The deal's 15%","words":null},{"id":"side-r","n":6,"title":"Roosevelt's result screen","words":null},{"id":"side-m","n":7,"title":"Marx's result screen","words":null}];
+  var box = document.getElementById('picks-text');
+  function word(it, v) {
+    if (it.words && it.words[v]) return it.words[v];
+    return v === 'keep' ? 'leave it as it is' : 'option ' + v;
+  }
+  function update() {
+    box.value = names.map(function (it) {
+      var el = document.querySelector('input[name="pick-' + it.id + '"]:checked');
+      return it.n + '. ' + it.title + ': ' + word(it, el ? el.value : '');
+    }).join('\n');
+  }
+  document.addEventListener('change', update);
+  update();
+  document.getElementById('copy').addEventListener('click', function () {
+    var done = document.getElementById('copied');
+    function fallback() { box.focus(); box.select(); done.textContent = 'Selected. Press Copy on your keyboard.'; }
+    try {
+      navigator.clipboard.writeText(box.value).then(function () { done.textContent = 'Copied.'; }, fallback);
+    } catch (e) { fallback(); }
+  });
+})();
+</script>
+</body>
+</html>

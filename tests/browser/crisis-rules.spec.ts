@@ -13,6 +13,8 @@ import {
   farmAt,
   records,
   nora,
+  callCouncil,
+  card,
   answerWith,
   openPlot,
   earns,
@@ -97,12 +99,88 @@ test("the public water company seals the well, ends water trading and sends a wa
   expect(errors).toEqual([]);
 });
 
+test("a later vote for wells opens the well the water company sealed", async ({
+  page,
+}) => {
+  test.setTimeout(120000);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  // Nora Delgado's first answer brought the water company, so the preset's well is sealed.
+  const errors = await begin(page, "wells-reopen", "crisis-5-control");
+  const well = page.locator('[data-structure="3"]'),
+    canvas = page.locator("canvas");
+  await expect(well).toHaveAttribute(
+    "aria-label",
+    "Irrigation well 3, level 1, sealed by the council",
+  );
+  await expect(canvas).toHaveAttribute("data-scene-sealed", "1");
+  // Ada Kessler asks for water trading; the council passes wells, the closest idea it is open to.
+  const dialog = await callCouncil(page);
+  await expect(dialog.locator("h2")).toHaveText("Crisis 5 of 8: Drought");
+  // The first screen lists the rules the farm still has: the water company's whole line while
+  // the well is sealed, and the fee's line naming its crop.
+  const company = policyText("Drought", 0);
+  const listed = dialog.locator(".crisis-standing li");
+  await expect(listed.filter({ hasText: company.name })).toHaveText(
+    `${company.name}: ${company.drag}`,
+  );
+  await expect(
+    listed.filter({ hasText: policyText("Overproduction", 0).name }),
+  ).toContainText("In this rule, your top crop is pumpkin.");
+  await card(page, "Ada Kessler").click();
+  await expect(dialog.locator(".crisis-outcome")).toHaveText(
+    "Passed: Every farm can build its own well.",
+  );
+  // The result screen agrees with itself: the water company's line no longer seals wells.
+  const shorter =
+    "From now on, you pay a water bill. You can't buy or sell water.";
+  await expect(dialog).toContainText(policyText("Drought", 40).immediate);
+  const line = dialog
+    .locator(".crisis-standing li")
+    .filter({ hasText: company.name });
+  await expect(line).toHaveText(`${company.name}: ${shorter}`);
+  await line.scrollIntoViewIfNeeded();
+  await shot(page, "ui-outcome-drought-40-after-0-1280x800");
+  await dialog.getByRole("button", { name: "Back to the farm" }).click();
+  await expect(dialog).toBeHidden();
+  // The farm's own well works again at once, and a new one can be planned.
+  await expect(well).toHaveAttribute(
+    "aria-label",
+    "Irrigation well 3, level 1",
+  );
+  await expect(canvas).toHaveAttribute("data-scene-sealed", "0");
+  await openCell(page, "24,16");
+  await expect(page.locator('[data-build="well"]')).toBeEnabled();
+  await expect(page.locator('[data-build="well"] .plan-rule')).toHaveCount(0);
+  await visitBuilding(page, "home");
+  await expect(page.locator("#council-facts li").first()).toHaveText(
+    "Drought this season: your well waters your 5 thirsty crops.",
+  );
+  const standing = page.locator("#council-standing");
+  await expect(standing).toContainText(`${company.name}: ${shorter}`);
+  await expect(standing).not.toContainText("sealed");
+  await page.locator("#council-rules").scrollIntoViewIfNeeded();
+  await shot(page, "ui-council-wells-reopened-1280x800");
+  // The water bill stays.
+  await endTurn(page);
+  await expect(page.locator("#farm-message")).toContainText(
+    "Water bill: −9 coins.",
+  );
+  expect(errors).toEqual([]);
+});
+
 test("the county's set price brings the council office, its permits and the county's crop", async ({
   page,
 }) => {
-  test.setTimeout(150000);
+  test.setTimeout(210000);
   await page.setViewportSize({ width: 1280, height: 800 });
-  const errors = await begin(page, "county-crop", "crisis-7-control");
+  // Every plot last grew corn. The blight's rotation rule is in force, but once the county
+  // names the crop it no longer shows: any other crop already breaks the county's choice.
+  const errors = await begin(page, "county-crop", "crisis-7-control", (s) => ({
+    ...s,
+    lastCrops: Object.fromEntries(
+      s.plotIds.map((id) => [String(id), "corn" as const]),
+    ),
+  }));
   const canvas = page.locator("canvas"),
     office = page.locator('[data-service="council"]');
   await expect(office).toHaveCount(0);
@@ -138,6 +216,13 @@ test("the county's set price brings the council office, its permits and the coun
   );
   // The county's crop has free seed, so only the planting fee; any other crop is fined.
   await openPlot(page, 0);
+  await expect(page.locator('[data-plot="0"]')).toHaveAttribute(
+    "aria-label",
+    "Plot 1: empty",
+  );
+  await expect(page.locator("#tile-actions")).not.toContainText(
+    "grew here last",
+  );
   const turnip = page.locator('[data-crop="turnip"]');
   await expect(turnip.locator("strong")).toHaveText("Turnip");
   await expect(turnip).toHaveAccessibleName(/includes a 2-coin fee/);
@@ -153,6 +238,21 @@ test("the county's set price brings the council office, its permits and the coun
   await work(page, 0, "turnip", /Turnip, growing/);
   await expect(page.locator("#farm-message")).toHaveText(
     "Turnip planted. −2 coins, including a 2-coin planting fee.",
+  );
+  // In fall no crop can be planted, so none is named, but seed is still free: the plots still
+  // do not name rotation, just as the rules list does not.
+  await endTurn(page);
+  await endTurn(page);
+  await expect(page.locator('[data-plot="1"]')).toHaveAttribute(
+    "aria-label",
+    "Plot 2: empty",
+  );
+  await openPlot(page, 1);
+  await expect(page.locator("#tile-actions")).toContainText(
+    "Planting resumes in spring.",
+  );
+  await expect(page.locator("#tile-actions")).not.toContainText(
+    "grew here last",
   );
   expect(errors).toEqual([]);
 });

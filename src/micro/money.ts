@@ -80,6 +80,12 @@ export type PlantQuote = {
   /** Why the council forbids it outright; planting throws this. */
   blocked?: string;
 };
+/**
+ * Whether crop rotation is a rule of its own now. While a crop is named it is not: the named
+ * crop may follow itself, and any other already breaks the naming rule, at the same fine.
+ */
+export const rotationApplies = (policy: FarmPolicy) =>
+  Boolean(policy.rotation) && !policy.assignedCrops;
 /** Seed price, fee and fine for one planting; `plot` adds the rotation check. */
 export function plantQuote(
   state: MicroState,
@@ -103,9 +109,8 @@ export function plantQuote(
     policy.assignedCrops &&
       !policy.assignedCrops.includes(crop) &&
       `only ${policy.assignedCrops.map((id) => (Object.hasOwn(crops, id) ? crops[id as CropId].name.toLowerCase() : id)).join(" or ") || "no crop"} may be planted`,
-    policy.rotation &&
+    rotationApplies(policy) &&
       plot !== undefined &&
-      !policy.assignedCrops?.includes(crop) &&
       state.lastCrops?.[String(state.plotIds[plot])] === crop &&
       `${name} grew here last`,
     policy.fallowShare !== undefined &&

@@ -2,12 +2,14 @@ import type { FarmPolicy } from "../contracts/farm-policy";
 import { councilState } from "../game/crisis-rules";
 import type { WaterOutlook } from "../game/state";
 import type { CrisisRecord } from "../macro/state";
-import { salesThisTurn } from "../micro/money";
+import { rotationApplies, salesThisTurn } from "../micro/money";
 import { crops, thirstyPlots, type MicroState } from "../micro/state";
 import { buildings, type BuildingKind } from "../micro/world";
+import { engine, type CrisisState } from "./engine";
 
 // The farmhouse's "Council rules": the council's standing rules in its own words, what
-// they mean for the farm this season, and the trades a crisis opens up.
+// they mean for the farm this season, and the trades a crisis opens up. The meeting lists
+// the same standing rules (`standingRules`).
 type Context = {
   turn: number;
   policy: FarmPolicy;
@@ -79,6 +81,73 @@ export function waterFact(
   ]
     .filter(Boolean)
     .join("; ")}.`;
+}
+
+/**
+ * What each `when` of a policy's later wordings (`dragLater` in content.json) asks. Each reads
+ * the farm rules in force, the policy the farm plays by, never a second account of them.
+ */
+export const laterWhen: Record<string, (policy: FarmPolicy) => boolean> = {
+  /** Water can be bought and sold again. */
+  waterTrade: (policy) => policy.waterTrade !== undefined,
+  /** Wells are not sealed, and new ones can be built. */
+  wellsOpen: (policy) =>
+    !policy.sealedBuildings?.includes("well") &&
+    !policy.blockedBuildings?.includes("well"),
+  /** Seed costs nothing. */
+  freeSeed: (policy) => policy.seedMultiplier === 0,
+};
+
+/**
+ * Whether a plot names the rotation rule ("grew here last"): only while it is a rule of its own
+ * and the list still names it. Free seed comes with the county's named crop, so the plot stays
+ * quiet in fall and winter too, when no crop can be planted or named.
+ */
+export const rotationNamed = (policy: FarmPolicy) =>
+  rotationApplies(policy) && !laterWhen.freeSeed(policy);
+
+/**
+ * "Rules you still have to follow" as the farm lists them. The engine adds each passed
+ * policy's `drag` once and never changes it. Here a line takes the first of its later wordings
+ * whose condition holds under `policy`, the farm rules in force, and leaves the list when that
+ * wording is empty. A line about one crop starts by naming the crops saved at its meetings.
+ */
+export function standingRules(
+  records: CrisisRecord[] = [],
+  policy: FarmPolicy,
+): CrisisState["standing"] {
+  const { standing, ledger } = councilState(records);
+  return standing.flatMap((rule) => {
+    const { dragLater, dragCrop, dragCrops } = engine.policyAt(
+      engine.crisisById[rule.crisisId],
+      rule.pos,
+    );
+    const later = dragLater?.find(
+      ({ when }) => Object.hasOwn(laterWhen, when) && laterWhen[when](policy),
+    );
+    const text = later ? later.text : rule.text;
+    if (!text) return [];
+    // The meetings that put this line in force, in order: a refused deal bound nothing.
+    const named = records.flatMap((record, k) =>
+      record.crop &&
+      record.id === rule.crisisId &&
+      ledger[k]?.enactedPos === rule.pos &&
+      (!ledger[k].offer || ledger[k].accepted === true)
+        ? [nameOf(record.crop).toLowerCase()]
+        : [],
+    );
+    const cropNames = [...new Set(named)];
+    // Two crops share the two-crop sentence; a policy without one names each crop in turn.
+    const lead =
+      cropNames.length > 1 && dragCrops
+        ? engine.text.fill(dragCrops, { crops: cropNames.join(" and ") })
+        : dragCrop
+          ? cropNames
+              .map((crop) => engine.text.fill(dragCrop, { crop }))
+              .join(" ")
+          : "";
+    return [{ ...rule, text: lead ? `${lead} ${text}` : text }];
+  });
 }
 
 /** Facts the player needs this season, plus the water and price trades on offer. */
@@ -164,7 +233,7 @@ export function councilFacts(
       : thirsty.length;
   return {
     facts,
-    standing: councilState(state.crises).standing,
+    standing: standingRules(state.crises, policy),
     water: trade && {
       thirsty: thirsty.length,
       /** Thirsty crops that bought water does not reach yet. */

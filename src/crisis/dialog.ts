@@ -1,5 +1,7 @@
+import type { FarmPolicy } from "../contracts/farm-policy";
 import type { CrisisRecord } from "../macro/state";
 import { councilState } from "../game/crisis-rules";
+import { standingRules } from "./council";
 import { esc, handView, revealView, standing } from "./view";
 
 // The council meeting during play. The save's crisis records decide what it shows:
@@ -10,19 +12,25 @@ export type CouncilAnswer =
 /** Which view the records call for: it changes only with a new crisis or a new answer. */
 const viewKey = (records: CrisisRecord[]) =>
   records.length ? `${records.length}:${records.at(-1)!.pick ?? ""}` : "";
-/** The hand while the latest crisis has no answer; afterwards the state to reveal. */
-function councilView(records: CrisisRecord[]) {
+/**
+ * The hand while the latest crisis has no answer; afterwards the state to reveal. Either way
+ * with the standing rules still in force under `policy`, the farm rules of the same save.
+ */
+export function councilView(records: CrisisRecord[], policy: FarmPolicy) {
   const record = records.at(-1)!;
   const state = councilState(records);
-  if (record.pick) return { state };
+  const rules = standing(standingRules(records, policy));
+  if (record.pick) return { state, rules };
   const hand = handView(state, record.id, records.length - 1);
-  return { heading: hand.heading, body: `${hand.body}${standing(state)}` };
+  return { heading: hand.heading, body: `${hand.body}${rules}` };
 }
 
 export function mountCrisisDialog(
   host: Element,
   options: {
     records: () => CrisisRecord[];
+    /** The farm rules in force for those records: an answer's policy counts once it is saved. */
+    policy: () => FarmPolicy;
     /** Commits the answer through the farm's action queue; resolves once saved or refused. */
     answer: (answer: CouncilAnswer) => Promise<unknown>;
     /** Places focus once the meeting closes; the control that opened it may be gone. */
@@ -50,7 +58,7 @@ export function mountCrisisDialog(
     if (!key) return false;
     if (!force && key === shown) return true;
     shown = key;
-    const view = councilView(records);
+    const view = councilView(records, options.policy());
     if (!view.state) {
       pending = true;
       heading.textContent = view.heading;
@@ -67,7 +75,7 @@ export function mountCrisisDialog(
       );
       pending = reveal.pending;
       heading.textContent = reveal.heading;
-      body.innerHTML = `${reveal.body}${standing(view.state)}<div class="crisis-actions"><button data-step="close"${reveal.pending ? " disabled" : ""}>Back to the farm</button></div>`;
+      body.innerHTML = `${reveal.body}${view.rules}<div class="crisis-actions"><button data-step="close"${reveal.pending ? " disabled" : ""}>Back to the farm</button></div>`;
     }
     body.scrollTop = 0;
     return true;

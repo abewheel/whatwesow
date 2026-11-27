@@ -206,32 +206,42 @@ describe("council quotes", () => {
     const farm = establishedFarm();
     farm.plots[0] = { crop: "corn", growth: 0 };
     farm.lastCrops = { "2": "corn" };
-    const quote = plantQuote(
-      farm,
-      "corn",
-      {
-        bannedCrops: ["corn"],
-        cropLimits: { corn: 1 },
-        assignedCrops: ["turnip", "carrot"],
-        rotation: true,
-        fallowShare: 1,
-        permitsRequired: true,
-        plantingFine: 0.5,
-      },
-      1,
-      false,
-      1,
-    );
+    const rules = {
+      bannedCrops: ["corn"],
+      cropLimits: { corn: 1 },
+      rotation: true,
+      fallowShare: 1,
+      permitsRequired: true,
+      plantingFine: 0.5,
+    };
+    const quote = plantQuote(farm, "corn", rules, 1, false, 1);
     expect(quote.reasons).toEqual([
       "Corn is banned",
       "Corn is limited to 1 plot",
-      "only turnip or carrot may be planted",
       "Corn grew here last",
       "9 plots must rest empty",
       "no planting permit this season",
     ]);
     expect(quote.fine).toBe(17);
     expect(quote.blocked).toBeUndefined();
+    // While crops are named, that rule takes rotation's place: an allowed crop may follow
+    // itself, and any other already breaks the naming rule, at the same fine.
+    const named = plantQuote(
+      farm,
+      "corn",
+      { ...rules, assignedCrops: ["turnip", "carrot"] },
+      1,
+      false,
+      1,
+    );
+    expect(named.reasons).toEqual([
+      "Corn is banned",
+      "Corn is limited to 1 plot",
+      "only turnip or carrot may be planted",
+      "9 plots must rest empty",
+      "no planting permit this season",
+    ]);
+    expect(named.fine).toBe(17);
     expect(
       plantQuote(farm, "corn", { recoveringCrops: ["corn"] }).blocked,
     ).toBe("Corn is still recovering from blight.");

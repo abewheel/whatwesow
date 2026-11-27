@@ -15,6 +15,14 @@ export type PolicyInfo = {
   name: string;
   immediate: string;
   drag: string;
+  /**
+   * Later wordings of `drag`, which the engine ignores. What We Sow lists the first one whose
+   * `when` holds under the farm rules in force; an empty `text` takes the line off the list.
+   */
+  dragLater?: { when: string; text: string }[];
+  /** Sentences What We Sow puts before `drag` to name the one crop, or the two, the policy binds. */
+  dragCrop?: string;
+  dragCrops?: string;
   effects?: Effect[];
   offer: boolean;
   missing?: true;

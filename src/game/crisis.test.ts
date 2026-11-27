@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mix } from "../contracts/world";
+import { councilFacts } from "../crisis/council";
 import { content, engine } from "../crisis/engine";
 import { maxCrises, seasons, turnNumber } from "../macro/state";
 import { animalQuote, plantQuote, saleQuote } from "../micro/money";
@@ -666,6 +667,103 @@ describe("drought policies", () => {
     expect(second.state.coins).toBe(89 - 9);
     expect(second.message).not.toContain("Water at cost");
   });
+  it("+40 after an earlier 0 opens wells again; the water bill and the end of water trading stay", () => {
+    enact({ 0: 0, 4: 40 });
+    const council = councilAt(4, {
+      coins: 1000,
+      plots: thirsty,
+      structures: [
+        ...homesteadState().structures,
+        { id: 2, kind: "well", row: 20, col: 20, level: 1 },
+      ],
+      nextStructureId: 3,
+    });
+    const before = farmContext(council).policy;
+    expect(before).toMatchObject({
+      sealedBuildings: ["well"],
+      blockedBuildings: ["well"],
+    });
+    expect(buildingLevel(council, "well", before)).toBe(0);
+    const state = answerCrisis(council, card("Drought", "OBJ")).state;
+    const { policy, water } = farmContext(state);
+    expect(policy.sealedBuildings).toBeUndefined();
+    expect(policy.blockedBuildings).toBeUndefined();
+    expect(policy).toMatchObject({
+      unlockedBuildings: ["well"],
+      droughtWells: true,
+    });
+    expect(policy.waterTrade).toBeUndefined();
+    // The well the farm already owns counts again and waters this drought's thirsty crops.
+    expect(buildingLevel(state, "well", policy)).toBe(1);
+    expect(water).toMatchObject({ well: true, thirsty: 2, drying: 0 });
+    // A new well can be started.
+    const built = act(state, {
+      type: "build",
+      kind: "well",
+      cell: { row: 0, col: 0 },
+    });
+    expect(built.structures.at(-1)).toMatchObject({
+      kind: "well",
+      pendingConstruction: true,
+    });
+    const next = advanceSeason(state);
+    expect(next.message).not.toContain("Drought:");
+    expect(next.state.plots[0]).toEqual({ crop: "tomato", growth: 1 });
+    expect(next.message).toContain("Water bill: −9 coins.");
+    expect(() => act(state, { type: "buyWater" })).toThrow();
+  });
+  it("0 after an earlier +40 still seals wells, and +80 after an earlier 0 leaves them sealed", () => {
+    const well = {
+      structures: [
+        ...homesteadState().structures,
+        { id: 2, kind: "well" as const, row: 20, col: 20, level: 1 },
+      ],
+      nextStructureId: 3,
+    };
+    const sealed = (state: GameState) => {
+      const { policy } = farmContext(state);
+      expect(policy).toMatchObject({
+        sealedBuildings: ["well"],
+        blockedBuildings: ["well"],
+      });
+      expect(policy.unlockedBuildings).toBeUndefined();
+      expect(policy.droughtWells).toBeUndefined();
+      expect(buildingLevel(state, "well", policy)).toBe(0);
+      return policy;
+    };
+    enact({ 0: 40, 4: 0 });
+    const wells = councilAt(4, well);
+    expect(buildingLevel(wells, "well", farmContext(wells).policy)).toBe(1);
+    sealed(answerCrisis(wells, card("Drought", "OBJ")).state);
+    // Each vote brings back only its own thing: water trading returns, wells do not.
+    enact({ 0: 0, 4: 80 });
+    const company = councilAt(4, well);
+    sealed(company);
+    const trading = answerCrisis(company, card("Drought", "OBJ")).state;
+    expect(sealed(trading).waterTrade).toEqual({ buy: 12, sell: 6 });
+    expect(crisisRules(trading, 26).waterBill).toBe(true);
+  });
+  it("+40 after an earlier 0 lifts the seal on wells only", () => {
+    // In this test only, the water company seals barns as well as wells.
+    const effectsFor = engine.effectsFor;
+    vi.spyOn(engine, "effectsFor").mockImplementation((record) => [
+      ...effectsFor(record),
+      ...(record.crisisId === "Drought" && record.enactedPos === 0
+        ? [{ type: "sealBuilding", building: "barn", duration: "standing" }]
+        : []),
+    ]);
+    enact({ 0: 0, 4: 40 });
+    const council = councilAt(4);
+    expect(farmContext(council).policy).toMatchObject({
+      sealedBuildings: ["well", "barn"],
+      blockedBuildings: ["well"],
+    });
+    const { policy } = farmContext(
+      answerCrisis(council, card("Drought", "OBJ")).state,
+    );
+    expect(policy.sealedBuildings).toEqual(["barn"]);
+    expect(policy.blockedBuildings).toBeUndefined();
+  });
   it("−40 waters 60% of thirsty crops, taxes each one more, and the rest wither", () => {
     const plots = sown(
       ["tomato", 0],
@@ -1061,6 +1159,136 @@ describe("overproduction policies", () => {
     for (const turn of [19, 20, 21, 22])
       expect(crisisPolicy(state, turn).quota).toBe(boardQuota(state, turn));
   });
+
+  /**
+   * The second Overproduction, on pumpkin unless `crop` says otherwise, waiting for its answer
+   * on a farm whose first (on corn) is settled in `state`. The crises between passed +80.
+   */
+  const again = (state: GameState, crop: CropId = "pumpkin") =>
+    farmAt(fired[7], {
+      crises: [
+        ...state.crises!,
+        ...order.slice(4).map((id, k) => ({
+          id,
+          turn: fired[k + 4],
+          ...(k < 3 ? { pick: card(id, "OBJ") } : {}),
+          ...(id === "Overproduction" ? { crop } : {}),
+        })),
+      ],
+    });
+  const answerAgain = (state: GameState, crop?: CropId) =>
+    answerCrisis(again(state, crop), card("Overproduction", "OBJ"));
+  /** What one harvest of the crop sells for now. */
+  const sells = (state: GameState, crop: CropId) =>
+    saleQuote(state, crop, farmContext(state).policy, turnNumber(state)).value;
+  const salePrices = (state: GameState) =>
+    councilFacts(state, farmContext(state)).facts.filter((fact) =>
+      fact.startsWith("Sale prices"),
+    );
+  it("−40 leaves a deal already taken its 15%, and says so", () => {
+    const deal = answerOffer(pass(3, 40).state, true).state;
+    enact({ 3: 40, 7: -40 });
+    expect(sells(again(deal), "corn")).toBe(39);
+    const { state, message } = answerAgain(deal);
+    expect(message).toBe(
+      "Passed: The farm office limits planting and sales. Your deal still pays 15% more for corn.",
+    );
+    expect(farmContext(state).policy).toMatchObject({
+      fixedPrices: state.crises![7].prices,
+      priceCeiling: 1.15,
+      agreedCropLimits: { corn: 5 },
+      cropLimits: { pumpkin: 5 },
+    });
+    expect(sells(state, "corn")).toBe(39);
+    expect(salePrices(state)).toEqual(["Sale prices: Corn 115%, Pumpkin 75%."]);
+    // After the glut the farmhouse still lists the deal's price, over a price that is fixed.
+    const later = farmAt(fired[7] + 2, { crises: state.crises });
+    expect(salePrices(later)).toEqual(["Sale prices: Corn 115%."]);
+    expect(
+      [later, { ...later, soilLevel: 2 }].map((farm) => [
+        sells(farm, "corn"),
+        sells(farm, "pumpkin"),
+      ]),
+    ).toEqual([
+      [39, 32],
+      [39, 32],
+    ]);
+  });
+  it("+40 after an earlier −40 pays a deal taken then its 15% over the fixed price", () => {
+    const office = pass(3, -40).state;
+    enact({ 3: -40, 7: 40 });
+    const offered = answerAgain(office);
+    expect(offered.message).toBe(
+      "Passed: Farmers can choose to grow less together.",
+    );
+    expect(sells(offered.state, "pumpkin")).toBe(24);
+    const taken = answerOffer(offered.state, true);
+    expect(taken.message).toBe("You took the deal.");
+    expect(farmContext(taken.state).policy).toMatchObject({
+      fixedPrices: office.crises![3].prices,
+      priceCeiling: 1.15,
+      agreedCropLimits: { pumpkin: 5 },
+      cropLimits: { corn: 5 },
+    });
+    expect(sells(taken.state, "pumpkin")).toBe(36);
+    expect(salePrices(taken.state)).toEqual(["Sale prices: Pumpkin 115%."]);
+    // Refused, pumpkin returns to its fixed price once the glut ends.
+    const refused = answerOffer(offered.state, false).state;
+    expect(farmContext(refused).policy.priceCeiling).toBe(1);
+    expect(
+      sells(farmAt(fired[7] + 2, { crises: refused.crises }), "pumpkin"),
+    ).toBe(32);
+  });
+  it("−80 takes a deal's 15% and leaves its 5-plot limit, and says so", () => {
+    const deal = answerOffer(pass(3, 40).state, true).state;
+    enact({ 3: 40, 7: -80 });
+    const { state, message } = answerAgain(deal);
+    expect(message).toBe(
+      "Passed: Ban the crop and take what's above average. The valley now takes the extra 15% from your deal for corn. The deal's 5-plot limit stays.",
+    );
+    expect(farmContext(state).policy).toMatchObject({
+      averageCap: true,
+      priceCeiling: 1,
+      agreedCropLimits: { corn: 5 },
+    });
+    expect(sells(state, "corn")).toBe(34);
+    expect(salePrices(state)).toEqual(["Sale prices: Pumpkin 75%."]);
+  });
+  it("−80 on the deal's own crop leaves only the glut price, with none of the deal's 15%", () => {
+    const offered = pass(3, 40).state;
+    const deal = answerOffer(offered, true).state,
+      noDeal = answerOffer(offered, false).state;
+    enact({ 3: 40, 7: -80 });
+    const { state, message } = answerAgain(deal, "corn");
+    expect(message).toContain(
+      "The valley now takes the extra 15% from your deal for corn. The deal's 5-plot limit stays.",
+    );
+    // The glut's 75% alone: with the deal's 15% still in it, corn would show 86%.
+    expect(farmContext(state).policy.cropPrices).toEqual({ corn: 0.75 });
+    expect(sells(state, "corn")).toBe(Math.floor(34 * 0.75));
+    expect(salePrices(state)).toEqual(["Sale prices: Corn 75%."]);
+    // A refused deal gives the same price, and nothing is left once the glut ends.
+    expect(sells(answerAgain(noDeal, "corn").state, "corn")).toBe(
+      sells(state, "corn"),
+    );
+    const later = farmAt(fired[7] + 2, { crises: state.crises });
+    expect(sells(later, "corn")).toBe(34);
+    expect(salePrices(later)).toEqual([]);
+  });
+  it("says nothing about a deal that was refused, or when no price rule passes", () => {
+    const offered = pass(3, 40).state;
+    const refused = answerOffer(offered, false).state,
+      taken = answerOffer(offered, true).state;
+    for (const [first, pos, message] of [
+      [refused, -40, "Passed: The farm office limits planting and sales."],
+      [refused, -80, "Passed: Ban the crop and take what's above average."],
+      [taken, 0, "Passed: A fee for each top-crop plot over 5."],
+      [taken, 80, "Passed: No new rules."],
+    ] as const) {
+      enact({ 3: 40, 7: pos });
+      expect(answerAgain(first).message).toBe(message);
+    }
+  });
 });
 
 describe("policies passed twice", () => {
@@ -1415,7 +1643,7 @@ describe("harms on policies that pass, with real answers", () => {
     expect(again.message).toBe(
       "Turnip planted. −2 coins, including a 2-coin planting fee.",
     );
-    // Any other crop that grew there last still breaks rotation.
+    // Any other crop already breaks the county's choice, so rotation is not named as well.
     expect(
       plantQuote(
         { ...harvested, lastCrops: { [harvested.plotIds[0]]: "tomato" } },
@@ -1425,7 +1653,7 @@ describe("harms on policies that pass, with real answers", () => {
         false,
         0,
       ).reasons,
-    ).toEqual(["only turnip may be planted", "Tomato grew here last"]);
+    ).toEqual(["only turnip may be planted"]);
   });
 });
 

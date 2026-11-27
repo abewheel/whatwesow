@@ -84,7 +84,7 @@ window.CONTENT = {
         {
           "pos": 40,
           "name": "Every farm can build its own well",
-          "immediate": "You can build your own well, unless a rule you still have to follow says you can't. A new well is ready next season. In a drought, a working well waters your thirsty crops.",
+          "immediate": "You can build your own well. A new well is ready next season. In a drought, a working well waters your thirsty crops.",
           "drag": "None",
           "modifier": "unlockedActions: [drillWell]",
           "effects": [
@@ -103,6 +103,16 @@ window.CONTENT = {
           "name": "A public water company does the pumping",
           "immediate": "A public water company now pumps water for the whole valley. So any well on your farm is sealed. While this drought lasts, the company sells you water for just what it costs to pump.",
           "drag": "From now on, you pay a water bill. Any well on your farm stays sealed. You can't build a new well, and you can't buy or sell water.",
+          "dragLater": [
+            {
+              "when": "wellsOpen",
+              "text": "From now on, you pay a water bill. You can't buy or sell water."
+            },
+            {
+              "when": "waterTrade",
+              "text": "From now on, you pay a water bill. Any well on your farm stays sealed. You can't build a new well."
+            }
+          ],
           "modifier": "waterAtCost: this drought; feePerTick: small; sealedBuildings: [well]; lockedActions: [drillWell, tradeWater]",
           "effects": [
             {
@@ -238,6 +248,12 @@ window.CONTENT = {
           "name": "Sellers may add a 'checked safe' label",
           "immediate": "Seed sellers hurry to get the 'checked safe' label. Buyers pay more for seed with the label. So soon almost all seed has the label, and it costs more.",
           "drag": "From now on, seed costs about a quarter more.",
+          "dragLater": [
+            {
+              "when": "freeSeed",
+              "text": ""
+            }
+          ],
           "modifier": "seedCostMult: 1.25",
           "effects": [
             {
@@ -255,6 +271,12 @@ window.CONTENT = {
           "name": "You pay the county to check seed",
           "immediate": "The county now checks your seed, so it's safe to replant sooner. You can plant your lost crop again after one planting season, not two.",
           "drag": "You pay a fee every time you plant. Checked seed costs about a quarter more. It is treated to stop the disease, so you harvest 10% less. To keep the disease out of the soil, you can't plant the same crop twice in a row on one plot. If you break that rule, you pay a fine.",
+          "dragLater": [
+            {
+              "when": "freeSeed",
+              "text": "You pay a fee every time you plant. Checked seed is treated to stop the disease, so you harvest 10% less."
+            }
+          ],
           "modifier": "recoverySeasons: 1; feePerPlanting; seedCostMult: 1.25; cropRotation; yieldMult: 0.9",
           "effects": [
             {
@@ -409,8 +431,8 @@ window.CONTENT = {
         {
           "pos": 0,
           "name": "Loans that farmers pay back later",
-          "immediate": "You get a loan now.",
-          "drag": "You pay it back over the next four seasons.",
+          "immediate": "You get a loan now. You pay it back over the next four seasons.",
+          "drag": "None",
           "modifier": "cashNow; repayOverSeasons: 4",
           "effects": [
             {
@@ -451,6 +473,12 @@ window.CONTENT = {
           "name": "The government buys crops at set prices",
           "immediate": "Prices stay where they were before the drop.",
           "drag": "You can sell only to the government, at a price that never goes up. Each season the government allows only a set number of sales, and that number changes every season. Sales over it earn no coins and don't count toward upgrades. Seed costs 50% more.",
+          "dragLater": [
+            {
+              "when": "freeSeed",
+              "text": "You can sell only to the government, at a price that never goes up. Each season the government allows only a set number of sales, and that number changes every season. Sales over it earn no coins and don't count toward upgrades."
+            }
+          ],
           "modifier": "priceFixed: preCrash; sellViaBoard: true; quota",
           "effects": [
             {
@@ -646,6 +674,8 @@ window.CONTENT = {
           "name": "Farmers can choose to grow less together",
           "immediate": "A group of farmers offers you a deal. If every member grows less of the top crop, the price goes back up. Then you'd get 15% more for yours. In return, you must grow it on 5 plots or fewer. You can say no.",
           "drag": "You can grow your top crop on 5 plots at most. That's your part of the deal.",
+          "dragCrop": "In this deal, your top crop is {crop}. It was your top crop when you took the deal.",
+          "dragCrops": "In this deal, your top crops are {crops}. You took the deal for each one. Each crop has its own 5 plots.",
           "modifier": "offerCoop: {priceMult: 1.15, maxTilesPerCrop: {top: 5}}",
           "effects": [
             {
@@ -672,6 +702,8 @@ window.CONTENT = {
           "name": "A fee for each top-crop plot over 5",
           "immediate": "You pay a fee for every plot of your top crop after the first 5. While more than 5 plots of it are planted, you have to wait a season to sell it.",
           "drag": "You keep paying the fee for every plot of your top crop after the first 5. While more than 5 plots of it are planted, you must wait a season to sell it.",
+          "dragCrop": "In this rule, your top crop is {crop}. It was your top crop when the rule passed.",
+          "dragCrops": "In this rule, your top crops are {crops}. Each was your top crop when the rule passed. Each crop has its own first 5 plots.",
           "modifier": "feePerTileAbove: 5; sellDelayTicks on excess",
           "effects": [
             {
@@ -695,7 +727,9 @@ window.CONTENT = {
           "pos": -40,
           "name": "The farm office limits planting and sales",
           "immediate": "Your top crop is destroyed on every plot after the first 5. The county farm office now limits how much each farm sells, so every farm gets its turn. When the price drop ends, the office locks every crop at the normal price it has today.",
-          "drag": "You can't grow your top crop on more than 5 plots. One plot in five must stay empty each season. Breaking either rule costs a fine. Each season you can make about one sale for every two plots you have. Sales over that number earn nothing and don't count toward upgrades. Crop prices never go up, even when you improve your farm.",
+          "drag": "You can't grow your top crop on more than 5 plots. One plot in five must stay empty each season. Breaking either rule costs a fine. Each season you can make about one sale for every two plots you have. Sales over that number earn nothing and don't count toward upgrades. Crop prices never go up when you improve your farm.",
+          "dragCrop": "In this rule, your top crop is {crop}. It was your top crop when the rule passed.",
+          "dragCrops": "In this rule, your top crops are {crops}. Each was your top crop when the rule passed. Each crop has its own 5 plots.",
           "modifier": "destroyCrop: {crop: top, aboveTiles: 5}; maxTilesPerCrop: {top: 5}; fallow: 0.2; quota (steady); priceFixed: current",
           "effects": [
             {
@@ -741,6 +775,7 @@ window.CONTENT = {
           "name": "Ban the crop and take what's above average",
           "immediate": "Your top crop is banned. Every plot of it is destroyed.",
           "drag": "At every harvest, you earn no more for a crop than the average farm in the valley does. Anything above that is taken. Crop prices never go up. Your buildings can't be upgraded. Each season the council sets a limit on how many sales you can make, and the limit changes each season. Sales over the limit earn nothing and don't count toward upgrades. Planting the banned crop costs a fine.",
+          "dragCrop": "The banned crop is {crop}.",
           "modifier": "destroyCrop: {crop: top, aboveTiles: 0}; banCrops: [top]; confiscateAboveAvg: 1.0; quota; priceFixed: current",
           "effects": [
             {
@@ -1144,6 +1179,7 @@ window.CONTENT = {
     "handHeading": "What do you say to the council?",
     "handHint": "Pick the argument you agree with most.",
     "revealOpposition": "Someone else argued for more control:",
+    "revealOppositionAlly": "Someone else also argued for more control:",
     "argumentType": "{persona} · {type}",
     "axisControl": "← more control",
     "axisFreedom": "more freedom →",
@@ -1184,11 +1220,13 @@ window.CONTENT = {
     },
     "oppositionAnswered": "The other side",
     "oppositionUnanswered": "The other side, which no one answered,",
+    "oppositionAlly": "The other argument",
     "shiftMine": "Your argument moved the council {amount}.",
     "shiftMineNone": "Your argument didn't move the council either way.",
     "shiftOpp": "{oppLabel} moved the council {amount}.",
     "shiftNet": "In total, the council's mood moved {amount}. Now it {position}.",
     "shiftNetNone": "In total, the council's mood didn't move. It still {position}.",
+    "shiftMood": "The council's mood moved {amount}. Now it {position}.",
     "proposalIn": "You asked for: {policy}. The council was open to it, so it passed.",
     "proposalOut": "You asked for: {policy}. The council thought that went too far. So it passed the closest idea it was open to: {enacted}.",
     "lobbyIn": "The {lobby} asked for: {policy}. The council was open to it, so they got it.",

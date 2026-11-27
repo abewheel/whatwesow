@@ -24,6 +24,13 @@ or `npm run content`. Then reload the page.
 
 Every policy has an `effects` list: the structured version of what it does to the farm, used for integration. The `modifier` string next to it is a human note. Debug mode shows the effects.
 
+A policy's `drag` is its line under "Rules you still have to follow". This page lists it as written, once the policy has passed. A `drag` of "None" adds no line, so a policy whose cost ends, such as the loan, says it in `immediate` instead. Three optional fields can sit right under it, which the engine and this page ignore and the farm game uses to shape its own list:
+
+- `dragLater`: later wordings of the line, as a list of `{ "when", "text" }`. The farm game shows the first one whose `when` holds on the farm (`waterTrade`, `wellsOpen` or `freeSeed`), and an empty `text` takes the line off its list. Each one only cuts from `drag`, so when you reword a `drag`, reword its later wordings too.
+- `dragCrop` and `dragCrops`: a sentence the farm game puts before the line of a policy about one crop, naming that crop (`{crop}`) or, when the policy took effect for two crops, both (`{crops}`).
+
+See `INTEGRATION.md` §3 for what each means.
+
 `content.json` has a `strings` section on top of the brief's schema: the reveal sentences, answer lines, attribution lines and farm labels. Placeholders in `{braces}` are filled in by the page.
 
 ## Debug mode

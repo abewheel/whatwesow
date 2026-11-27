@@ -25,8 +25,8 @@ Council crises compile into these fields; macro authors can also set them direct
 | Field | Meaning |
 | --- | --- |
 | `cropPrices` | Sale multiplier per crop or fruit tree kind (`apple`, `oak`), 0–10. |
-| `fixedPrices` | Sale value per crop, replacing its harvest value. Multipliers above 1 no longer apply. |
-| `priceCeiling` | Cap on the combined sale multiplier, 0–10. |
+| `fixedPrices` | Sale value per crop, replacing its harvest value. Its sale multiplier stops at `priceCeiling`, or at 1 when none is set. |
+| `priceCeiling` | Cap on every sale's price multiplier (`cropPrices`, or a price lock), 0–10; yield and production multipliers still apply. A council price rule sets 1. Once the player has taken a deal, it sets the deal's price (1.15) instead, so the deal keeps paying, unless the council's own Overproduction −80 is in force. |
 | `harvestTax` | Share of each crop and fruit sale paid to the relief fund, 0–1. |
 | `yieldMultiplier` | Applied to every crop harvest, 0–10. |
 | `averageCap` | A crop's base value is capped at its base sale, so soil and building bonuses stop raising its price; price multipliers and yield still apply. |
@@ -38,7 +38,7 @@ Council crises compile into these fields; macro authors can also set them direct
 | `premiumSeed` | `{seed, yield, failOneIn}`: premium seed's price and yield multipliers, and how often a planting fails. |
 | `recoveringCrops` | Crops that cannot be planted at all. |
 | `agreedCropLimits` | Plot limit per crop from an accepted deal. Reaching it blocks planting. |
-| `bannedCrops`, `cropLimits`, `assignedCrops`, `rotation`, `fallowShare`, `permitsRequired` | Finable planting rules: a banned crop, a plot limit per crop, the only crops allowed, no crop twice in a row on a plot (an allowed crop from `assignedCrops` is exempt), the share of plots (0–1) that must stay empty, and a permit per planting season. A crisis names one crop in `assignedCrops` and skips crops the merged crisis rules ban, block or limit. |
+| `bannedCrops`, `cropLimits`, `assignedCrops`, `rotation`, `fallowShare`, `permitsRequired` | Finable planting rules: a banned crop, a plot limit per crop, the only crops allowed, no crop twice in a row on a plot (not checked while `assignedCrops` is set: an allowed crop may follow itself, and any other already breaks that rule), the share of plots (0–1) that must stay empty, and a permit per planting season. A crisis names one crop in `assignedCrops` and skips crops the merged crisis rules ban, block or limit. |
 | `plantingFine` | Fine for breaking finable rules, as a multiple of the crop's base sale, 0–10. Without it, finable rules block planting instead. |
 | `sealedBuildings` | Kinds that stay but give no growth, harvest bonus, seed discount or income. |
 | `buildDelay` | Extra seasons, 0–4, for new buildings and building upgrades. |

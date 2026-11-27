@@ -172,6 +172,8 @@ export type CrisisRules = {
   waterTax: boolean;
   /** Fees on plots of a crop above a cap. */
   cropFees: { crop: CropId; cap: number }[];
+  /** Crops a deal the player took pays more for, with the deal's price. */
+  dealPrices: { crop: CropId; mult: number }[];
   loanPayment: number;
 };
 // Seasons a crisis's own effect lasts; a blight's length depends on the answer.
@@ -193,6 +195,7 @@ export function crisisRules(state: Farm, turn: number): CrisisRules {
     waterBill: false,
     waterTax: false,
     cropFees: [],
+    dealPrices: [],
     loanPayment: 0,
   };
   const records = state.crises ?? [];
@@ -248,9 +251,24 @@ export function crisisRules(state: Farm, turn: number): CrisisRules {
         applyEffect(rules, add, effect, { state, turn, crop });
     }
   });
+  const p = rules.policy;
+  // A deal the player took keeps its price under a price rule, whichever came first: the
+  // ceiling stops at the deal's price, the one multiplier above 1. Only the rule that takes
+  // what is above average still caps a deal.
+  if (p.priceCeiling !== undefined && !p.averageCap)
+    p.priceCeiling = Math.max(
+      p.priceCeiling,
+      ...rules.dealPrices.map((deal) => deal.mult),
+    );
+  // Under that rule the deal's extra leaves its crop's price too. The ceiling of 1 would let
+  // it through while a glut on the same crop keeps the price below normal.
+  if (p.averageCap && p.cropPrices)
+    for (const deal of rules.dealPrices) {
+      const price = p.cropPrices[deal.crop];
+      if (price !== undefined) p.cropPrices[deal.crop] = price / deal.mult;
+    }
   // The assigned crop is never one another rule bans, blocks, caps or charges for,
   // whichever record set it.
-  const p = rules.policy;
   if (p.assignedCrops) {
     const assigned = assignedCrop(turn, [
       ...(p.bannedCrops ?? []),
@@ -305,8 +323,14 @@ function applyEffect(
   if (e.type === "unlockAction") {
     if (e.action === "tradeWaterRights")
       add({ waterTrade: { buy: num(e.buy, 12), sell: num(e.sell, 6) } });
-    if (e.action === "drillWell")
+    if (e.action === "drillWell") {
+      // The newest vote on wells counts: this one lifts an earlier seal and block on them.
+      for (const key of ["sealedBuildings", "blockedBuildings"] as const) {
+        p[key] = p[key]?.filter((k) => k !== "well");
+        if (!p[key]?.length) delete p[key];
+      }
       add({ unlockedBuildings: ["well"], droughtWells: true });
+    }
     if (e.action === "premiumSeed")
       add({
         premiumSeed: {
@@ -361,7 +385,11 @@ function applyEffect(
   else if (e.type === "freezeUpgrades") add({ frozenUpgrades: true });
   else if (e.type === "fallow") add({ fallowShare: num(e.share, 0) });
   else if (crop) {
-    if (e.type === "priceMult") add({ cropPrices: { [crop]: num(e.mult, 1) } });
+    if (e.type === "priceMult") {
+      const mult = num(e.mult, 1);
+      add({ cropPrices: { [crop]: mult } });
+      if (e.onAccept) rules.dealPrices.push({ crop, mult });
+    }
     if (e.type === "maxTilesPerCrop") {
       // A limit the player agreed to in a deal is a hard block, never a fine.
       const limit = { [crop]: num(e.tiles, 5) };

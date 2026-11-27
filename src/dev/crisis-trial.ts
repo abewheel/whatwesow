@@ -17,6 +17,7 @@ import {
 } from "../crisis/view";
 
 // Development-only council test: plays the crisis layer's runs without touching the farm.
+// With no farm rules to read, it lists every standing rule as the engine words it.
 const effectText = (effect: Effect) =>
   Object.entries(effect)
     .map(([key, value]) => (key === "type" ? value : `${key}=${value}`))
@@ -27,7 +28,7 @@ function crisisView(state: CrisisState, picks: string[]) {
   const hand = handView(state, content.params.runOrder[n], n);
   return {
     heading: hand.heading,
-    body: `${hand.body}${standing(state)}<div class="crisis-actions">${picks.length ? '<button data-step="undo">Undo last pick</button>' : ""}<button data-step="restart">Start over</button></div>`,
+    body: `${hand.body}${standing(state.standing)}<div class="crisis-actions">${picks.length ? '<button data-step="undo">Undo last pick</button>' : ""}<button data-step="restart">Start over</button></div>`,
   };
 }
 
@@ -42,7 +43,7 @@ function trialReveal(state: CrisisState) {
   );
   return {
     heading: reveal.heading,
-    body: `${reveal.body}${standing(state)}<div class="crisis-actions"><button data-step="next"${reveal.pending ? " disabled" : ""}>${state.done ? "See how it went" : "Next crisis"}</button><button data-step="undo">Undo pick</button></div>`,
+    body: `${reveal.body}${standing(state.standing)}<div class="crisis-actions"><button data-step="next"${reveal.pending ? " disabled" : ""}>${state.done ? "See how it went" : "Next crisis"}</button><button data-step="undo">Undo pick</button></div>`,
   };
 }
 
@@ -65,7 +66,7 @@ function reportView(state: CrisisState) {
     .join("");
   return {
     heading: S.reportHeading,
-    body: `<ol class="crisis-report">${rows}</ol><p><strong>${esc(S.reportFinal)}:</strong> ${esc(engine.text.position(state.center))}</p>${standing(state)}<div class="crisis-actions"><button data-step="restart">Start over</button></div>`,
+    body: `<ol class="crisis-report">${rows}</ol><p><strong>${esc(S.reportFinal)}:</strong> ${esc(engine.text.position(state.center))}</p>${standing(state.standing)}<div class="crisis-actions"><button data-step="restart">Start over</button></div>`,
   };
 }
 
