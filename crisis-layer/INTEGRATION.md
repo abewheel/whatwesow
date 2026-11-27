@@ -114,7 +114,7 @@ Each effect has a `type`, a `duration`, and its own fields. Fields with defaults
 |---|---|
 | `once` | Apply when the pick (or the offer's answer) is committed, one time |
 | `season` | Lasts the season the crisis fired in |
-| `crisis` | Lasts as long as the crisis's own effect does: Drought 1 season (2 after `aquiferDrain`), Price crash 2, Overproduction 2, Blight until its recovery seasons have passed, counted in the blighted crop's planting seasons |
+| `crisis` | Lasts as long as the crisis's own effect does: Drought 1 season, Price crash 2, Overproduction 2, Blight until its recovery seasons have passed, counted in the blighted crop's planting seasons |
 | `standing` | Permanent from the season the pick was committed. Also listed in `state.standing` in words. A policy that passes twice binds once, and an offer binds only once accepted, so a declined offer does not count toward that. What We Sow counts Overproduction's per crop |
 
 Effect types, with the policy that uses each:
@@ -126,9 +126,8 @@ Effect types, with the policy that uses each:
 | | `seedMult` (1.5), `yieldMult` (1.3), `failOneIn` (8) | `premiumSeed`: seed price and yield multipliers, and about one planting in `failOneIn` dies of disease | Blight +80 |
 | | `mult` (0.85), `seasons` (4) | `forwardContract`: during the crash's seasons, lock this share of the normal price for this many seasons | Price crash +40 |
 | `lockAction` | `action` | The player loses an action: `tradeWater`, `drillWell`. Removes the matching unlock from an earlier policy | Drought 0, −40, −80 |
-| `aquiferDrain` | `droughtSeasons` | Later droughts last this many seasons. What We Sow then starts the next drought in spring, so both seasons have thirsty crops growing | Drought +40 |
 | `sealBuilding` | `building` | Buildings of this kind stay but give no benefits | Drought 0, −40, −80 |
-| `waterAtCost` | | Water is sold at cost while the effect lasts: thirsty crops are protected from the drought for 1 coin each, unless the player sold their water rights. Drought 0 uses `duration: crisis`, so it covers both seasons of a drained drought | Drought 0 |
+| `waterAtCost` | | Water is sold at cost while the effect lasts: thirsty crops are protected from the drought for 1 coin each, unless the player sold their water rights. Drought 0 uses `duration: crisis`, so it covers the drought's one season | Drought 0 |
 | `fee` | `per` (`tick`, `planting`, `tileAboveCap`), `amount`, `crop`, `cap` | A recurring charge: a water bill each season, a fee per planting, or 5 coins per tile of `crop` above `cap` each season | Drought 0; Blight 0, −40; Overproduction 0 |
 | `waterTax` | `schedule: rising` | A tax on each unit pumped, at a rate that rises with the amount pumped: n(n+1)/2 coins for n watered thirsty tiles each season | Drought −40 |
 | `irrigationCap` | `fraction` | Only this fraction of planted water-hungry tiles can be watered, rounded to the nearest whole tile; the rest wither | Drought −40 (what the tax makes affordable), −80 |
@@ -163,7 +162,7 @@ Effect types, with the policy that uses each:
 
 The crises' own triggers act before any pick: a drought dries unprotected thirsty crops to half yield, the blight kills every tile of the most planted crop and blocks it for its recovery seasons, the price crash cuts every sale to 0.6 for two seasons, and overproduction cuts the top crop's price to 0.75 for two seasons. Eminent domain does nothing until a policy passes.
 
-What We Sow fires one crisis every four years, in years 2, 6, 10, 14, 18, 22, 26 and 30, at the start of a season where it can hurt: drought, blight and the price crash in summer (a drought after `aquiferDrain` in spring), eminent domain in spring, or in summer when the farm has fewer than 6 plots, and overproduction in fall. A farm condition can delay a crisis only to a later season of its year. A save behind schedule catches up one year apart, and nothing fires after year 30. Farm actions wait while a crisis or its offer is unanswered. See [crises](../docs/crises.md#when-each-crisis-fires).
+What We Sow fires one crisis every four years, in years 2, 6, 10, 14, 18, 22, 26 and 30, at the start of a season where it can hurt: drought, blight and the price crash in summer, eminent domain in spring, or in summer when the farm has fewer than 6 plots, and overproduction in fall. A farm condition can delay a crisis only to a later season of its year. A save behind schedule catches up one year apart, and nothing fires after year 30. Farm actions wait while a crisis or its offer is unanswered. See [crises](../docs/crises.md#when-each-crisis-fires).
 
 ### What the farm game must have for these to work
 

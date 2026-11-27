@@ -4,7 +4,7 @@ Eight council crises from the [crisis layer](../crisis-layer/INTEGRATION.md) fir
 
 ## When each crisis fires
 
-The player sees each crisis's `title` (Drought, Crop disease, Land for a dam, Too much of one crop, Prices drop); code, saves and this guide use its `id` (Drought, Blight, Eminent domain, Overproduction, Price crash). All crisis text is written for a 13-year-old reader, so keep new wording that plain. The order is fixed by `content.params.runOrder`. Crisis n belongs to year 2 + 4(n − 1) (`crisisYears` in `src/game/crisis.ts`: 2, 6, 10, 14, 18, 22, 26 and 30), so years 31 to 40 have none. The seasons are data in `crisisTiming`; a drought's `drained` seasons apply once an earlier answer has drained the valley's water (`aquiferDrained`).
+The player sees each crisis's `title` (Drought, Crop disease, Land for a dam, Too much of one crop, Prices drop); code, saves and this guide use its `id` (Drought, Blight, Eminent domain, Overproduction, Price crash). All crisis text is written for a 13-year-old reader, so keep new wording that plain. The order is fixed by `content.params.runOrder`. Crisis n belongs to year 2 + 4(n − 1) (`crisisYears` in `src/game/crisis.ts`: 2, 6, 10, 14, 18, 22, 26 and 30), so years 31 to 40 have none. The seasons are data in `crisisTiming`.
 
 | # | Crisis | Year | Fires in | Turn |
 | --- | --- | --- | --- | --- |
@@ -12,14 +12,14 @@ The player sees each crisis's `title` (Drought, Crop disease, Land for a dam, To
 | 2 | Blight | 6 | Summer | 22 |
 | 3 | Eminent domain | 10 | Spring; summer if the farm has fewer than 6 plots | 37; 38 |
 | 4 | Overproduction | 14 | Fall | 55 |
-| 5 | Drought | 18 | Summer; spring once the water is drained | 70; 69 once drained |
+| 5 | Drought | 18 | Summer | 70 |
 | 6 | Price crash | 22 | Summer | 86 |
 | 7 | Eminent domain | 26 | Spring; summer if the farm has fewer than 6 plots | 101; 102 |
 | 8 | Overproduction | 30 | Fall | 119 |
 
 - A crisis fires only at the start of a season, right after **End turn**: on time, the first of its seasons in its year.
 - Eminent domain's 6 plots is the only farm condition. A condition can delay a crisis to a later season of its year, never past it, so a small farm faces Eminent domain in summer. Overproduction has no condition: fall is its only season, so a condition could never delay it.
-- The seasons follow the farm. A summer drought catches spring corn and summer tomatoes and pumpkins while they are still growing. Drought +40 drains the valley's water, so the next drought comes in spring and lasts through summer: spring corn dries at the first season change and summer crops at the second. A summer blight lands while the spring crops are still in the ground. Eminent domain comes in spring when there is land to take. Overproduction fires in fall, when the summer crops ripen. A summer price crash covers summer sales and the fall harvest; no field crop ripens in spring.
+- The seasons follow the farm. A summer drought catches spring corn and summer tomatoes and pumpkins while they are still growing. A summer blight lands while the spring crops are still in the ground. Eminent domain comes in spring when there is land to take. Overproduction fires in fall, when the summer crops ripen. A summer price crash covers summer sales and the fall harvest; no field crop ripens in spring.
 - A save behind schedule catches up one year apart: the overdue crisis fires in its next season, and each later one at least 4 turns after the previous one, until the schedule is met again. A save in year 10 spring with no crises gets the drought at turn 38, the blight at 42, Eminent domain at 46 and Overproduction back on schedule at 55. Nothing fires after year 30, so a save far enough behind never meets the last crises. Saves whose crises fired on an earlier, faster schedule keep their records and wait for the next crisis's year.
 
 `crisisDue(state)` names the crisis that should fire now. `endTurn(state)` runs `advanceSeason`, then `fireCrisis` when one is due; the UI saves the result once.
@@ -47,7 +47,7 @@ A crisis's own effect starts when it fires, before any answer.
 
 | Crisis | Trigger | Lasts |
 | --- | --- | --- |
-| Drought | At the season change, thirsty crops still growing dry to half yield unless they are protected. | The fire season; spring and summer once an earlier Drought +40 has drained the water. |
+| Drought | At the season change, thirsty crops still growing dry to half yield unless they are protected. | The fire season. |
 | Blight | Picks the crop on the most plots, else the most harvested crop, else turnip. In summer the spring crops are still in the ground, so it is usually the crop the farm grows most. Every plot of it is cleared at once, and it cannot be planted while it recovers: "Corn is still recovering from blight." | The crop's next two planting seasons, counting the fire season when the crop can be planted then. The answer can shorten it; see [blight recovery](#blight-recovery). |
 | Eminent domain | Nothing until the council decides. | — |
 | Overproduction | Picks the top crop: the most coins from planted plots (plots × harvest value), else the most harvested, else turnip. It sells at 75%. | The fire season and the next. |
@@ -67,8 +67,8 @@ A standing rule binds from the moment its policy takes effect, and a policy that
 | Position | Policy | On the farm |
 | --- | --- | --- |
 | +80 | Farms can buy and sell water | In every drought season the farmhouse offers to sell water rights, and to buy water unless a working well or water at cost already protects the crops. Buying water costs 12 coins per thirsty growing crop and keeps those crops from drying. It reaches only the crops growing when it is bought: crops planted afterwards need water bought again, charged only for them. Selling water rights earns 6 coins per thirsty growing crop, and then nothing waters them that season, not even a well or water at cost, so they dry. Rights can be sold once a season, and not after buying water. A later Drought 0, −40 or −80 ends water trading. |
-| +40 | Every farm can build its own well | An irrigation well can be built without its milestone, and a finished, unsealed well protects every thirsty crop in a drought. Pumping drains the valley's water: the next drought comes in spring and lasts two seasons, spring and summer. A later Drought 0, −40 or −80 takes the wells back. |
-| 0 | A public water company does the pumping | Thirsty crops are protected for the rest of this drought, both seasons when the water is drained, for 1 coin each, charged at End turn. From now on, a water bill of 5 coins or 1 per plot, whichever is more, at every End turn. Existing wells are sealed, new wells and well upgrades are blocked, and water can no longer be bought or sold. |
+| +40 | Every farm can build its own well | An irrigation well can be built without its milestone, and a finished, unsealed well protects every thirsty crop in a drought. A later Drought 0, −40 or −80 takes the wells back. After an earlier Drought 0, wells stay sealed and blocked even when +40 passes. |
+| 0 | A public water company does the pumping | Thirsty crops are protected for this drought, for 1 coin each, charged at End turn. From now on, a water bill of 5 coins or 1 per plot, whichever is more, at every End turn. Existing wells are sealed, new wells and well upgrades are blocked, and water can no longer be bought or sold. |
 | −40 | A water board with a rising water tax | From now on, at every season change except into winter, only the first 60% of thirsty growing crops by plot order get water, rounded to the nearest whole crop (1 of 1, 1 of 2, 2 of 3, 3 of 5). The rest wither. Watering n crops costs n(n+1)/2 coins of tax. Existing wells are sealed, new wells and well upgrades are blocked, and water can no longer be bought or sold. |
 | −80 | Water handed out by need | The same cap at 40% (none of 1, 1 of 2, 2 of 5), with no tax. Water can no longer be traded, wells no longer protect crops, new wells and well upgrades are blocked, and existing wells are sealed. |
 
@@ -214,7 +214,7 @@ Picking Nora Delgado's card every time meets every rule above, and so does picki
 | Part | Code |
 | --- | --- |
 | Timing, firing and answers: `crisisYears`, `crisisTiming`, `crisisDue`, `fireCrisis` (it clears the blighted crop), `endTurn`, `answerCrisis`, `answerOffer`, top crop, blight crop, plot worth and selection | `src/game/crisis.ts` |
-| Effects compiled into rules: `crisisRules`, `crisisPolicy`, `mergePolicy`, `pendingCrisis`, `councilLedger`, record checks, `recoveryUntil`, `aquiferDrained`, `assignedCrop`, `boardQuota`, loans, `waterSupply` and `waterInput`, seasonal charges | `src/game/crisis-rules.ts` |
+| Effects compiled into rules: `crisisRules`, `crisisPolicy`, `mergePolicy`, `pendingCrisis`, `councilLedger`, record checks, `recoveryUntil`, `assignedCrop`, `boardQuota`, loans, `waterSupply` and `waterInput`, seasonal charges | `src/game/crisis-rules.ts` |
 | Season change, the merged rules and this season's water, farm actions while the council waits: `advanceSeason`, `farmContext`, `actOnGame` | `src/game/state.ts` |
 | Crisis records | `src/macro/state.ts` |
 | Policy fields and validation | `src/contracts/farm-policy.ts` |
@@ -256,7 +256,7 @@ The second family, labelled "toward control", answered every earlier crisis with
 | **Crisis · second eminent domain, toward control** | Year 25 winter, no crops | Crisis 7 · Eminent domain, in year 26 spring | Eminent domain −40 | 6 plots taken at half their worth, the council office and permits, free seed, turnip named for the season, the build delay |
 | **Crisis · second overproduction, toward control** | Year 30 summer, pumpkins and tomatoes growing | Crisis 8 · Overproduction (pumpkin) | Overproduction −40 | A sales limit of 5, prices fixed at their values, pumpkin limited to 5 plots, one plot that must rest |
 
-The presets' crisis turns are `crisisTurns` in `src/dev/presets.ts`, 6, 22, 37, 55, 70, 86, 101 and 119, the on-time turns above, for both families: Nora's first answer passes Drought 0, which leaves the water undrained and the second drought in summer. Earlier records fired at those turns, carry `shiftFirst`, with turnip as the blighted crop and pumpkin as the top crop. They hold only their picks, so standing rules from earlier answers apply, such as Blight 0's fee and rotation in the control presets after the blight, but one-time results do not: the land Eminent domain 0 took at crisis 3 is still on the farm.
+The presets' crisis turns are `crisisTurns` in `src/dev/presets.ts`, 6, 22, 37, 55, 70, 86, 101 and 119, the on-time turns above, for both families. Earlier records fired at those turns, carry `shiftFirst`, with turnip as the blighted crop and pumpkin as the top crop. They hold only their picks, so standing rules from earlier answers apply, such as Blight 0's fee and rotation in the control presets after the blight, but one-time results do not: the land Eminent domain 0 took at crisis 3 is still on the farm.
 
 To reach other outcomes, change the `pick` of each earlier record in the editor before **Apply state**. Integration checks the picks, and rejects a record later than the current season. Card IDs are the crisis initial plus the card key, such as `D-SOC` or `E-LIB-P`. An answered deal needs `:accept` or `:decline`. The same card every time passes, crisis by crisis, whether deals are taken or refused:
 
@@ -279,7 +279,7 @@ For example:
 | Second eminent domain, either family | `D-SOC`, `B-SOC`, `E-SOC`, `O-SOC`, `D-SOC`, `P-SOC` | Tom Brennan | Eminent domain −80 |
 | Second overproduction, either family | The same, then `E-SOC` | Tom Brennan | Overproduction −80 |
 
-Walt's and June's first-drought picks pass Drought +40, which drains the water and moves the second drought to spring; Nora's and Tom's pass Drought 0, which leaves it in summer. Both second-drought presets already sit in year 18 spring, so with draining picks the drought waits for year 19 spring: End turn four times, and it fires at turn 73, after winter has cleared the preset's crops.
+Walt's and June's first-drought picks pass Drought +40; Nora's and Tom's pass Drought 0. Either way the second drought fires in summer of year 18: both second-drought presets sit in year 18 spring, one End turn before it.
 
 Edited records carry no one-time results either: no taken land, loans, frozen prices or building counts. To try a rule on any farm without its crisis, choose **Macro · lifetime**, read the current state, and add it to `farmPolicy`, such as `{"sealedBuildings":["well"],"permitsRequired":true}`. Keep `crises` in the JSON: a macro edit without them clears them.
 

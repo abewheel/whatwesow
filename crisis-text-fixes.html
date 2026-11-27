@@ -79,232 +79,253 @@ details .line { font-size: 15px; }
 .picks .done { margin-left: 10px; font-size: 14px; color: var(--muted); }
 @media (max-width: 600px) { h1 { font-size: 25px; } .line { font-size: 16px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.also.part { margin-top: 64px; } .also.part h2 { font-size: 24px; } .also li ul { margin: 4px 0 6px; } .also li li { margin: 3px 0; }
 </style>
 </head>
 <body>
 <main>
   <p class="kicker">What We Sow · Council crises</p>
   <h1>Crisis text fixes</h1>
-  <p class="lede">Lines in your uncommitted rewrite that say things the game doesn't do, plus every drought line that uses the shared-water idea you're dropping. Each line has replacements that keep your new style. Every option was checked against the game's code, across both droughts and whether or not the policy passes. Nothing in the game has changed.</p>
+  <p class="lede">The crisis text that is live on the website, checked line by line against the game's rules. Items 1 to 7 are the four lines I named, plus three more Drought lines that carry the same shared-water idea. Items 8 to 10 are new finds from the full check. Every recommended option keeps your own words wherever they were true. The one exception is item 6, where your words are true but easy to misread. Some B options rewrite more, and their notes say so. The options went through three rounds of checks against the game's code. Nothing in the game has changed.</p>
   <div class="key">
-    <p><del>Struck-through red</del> is the part that doesn't match the game, or uses shared water.</p>
+    <p><del>Struck-through red</del> is the part that doesn't match the game, uses shared water, or (item 6) is easy to misread.</p>
     <p><ins>Green</ins> marks words an option adds or changes.</p>
-    <p>Pick one per line, then copy your picks at the bottom and paste them back to me. The last line is a rule decision, not just wording.</p>
+    <p>Counts like "547 of the 3,125 ways" treat every possible run of card picks as one way. They show what can happen, not how many players will see it.</p>
+    <p>Pick one per line, then copy your picks at the bottom and paste them back to me. Item 7 is a rule decision, not just wording.</p>
   </div>
 
 <section class="item " id="drought-trigger">
   <header class="item-head"><span class="num">1</span><div><p class="kicker">Drought · meetings 1 and 5</p><h2>Opening text</h2><p class="tag">Shown to everyone before the cards</p></div></header>
-  <div class="now"><p class="label">In your rewrite now</p><p class="line">The whole valley is in a drought. <del>All the farms pump from the same water under the ground, so if some farms pump too much, the rest may get none.</del> While the drought lasts, your thirsty crops (the ones that need lots of water) grow only half as much.</p><p class="count">248 characters</p></div>
-  <p class="game"><b>What the game does:</b> You're dropping the idea that the farms share one supply of water. In the game, the drought halves every thirsty crop that nothing waters. Crops watered by a well, the water company or bought water are fine, so both options end with &quot;unless they get extra water&quot;.</p>
+  <div class="now"><p class="label">On the website now</p><p class="line">A drought has left the valley short of water. <del>All farms pump from the same water supply underground. If some farms pump too much, others may get none.</del> During the drought, crops that need lots of water grow only half as much.</p><p class="count">224 characters</p></div>
+  <p class="game"><b>What the game does:</b> The game has no shared supply of water. No farm's pumping changes another farm's water. In a drought, every thirsty crop grows only half as much unless something waters it. A working well, bought water and the water company's water all do that. So both options keep your last sentence word for word and add one short sentence after it. Without that sentence, yours is untrue for any farm that gets such water. A well you already own is not extra water until the wells policy passes.</p>
   <div class="opts">
     <label class="opt rec" for="pick-drought-trigger-A">
-      <span class="opt-head"><input type="radio" name="pick-drought-trigger" id="pick-drought-trigger-A" value="A" checked><b>Option A</b><span class="badge">Recommended</span><span class="count">191 characters</span></span>
-      <p class="line">The whole valley is in a drought. <ins>Almost no rain is falling.</ins> While the drought lasts, your thirsty crops (the ones that need lots of water) grow only half as much <ins>unless they get extra water.</ins></p>
+      <span class="opt-head"><input type="radio" name="pick-drought-trigger" id="pick-drought-trigger-A" value="A" checked><b>Option A</b><span class="badge">Recommended</span><span class="count">188 characters</span></span>
+      <p class="line">A drought has left the valley short of water. <ins>Almost no rain has fallen.</ins> During the drought, crops that need lots of water grow only half as much. <ins>Crops that get extra water grow as usual.</ins></p>
       
     </label>
     <label class="opt" for="pick-drought-trigger-B">
-      <span class="opt-head"><input type="radio" name="pick-drought-trigger" id="pick-drought-trigger-B" value="B"><b>Option B</b><span class="count">213 characters</span></span>
-      <p class="line">The whole valley is in a drought, <ins>and</ins> the <ins>council must decide how</ins> farms get <ins>water.</ins> While the drought lasts, your thirsty crops (the ones that need lots of water) grow only half as much <ins>unless they get extra water.</ins></p>
+      <span class="opt-head"><input type="radio" name="pick-drought-trigger" id="pick-drought-trigger-B" value="B"><b>Option B</b><span class="count">161 characters</span></span>
+      <p class="line">A drought has left the valley short of water. During the drought, crops that need lots of water grow only half as much. <ins>Crops that get extra water grow as usual.</ins></p>
       
     </label>
-    <label class="opt keep" for="pick-drought-trigger-keep"><span class="opt-head"><input type="radio" name="pick-drought-trigger" id="pick-drought-trigger-keep" value="keep"><b>Keep my rewrite as it is</b></span></label>
+    <label class="opt keep" for="pick-drought-trigger-keep"><span class="opt-head"><input type="radio" name="pick-drought-trigger" id="pick-drought-trigger-keep" value="keep"><b>Keep my wording as it is</b></span></label>
   </div>
-  <p class="why"><b>Why A:</b> A is shorter and tells young readers what a drought is. B says the council must decide how farms get water, which makes water sound like the council's to hand out.</p>
-  <details><summary>Before the rewrite</summary><p class="line">The whole valley is in a drought. All the farms pump from the same water under the ground, and there isn't enough for everyone. While the drought lasts, your thirsty crops (the ones that need lots of water) grow only half as much.</p></details>
+  <p class="why"><b>Why A:</b> A tells a young reader what a drought is, in five plain words. B is the smallest change: it cuts the two shared-water sentences and adds the same closing sentence. Your simulator's opening already starts with the same first sentence.</p>
 </section>
 <section class="item p40" id="D-LIB-P">
-  <header class="item-head"><span class="num">2</span><div><p class="kicker">Drought · meetings 1 and 5</p><h2>Friedman (what works)</h2><p class="tag">What works · asks: Every farm can build its own well</p></div></header>
-  <div class="now"><p class="label">In your rewrite now</p><p class="line"><del>The water may run low, but a farm with its own well can still reach it.</del> Let each farm build one, and <del>its crops are safe in the next drought</del>.</p><p class="count">140 characters</p></div>
-  <p class="game"><b>What the game does:</b> His opening assumes a shared supply that runs low. His ending promises safety in the next drought, but a later vote can seal the well. And a well only waters crops in a drought once this policy passes.</p>
+  <header class="item-head"><span class="num">2</span><div><p class="kicker">Drought · meetings 1 and 5</p><h2>Friedman (what works)</h2><p class="tag">Walt Finch in the game · What works · asks: Every farm can build its own well</p></div></header>
+  <div class="now"><p class="label">On the website now</p><p class="line"><del>A farm with its own well can reach water even when the supply runs low.</del> Let every farm build a well <del>to keep its crops safe in the next drought</del>.</p><p class="count">143 characters</p></div>
+  <p class="game"><b>What the game does:</b> &quot;The supply runs low&quot; is the shared-water idea. A well waters crops in a drought only once the wells policy has passed. A game has only two droughts, so at the second one there is no next drought. And a later vote can seal the well.</p>
   <div class="opts">
     <label class="opt rec" for="pick-D-LIB-P-A">
-      <span class="opt-head"><input type="radio" name="pick-D-LIB-P" id="pick-D-LIB-P-A" value="A" checked><b>Option A</b><span class="badge">Recommended</span><span class="count">137 characters</span></span>
-      <p class="line"><ins>No one</ins> can <ins>make</ins> it <ins>rain. So</ins> let <ins>every</ins> farm build <ins>a well</ins> and <ins>use it</ins> in <ins>a</ins> drought. <ins>Once it's built, it can water that farm's thirsty crops.</ins></p>
+      <span class="opt-head"><input type="radio" name="pick-D-LIB-P" id="pick-D-LIB-P-A" value="A" checked><b>Option A</b><span class="badge">Recommended</span><span class="count">129 characters</span></span>
+      <p class="line">Let every farm build a well <ins>and use it</ins> in <ins>a</ins> drought. <ins>Then a farm with a working well can water its crops even when no rain falls.</ins></p>
       
     </label>
     <label class="opt" for="pick-D-LIB-P-B">
-      <span class="opt-head"><input type="radio" name="pick-D-LIB-P" id="pick-D-LIB-P-B" value="B"><b>Option B</b><span class="count">162 characters</span></span>
-      <p class="line"><ins>No one</ins> can <ins>make</ins> it <ins>rain. So</ins> let <ins>every</ins> farm build <ins>a well</ins> and <ins>use it</ins> in <ins>a</ins> drought. <ins>Once it's built, that farm can water its thirsty crops without waiting on anyone.</ins></p>
+      <span class="opt-head"><input type="radio" name="pick-D-LIB-P" id="pick-D-LIB-P-B" value="B"><b>Option B</b><span class="count">137 characters</span></span>
+      <p class="line"><ins>No one</ins> can <ins>make it rain. So let</ins> every farm build a well <ins>and use it</ins> in <ins>a</ins> drought. <ins>Then a working well can water that farm's thirsty crops.</ins></p>
       
     </label>
-    <label class="opt keep" for="pick-D-LIB-P-keep"><span class="opt-head"><input type="radio" name="pick-D-LIB-P" id="pick-D-LIB-P-keep" value="keep"><b>Keep my rewrite as it is</b></span></label>
+    <label class="opt keep" for="pick-D-LIB-P-keep"><span class="opt-head"><input type="radio" name="pick-D-LIB-P" id="pick-D-LIB-P-keep" value="keep"><b>Keep my wording as it is</b></span></label>
   </div>
-  <p class="why"><b>Why A:</b> Both say what the wells policy actually adds: a well you can use in a drought. A is shorter. B's 'without waiting on anyone' sounds more like a freedom argument than Friedman's 'what works'.</p>
-  <details><summary>Before the rewrite</summary><p class="line">Let every farm build its own well and pump as much as it wants. That's the fastest way to save crops that need lots of water, because no farm has to wait for someone else to decide.</p></details>
+  <p class="why"><b>Why A:</b> A keeps your point, that a well reaches water when the rain fails, and ties it to his plan with &quot;Then&quot;. It is shorter than your line. &quot;A working well&quot; is the farmhouse's own phrase, and it stays true if a later vote seals the well. B opens with a new sentence of mine.</p>
 </section>
 <section class="item p40" id="D-LIB-M">
-  <header class="item-head"><span class="num">3</span><div><p class="kicker">Drought · meetings 1 and 5</p><h2>Friedman (best for everyone)</h2><p class="tag">What's best for everyone · asks: Every farm can build its own well</p></div></header>
-  <div class="now"><p class="label">In your rewrite now</p><p class="line">When only big farms have wells, small farms go dry <del>while the big ones pump</del>, so let each farm build its own well <del>and the whole valley gets water</del>. That's best for everyone.</p><p class="count">170 characters</p></div>
-  <p class="game"><b>What the game does:</b> &quot;While the big ones pump&quot; assumes big farms take small farms' water from a shared supply. Her policy doesn't give the whole valley water either. And no well waters crops in a drought until this policy passes, so big farms with wells go dry too. Only one wording passed the checks.</p>
+  <header class="item-head"><span class="num">3</span><div><p class="kicker">Drought · meetings 1 and 5</p><h2>Friedman (best for everyone)</h2><p class="tag">June Calloway in the game · What's best for everyone · asks: Every farm can build its own well</p></div></header>
+  <div class="now"><p class="label">On the website now</p><p class="line"><del>Big farms have wells, but small farms can be left without water.</del> Let every farm build its own well. <del>Then the whole valley gets water.</del> That's best for everyone.</p><p class="count">159 characters</p></div>
+  <p class="game"><b>What the game does:</b> A well waters nothing in a drought until the wells policy passes. Until then, a big farm with a well goes short of water in a drought too. Her policy doesn't give the whole valley water either. It waters farms with a working well, and a new well takes a season to build.</p>
   <div class="opts">
     <label class="opt rec" for="pick-D-LIB-M-A">
-      <span class="opt-head"><input type="radio" name="pick-D-LIB-M" id="pick-D-LIB-M-A" value="A" checked><b>Option A</b><span class="badge">Recommended</span><span class="count">169 characters</span></span>
-      <p class="line">Small farms <ins>grow food for</ins> the <ins>whole valley too.</ins> So let each farm build its own well, and <ins>small farms can save their thirsty crops in a drought.</ins> That's best for everyone.</p>
+      <span class="opt-head"><input type="radio" name="pick-D-LIB-M" id="pick-D-LIB-M-A" value="A" checked><b>Option A</b><span class="badge">Recommended</span><span class="count">173 characters</span></span>
+      <p class="line"><ins>A drought can hurt crops on big</ins> farms <ins>and</ins> small <ins>ones.</ins> Let every farm build its own well. <ins>When more crops get water,</ins> the whole valley <ins>has more food.</ins> That's best for everyone.</p>
       
     </label>
-    <label class="opt keep" for="pick-D-LIB-M-keep"><span class="opt-head"><input type="radio" name="pick-D-LIB-M" id="pick-D-LIB-M-keep" value="keep"><b>Keep my rewrite as it is</b></span></label>
+    <label class="opt" for="pick-D-LIB-M-B">
+      <span class="opt-head"><input type="radio" name="pick-D-LIB-M" id="pick-D-LIB-M-B" value="B"><b>Option B</b><span class="count">164 characters</span></span>
+      <p class="line"><ins>The people of this valley eat what its</ins> farms <ins>grow.</ins> Let every farm build its own well. <ins>Every crop a well saves is more food for</ins> the <ins>valley.</ins> That's best for everyone.</p>
+      
+    </label>
+    <label class="opt keep" for="pick-D-LIB-M-keep"><span class="opt-head"><input type="radio" name="pick-D-LIB-M" id="pick-D-LIB-M-keep" value="keep"><b>Keep my wording as it is</b></span></label>
   </div>
-  <p class="why"><b>Note:</b> Only one wording passed. Any version of 'when only big farms have wells, small farms go dry' assumes big farms' wells already work in a drought, and they don't until this policy passes.</p>
-  <details><summary>Before the rewrite</summary><p class="line">It's best for everyone if every farm can build its own well. Then small farms can save their crops too, not just the big ones.</p></details>
-</section>
-<section class="item pm40" id="D-PRO-M">
-  <header class="item-head"><span class="num">4</span><div><p class="kicker">Drought · meetings 1 and 5</p><h2>Roosevelt</h2><p class="tag">Everyone is owed the basics · asks: A water board with a rising water tax</p></div></header>
-  <div class="now"><p class="label">In your rewrite now</p><p class="line">Every farm family, rich or poor, <del>is owed enough water before the big farms pump it all</del>. So the water board should keep each farm's first gallons cheap and make the biggest users pay the most.</p><p class="count">191 characters</p></div>
-  <p class="game"><b>What the game does:</b> Her policy waters only about 60% of each farm's thirsty crops, and the rest die. It cuts every farm by the same share, not just the big ones. &quot;Before the big farms pump it all&quot; also assumes a shared supply. Her second sentence is right: the water tax starts cheap and rises as a farm uses more.</p>
-  <div class="opts">
-    <label class="opt rec" for="pick-D-PRO-M-A">
-      <span class="opt-head"><input type="radio" name="pick-D-PRO-M" id="pick-D-PRO-M-A" value="A" checked><b>Option A</b><span class="badge">Recommended</span><span class="count">176 characters</span></span>
-      <p class="line">Every farm family, rich or poor, is owed water <ins>at a price</ins> it <ins>can afford.</ins> So the water board should keep each farm's first gallons cheap and make the biggest users pay the most.</p>
-      
-    </label>
-    <label class="opt" for="pick-D-PRO-M-B">
-      <span class="opt-head"><input type="radio" name="pick-D-PRO-M" id="pick-D-PRO-M-B" value="B"><b>Option B</b><span class="count">171 characters</span></span>
-      <p class="line"><ins>Water is a basic need.</ins> Every farm family, rich or poor, is owed <ins>its first gallons at a low price.</ins> So the water <ins>board's tax</ins> should <ins>start small</ins> and <ins>rise as a farm uses more.</ins></p>
-      
-    </label>
-    <label class="opt keep" for="pick-D-PRO-M-keep"><span class="opt-head"><input type="radio" name="pick-D-PRO-M" id="pick-D-PRO-M-keep" value="keep"><b>Keep my rewrite as it is</b></span></label>
-  </div>
-  <p class="why"><b>Why A:</b> Both are true in every case the card can show. A changes only the false premise, from 'enough water' back to price, and keeps the player's own second sentence word for word, and that sentence already matches the rising tax in the code. B is just as true but drops the player's 'biggest users pay the most' and reads stiffer.</p>
-  <details><summary>Before the rewrite</summary><p class="line">Every farm, rich or poor, has a right to water at a price it can afford. So the first water each farm uses should be taxed only a little, and the tax should rise as it uses more.</p></details>
+  <p class="why"><b>Why A:</b> Both keep two of your four sentences word for word. A also keeps your words &quot;big&quot; and &quot;small&quot;, but drops the contrast between them, because until the wells policy passes, a big farm's well gives it no water in a drought. B argues from the valley's food from its first word. A first try, &quot;No farm, big or small, should be left without water&quot;, was dropped because it sounded like Roosevelt's card beside it.</p>
 </section>
 <section class="item p80" id="D-OBJ">
-  <header class="item-head"><span class="num">5</span><div><p class="kicker">Drought · meetings 1 and 5</p><h2>Rand</h2><p class="tag">Your rights · asks: Farms can buy and sell water</p></div></header>
-  <div class="now"><p class="label">In your rewrite now</p><p class="line">Your water, your choice. <del>You should own your part of the valley's water like your land, so nobody can pump yours away</del>, and it's your right to <del>use it</del> or sell it.</p><p class="count">160 characters</p></div>
-  <p class="game"><b>What the game does:</b> &quot;Your part of the valley's water&quot; and &quot;nobody can pump yours away&quot; assume a shared supply. Her policy lets you buy water for 12 coins a thirsty crop or sell it for 6, only in a drought. Keeping your water doesn't water your crops. You have to buy.</p>
+  <header class="item-head"><span class="num">4</span><div><p class="kicker">Drought · meetings 1 and 5</p><h2>Rand</h2><p class="tag">Ada Kessler in the game · Your rights · asks: Farms can buy and sell water</p></div></header>
+  <div class="now"><p class="label">On the website now</p><p class="line">You have a right to <del>your share of the valley's water</del>, just as you own your land. No one should be allowed to <del>pump away your share</del>. You should choose whether to <del>use it or sell it</del>.</p><p class="count">178 characters</p></div>
+  <p class="game"><b>What the game does:</b> The game has no shares of water, and no farm can pump another farm's water away. Her policy lets you buy water for 12 coins a thirsty crop, or sell your water for 6. &quot;Use it&quot; almost never does anything: if you neither buy nor sell, your thirsty crops still grow only half as much, unless a working well waters them.</p>
   <div class="opts">
     <label class="opt rec" for="pick-D-OBJ-A">
-      <span class="opt-head"><input type="radio" name="pick-D-OBJ" id="pick-D-OBJ-A" value="A" checked><b>Option A</b><span class="badge">Recommended</span><span class="count">160 characters</span></span>
-      <p class="line">Your water, your choice. <ins>Water</ins> should <ins>be yours to</ins> own, <ins>just</ins> like your land. So <ins>in a drought,</ins> it's your right to <ins>sell</ins> it, or <ins>to buy more when your crops need</ins> it.</p>
+      <span class="opt-head"><input type="radio" name="pick-D-OBJ" id="pick-D-OBJ-A" value="A" checked><b>Option A</b><span class="badge">Recommended</span><span class="count">174 characters</span></span>
+      <p class="line">You have a right to your <ins>own</ins> water, just as you own your land. No one should be allowed to <ins>take that right from you.</ins> You should choose whether to sell <ins>your water or buy more.</ins></p>
       
     </label>
     <label class="opt" for="pick-D-OBJ-B">
-      <span class="opt-head"><input type="radio" name="pick-D-OBJ" id="pick-D-OBJ-B" value="B"><b>Option B</b><span class="count">157 characters</span></span>
-      <p class="line"><ins>It's</ins> your <ins>right to</ins> own your water <ins>and trade it, just</ins> like your land <ins>and your crops.</ins> So <ins>in a drought, you</ins> can <ins>sell</ins> yours, or <ins>buy more when your crops need</ins> it.</p>
+      <span class="opt-head"><input type="radio" name="pick-D-OBJ" id="pick-D-OBJ-B" value="B"><b>Option B</b><span class="count">155 characters</span></span>
+      <p class="line"><ins>Your farm is yours.</ins> You have a right to <ins>buy water for</ins> your <ins>crops.</ins> You <ins>have a right</ins> to sell <ins>water when you'd rather have coins. That choice should be yours.</ins></p>
       
     </label>
-    <label class="opt keep" for="pick-D-OBJ-keep"><span class="opt-head"><input type="radio" name="pick-D-OBJ" id="pick-D-OBJ-keep" value="keep"><b>Keep my rewrite as it is</b></span></label>
+    <label class="opt keep" for="pick-D-OBJ-keep"><span class="opt-head"><input type="radio" name="pick-D-OBJ" id="pick-D-OBJ-keep" value="keep"><b>Keep my wording as it is</b></span></label>
   </div>
-  <p class="why"><b>Why A:</b> A keeps your opening, 'Your water, your choice.' B drops it and says you trade land, which the game doesn't let you do.</p>
-  <details><summary>Before the rewrite</summary><p class="line">You should own your part of the valley's water, just like you own your land. Then it's your choice to use it or sell it to a neighbor who wants to buy.</p></details>
+  <p class="why"><b>Why A:</b> A keeps your three sentences and &quot;just as you own your land&quot;, and changes only the three phrases. Its &quot;sell your water&quot; follows her policy's own text, which says &quot;selling your water&quot;. B rewrites all three of your sentences. It makes no claim that a farm owns any water to begin with. But her policy's text, shown right after it, still says &quot;selling your water&quot;, so B alone does not remove that idea.</p>
 </section>
 <section class="item pm80" id="D-SOC">
-  <header class="item-head"><span class="num">6</span><div><p class="kicker">Drought · meetings 1 and 5</p><h2>Marx</h2><p class="tag">The group comes first · asks: Water handed out by need · also shown as the other side</p></div></header>
-  <div class="now"><p class="label">In your rewrite now</p><p class="line">This water belongs to all of us, and the good of the whole valley comes first. So <del>no farm gets to pump it dry</del>, and we hand it out by need.</p><p class="count">138 characters</p></div>
-  <p class="game"><b>What the game does:</b> &quot;Pump it dry&quot; assumes the farms share one supply that pumping uses up. His policy hands water out by need, and nobody can buy or sell water. Option A keeps his claim that water belongs to everyone, as his politics. Option B drops that claim too.</p>
+  <header class="item-head"><span class="num">5</span><div><p class="kicker">Drought · meetings 1 and 5</p><h2>Marx</h2><p class="tag">Tom Brennan in the game · The group comes first · asks: Water handed out by need · also shown as the other side</p></div></header>
+  <div class="now"><p class="label">On the website now</p><p class="line">The water belongs to all of us. The whole valley comes first, so no farm should be allowed to <del>pump it dry</del>. Give each farm water based on how much it needs.</p><p class="count">155 characters</p></div>
+  <p class="game"><b>What the game does:</b> No farm can pump the valley dry. The game keeps no count of water, and no farm's pumping changes anything for another farm. His policy hands water out by need and stops all buying and selling of water. It can never pass. Even by the second drought, the council's mood can't have fallen far enough. So his card is only ever an argument. &quot;Belongs to all of us&quot; is his politics, not a rule, so option A keeps it.</p>
   <div class="opts">
     <label class="opt rec" for="pick-D-SOC-A">
-      <span class="opt-head"><input type="radio" name="pick-D-SOC" id="pick-D-SOC-A" value="A" checked><b>Option A</b><span class="badge">Recommended</span><span class="count">136 characters</span></span>
-      <p class="line">Water belongs to all of us, and the good of the whole valley comes first. So no farm gets to <ins>buy or sell</ins> it, and we hand it out by need.</p>
+      <span class="opt-head"><input type="radio" name="pick-D-SOC" id="pick-D-SOC-A" value="A" checked><b>Option A</b><span class="badge">Recommended</span><span class="count">157 characters</span></span>
+      <p class="line"><ins>Water</ins> belongs to all of us. The whole valley comes first, so no farm should be allowed to <ins>buy or sell water.</ins> Give each farm water based on how much it needs.</p>
       
     </label>
     <label class="opt" for="pick-D-SOC-B">
-      <span class="opt-head"><input type="radio" name="pick-D-SOC" id="pick-D-SOC-B" value="B"><b>Option B</b><span class="count">177 characters</span></span>
-      <p class="line"><ins>We're</ins> all <ins>in this drought together,</ins> and the good of the whole valley comes first. So <ins>water shouldn't go just</ins> to <ins>farms that can pay for water or wells. Let's</ins> hand it out by need.</p>
+      <span class="opt-head"><input type="radio" name="pick-D-SOC" id="pick-D-SOC-B" value="B"><b>Option B</b><span class="count">125 characters</span></span>
+      <p class="line">The whole valley comes <ins>first. No</ins> farm should <ins>put itself ahead of the valley.</ins> Give each farm water based on how much it needs.</p>
       
     </label>
-    <label class="opt keep" for="pick-D-SOC-keep"><span class="opt-head"><input type="radio" name="pick-D-SOC" id="pick-D-SOC-keep" value="keep"><b>Keep my rewrite as it is</b></span></label>
+    <label class="opt keep" for="pick-D-SOC-keep"><span class="opt-head"><input type="radio" name="pick-D-SOC" id="pick-D-SOC-keep" value="keep"><b>Keep my wording as it is</b></span></label>
   </div>
-  <p class="why"><b>Why A:</b> A changes one phrase and uses the game's own words, 'buy or sell'. It keeps 'Water belongs to all of us' as Marx's politics. Pick B if you want that gone too. B is about 40 characters longer.</p>
-  <details><summary>Before the rewrite</summary><p class="line">This valley's water belongs to all of us, so we share it instead of selling it. Let's hand it out by what each farm needs and get through this drought together.</p></details>
-</section>
-<section class="item p40" id="B-LIB-M">
-  <header class="item-head"><span class="num">7</span><div><p class="kicker">Crop disease · meeting 2</p><h2>Friedman (best for everyone)</h2><p class="tag">What's best for everyone · asks: Sellers may add a 'checked safe' label</p></div></header>
-  <div class="now"><p class="label">In your rewrite now</p><p class="line">When farms can spot safe seed, <del>the whole valley's fields stay healthier</del>, so let sellers add a 'checked safe' label. That's best for everyone.</p><p class="count">141 characters</p></div>
-  <p class="game"><b>What the game does:</b> The label policy only makes seed cost about a quarter more. It doesn't change the disease or how long your lost crop is blocked.</p>
-  <div class="opts">
-    <label class="opt rec" for="pick-B-LIB-M-A">
-      <span class="opt-head"><input type="radio" name="pick-B-LIB-M" id="pick-B-LIB-M-A" value="A" checked><b>Option A</b><span class="badge">Recommended</span><span class="count">167 characters</span></span>
-      <p class="line"><ins>Bad</ins> seed <ins>spreads</ins> the <ins>disease from farm to farm,</ins> so <ins>the whole valley needs to know which seed is safe.</ins> Let sellers add a 'checked safe' label. That's best for everyone.</p>
-      
-    </label>
-    <label class="opt" for="pick-B-LIB-M-B">
-      <span class="opt-head"><input type="radio" name="pick-B-LIB-M" id="pick-B-LIB-M-B" value="B"><b>Option B</b><span class="count">160 characters</span></span>
-      <p class="line">When <ins>every farm</ins> can spot safe seed, <ins>no farm in</ins> the <ins>valley has to take a chance on bad seed,</ins> so let sellers add a 'checked safe' label. That's best for everyone.</p>
-      
-    </label>
-    <label class="opt keep" for="pick-B-LIB-M-keep"><span class="opt-head"><input type="radio" name="pick-B-LIB-M" id="pick-B-LIB-M-keep" value="keep"><b>Keep my rewrite as it is</b></span></label>
-  </div>
-  <p class="why"><b>Why A:</b> Both are true to the game, and +40 always passes at meeting 2. A gives a clearer reason that belongs to the whole valley (bad seed spreads between farms), uses short sentences, and stays apart from Roosevelt's 'owed safe seed' card. It never states a health benefit, though a reader may infer one.</p>
-  <details><summary>Before the rewrite</summary><p class="line">It's best for everyone if seed sellers can add a 'checked safe' label. Then every farm, big or small, can tell which seed is safe and buy what it can pay for.</p></details>
-</section>
-<section class="item p80" id="B-OBJ">
-  <header class="item-head"><span class="num">8</span><div><p class="kicker">Crop disease · meeting 2</p><h2>Rand</h2><p class="tag">Your rights · asks: Buy any seed, safe or not</p></div></header>
-  <div class="now"><p class="label">In your rewrite now</p><p class="line">Your farm, your seed. It's your right to buy from any seller you trust, and <del>if your seed makes a neighbor's crop sick, you should pay them for it</del>.</p><p class="count">146 characters</p></div>
-  <p class="game"><b>What the game does:</b> Nothing in the game makes you pay a neighbor. Risky seed dies about 1 time in 8, and only your own plot is lost. The card before the rewrite said exactly that.</p>
-  <div class="opts">
-    <label class="opt rec" for="pick-B-OBJ-A">
-      <span class="opt-head"><input type="radio" name="pick-B-OBJ" id="pick-B-OBJ-A" value="A" checked><b>Option A</b><span class="badge">Recommended</span><span class="count">163 characters</span></span>
-      <p class="line">Your farm, your seed. It's your right to buy from any seller you trust. If <ins>you pick risky</ins> seed <ins>and that</ins> crop <ins>dies, the loss is yours, because the choice was yours.</ins></p>
-      
-    </label>
-    <label class="opt" for="pick-B-OBJ-B">
-      <span class="opt-head"><input type="radio" name="pick-B-OBJ" id="pick-B-OBJ-B" value="B"><b>Option B</b><span class="count">172 characters</span></span>
-      <p class="line">Your seed, <ins>your choice.</ins> It's your right to buy any <ins>seed</ins> you <ins>want, even risky</ins> seed <ins>that can give</ins> a <ins>bigger harvest. If the</ins> crop <ins>dies, the loss is yours, because</ins> you <ins>chose</ins> it.</p>
-      
-    </label>
-    <label class="opt keep" for="pick-B-OBJ-keep"><span class="opt-head"><input type="radio" name="pick-B-OBJ" id="pick-B-OBJ-keep" value="keep"><b>Keep my rewrite as it is</b></span></label>
-  </div>
-  <p class="why"><b>Why A:</b> Both options are true to the game in every case the card can show. A changes the least: it keeps the player's opener and 'any seller you trust', and only swaps the false neighbor-payment promise for the committed card's 'the loss is yours'.</p>
-  <details><summary>Before the rewrite</summary><p class="line">It's your farm, so you get to buy seed from any seller you like. If you pick risky seed and the crop dies, the loss is yours, because the choice was yours.</p></details>
+  <p class="why"><b>Why A:</b> A swaps one phrase for the rule his policy really has, no buying or selling of water, and drops &quot;The&quot; from your first sentence. It keeps &quot;belongs to all of us&quot;, which he also says about food and land in two other crises. Pick B if you want that claim gone too. B drops it and replaces your second sentence.</p>
 </section>
 <section class="item p40" id="june-result-line">
-  <header class="item-head"><span class="num">9</span><div><p class="kicker">Every meeting where you pick Friedman</p><h2>Friedman's result line</h2><p class="tag">Two lines: right after the vote, and when a later meeting quotes her card</p></div></header>
-  <div class="now"><p class="label">In your rewrite now</p><p class="line"><span class="sub">Right after the vote</span>You argued about what's best for everyone. The other side said more control is best for the whole valley, <del>so they beat you on your own idea</del>.</p><p class="line"><span class="sub">When a later meeting quotes her card</span>You argued about what's best for everyone, and <del>the other side beat you on that idea</del>.</p><p class="count">140 characters · 84 characters</p></div>
-  <p class="game"><b>What the game does:</b> Her policy passes about 72% of the time she's picked, and always at the first meeting. The very next line then says &quot;The council was open to it, so it passed.&quot; What is always true: her argument moves the council 6 points toward control.</p>
+  <header class="item-head"><span class="num">6</span><div><p class="kicker">Every meeting where you pick Friedman (best for everyone)</p><h2>Friedman's result line</h2><p class="tag">Two lines, shown after you pick June Calloway's card</p></div></header>
+  <div class="now"><p class="label">On the website now</p><p class="line"><span class="sub">Right after the vote</span>You argued about what's best for everyone. The other side said more control is best for the whole valley, <del>so they beat you on your own idea</del>.</p><p class="line"><span class="sub">When the screen explains why a policy is out of reach</span>You argued about what's best for everyone, <del>and the other side beat you on that idea</del>.</p><p class="count">140 characters · 84 characters</p></div>
+  <p class="game"><b>How it reads:</b> This one is about how the line reads, not a broken rule. Her card always moves the council 6 points toward control, so &quot;they beat you&quot; is true of the argument. But her own policy still passes every time she is picked at meetings 1, 2 and 3, and often later. Two lines further down, the screen then says &quot;The council was open to it, so it passed.&quot; A young reader can take &quot;they beat you&quot; to mean the vote was lost. The second line is added when the screen explains which argument closed the council to a policy. Most often that is a later meeting looking back at her card. In more than half of those cases, her policy had passed at the meeting where she played it.</p>
   <div class="opts">
     <label class="opt rec" for="pick-june-result-line-A">
-      <span class="opt-head"><input type="radio" name="pick-june-result-line" id="pick-june-result-line-A" value="A" checked><b>Option A</b><span class="badge">Recommended</span><span class="count">179 characters · 93 characters</span></span>
-      <p class="line"><span class="sub">Right after the vote</span>You argued about what's best for everyone. The other side said more control is best for the whole valley. You <ins>agreed with them</ins> on <ins>what matters, so</ins> your <ins>argument helped their side.</ins></p><p class="line"><span class="sub">When a later meeting quotes her card</span>You argued about what's best for everyone, and <ins>that helped</ins> the side that <ins>wanted more control.</ins></p>
+      <span class="opt-head"><input type="radio" name="pick-june-result-line" id="pick-june-result-line-A" value="A" checked><b>Option A</b><span class="badge">Recommended</span><span class="count">141 characters · 79 characters</span></span>
+      <p class="line"><span class="sub">Right after the vote</span>You argued about what's best for everyone. The other side said more control is best for the whole <ins>valley. So</ins> your own <ins>idea helped their side.</ins></p>
+      <p class="line"><span class="sub">When the screen explains why a policy is out of reach</span>You argued about what's best for <ins>everyone. That argument helped</ins> the other <ins>side.</ins></p>
       
     </label>
     <label class="opt" for="pick-june-result-line-B">
-      <span class="opt-head"><input type="radio" name="pick-june-result-line" id="pick-june-result-line-B" value="B"><b>Option B</b><span class="count">158 characters · 100 characters</span></span>
-      <p class="line"><span class="sub">Right after the vote</span>You argued about what's best for everyone, <ins>and so did</ins> the other side. <ins>They</ins> said more control is best for the whole valley. So your <ins>argument helped their side.</ins></p><p class="line"><span class="sub">When a later meeting quotes her card</span>You argued about what's best for everyone, <ins>just as</ins> the other side <ins>did, so your argument helped them.</ins></p>
+      <span class="opt-head"><input type="radio" name="pick-june-result-line" id="pick-june-result-line-B" value="B"><b>Option B</b><span class="count">148 characters · 81 characters</span></span>
+      <p class="line"><span class="sub">Right after the vote</span>You argued about what's best for everyone. The other side <ins>uses that same idea to ask</ins> for <ins>more control. So</ins> your <ins>argument moved the council their way.</ins></p>
+      <p class="line"><span class="sub">When the screen explains why a policy is out of reach</span>You argued about what's best for <ins>everyone. That moved</ins> the <ins>council toward control.</ins></p>
       
     </label>
-    <label class="opt keep" for="pick-june-result-line-keep"><span class="opt-head"><input type="radio" name="pick-june-result-line" id="pick-june-result-line-keep" value="keep"><b>Keep my rewrite as it is</b></span></label>
+    <label class="opt keep" for="pick-june-result-line-keep"><span class="opt-head"><input type="radio" name="pick-june-result-line" id="pick-june-result-line-keep" value="keep"><b>Keep my wording as it is</b></span><p class="why">A fair choice. Your line is true of the argument, and it pairs with Rand's &quot;you won that argument&quot;.</p></label>
   </div>
-  <p class="why"><b>Why A:</b> Both are true whether Friedman's +40 passes or is scaled back, and both tails read well after the attribution lines. A gives the reason her argument helped the other side, and it doesn't say Marx made the same kind of argument, which would clash with his 'The group comes first' label on the same screen. B is the shorter fallback if 179 characters is too long.</p>
-  <details><summary>Before the rewrite</summary><p class="line"><span class="sub">Right after the vote</span>You argued about what's best for everyone. The other side said more control is what's best for everyone. On that question, the council sided with more control.</p><p class="line"><span class="sub">When a later meeting quotes her card</span>You argued about what's best for everyone, and on that question the council sided with more control.</p></details>
+  <p class="why"><b>Why A:</b> A changes the end of each line and keeps your lesson: arguing &quot;best for everyone&quot; helps the side that wants control. It reads the same whether her policy passes or not. B says it as a mood move, but its last sentence repeats the very next line on the screen.</p>
 </section>
 <section class="item p40 rule" id="wells-policy">
-  <header class="item-head"><span class="num">10</span><div><p class="kicker">Drought · rule decision</p><h2>The wells policy</h2><p class="tag">What the council passes at +40: Every farm can build its own well</p></div></header>
-  <div class="now"><p class="label">The policy text now</p><p class="line">You can build your own well. In a drought, it waters your thirsty crops. <del>But every farm pumps hard, and that drains the water under the valley. So the next drought lasts two seasons.</del></p><p class="count">182 characters</p></div>
-  <p class="game"><b>Why it needs a decision:</b> This is a real rule, not just words. When the wells policy passes at meeting 1, the second drought comes in spring and lasts two seasons, spring and summer. The checkers found no wording that explains that without shared water, so this needs your decision.</p>
+  <header class="item-head"><span class="num">7</span><div><p class="kicker">Drought · rule decision</p><h2>The wells policy</h2><p class="tag">What happens to you when the council passes: Every farm can build its own well</p></div></header>
+  <div class="now"><p class="label">On the website now</p><p class="line">You can build your own well. In a drought, it waters your thirsty crops. <del>But every farm pumps hard, and that drains the water under the valley. So the next drought lasts two seasons.</del></p><p class="count">182 characters</p></div>
+  <p class="game"><b>Why it needs a decision:</b> The two-season drought is a real rule, not just words. When the wells policy passes at the first drought, the second one comes in spring and lasts through summer. The rule follows the vote, not the pumping: it happens even if you never build a well. The text also leaves out two things. A new well is not ready until next season. And if the water company passed first, wells stay sealed.</p>
   <div class="opts">
-    <label class="opt rec" for="pick-wells-policy-A">
-      <span class="opt-head"><input type="radio" name="pick-wells-policy" id="pick-wells-policy-A" value="A" checked><b>Drop the rule</b><span class="badge">Recommended</span><span class="count">186 characters</span></span>
-      <p class="line"><ins>Unless the council already sealed wells,</ins> you can build your own well, <ins>even if your farm is still small. Once it's built,</ins> it waters your thirsty crops <ins>in a</ins> drought, <ins>so they don't dry out.</ins></p>
-      <ul class="changes"><li>The second drought always comes in summer and lasts one season.</li><li>The wells policy loses its only cost. At the drought, picking Friedman then does at least as well on your farm as picking Rand. A well waters every thirsty crop in every later drought, while Rand's policy charges 12 coins a crop each time.</li><li>&quot;Unless the council already sealed wells&quot; covers a gap in the rules. If the water company passed at meeting 1, a later wells policy can't unseal your well. If that rule is fixed too, those words can go.</li><li>Code and tests change too, not just text: the drought timing, and two tests that expect the spring drought.</li></ul>
+    <label class="opt rec" for="pick-wells-policy-drop">
+      <span class="opt-head"><input type="radio" name="pick-wells-policy" id="pick-wells-policy-drop" value="drop" checked><b>Drop the rule</b><span class="badge">Recommended</span><span class="count">172 characters</span></span>
+      <p class="line">You can build your own <ins>well, unless a rule you still have to follow says you can't. A new well is ready next season.</ins> In a drought, <ins>a working well</ins> waters your thirsty crops.</p>
+      <ul class="changes"><li>The second drought always comes in summer and lasts one season.</li><li>You lose little, but not nothing. The longer drought itself adds no harm: a crop the drought has dried can't dry twice. What the rule really does is bring the second drought meeting a season early, in spring. If that vote passes wells again, nothing changes (622 of the 1,250 ways). If it seals wells, a farm with a well loses it a season sooner, and the water bill or tax starts a season sooner (602 of the 1,250). On one test farm with 10 corn plots, that cost 120 to 250 coins.</li><li>At the second drought, a new well then comes too late to water anything. It is ready in fall, and no drought comes after. A well you already own works at once.</li><li>Code and tests change too, not just text: the drought's timing and length, and the tests that expect a spring drought. The new text and the rule change have to go in together.</li><li>&quot;Unless a rule you still have to follow says you can't&quot; is there for one case, where the water company passed first. At the first drought, the list under &quot;Rules you still have to follow&quot; reads &quot;None yet.&quot;, so the words point at nothing there. If you take the rule fix in the first note under &quot;Needs a rule change&quot; below, those words go.</li></ul>
     </label>
-    <label class="opt keep" for="pick-wells-policy-keep"><span class="opt-head"><input type="radio" name="pick-wells-policy" id="pick-wells-policy-keep" value="keep"><b>Keep the rule</b></span><p class="why">The two-season drought stays, and so does this sentence. It would be the one place the shared-water idea remains. No other wording passed the checks.</p></label>
+    <label class="opt" for="pick-wells-policy-keeprule">
+      <span class="opt-head"><input type="radio" name="pick-wells-policy" id="pick-wells-policy-keeprule" value="keeprule"><b>Keep the rule</b><span class="count">224 characters</span></span>
+      <p class="line">You can build your own <ins>well, unless a rule you still have to follow says you can't. A new well is ready next season.</ins> In a drought, <ins>a working well</ins> waters your thirsty crops. But <ins>if another</ins> drought <ins>comes, it</ins> lasts two seasons.</p>
+      <ul class="changes"><li>The text can say what happens, but not why. The checkers found no honest reason without shared water, so a reader may supply the old one.</li><li>At the second drought it warns of another drought, and none comes. A game has only two.</li></ul>
+    </label>
+    <label class="opt keep" for="pick-wells-policy-keep"><span class="opt-head"><input type="radio" name="pick-wells-policy" id="pick-wells-policy-keep" value="keep"><b>Keep my wording as it is</b></span><p class="why">This keeps the shared-water sentence in the game. If you change items 1 to 5, it would be the only one left that players see.</p></label>
   </div>
-  <p class="why"><b>Recommendation:</b> Drop the rule. Keeping it means keeping shared water in this one sentence, and no wording without it passed the checks.</p>
-  <details><summary>Before the rewrite</summary><p class="line">You can build your own well. In a drought, it waters your thirsty crops. But every farm pumps hard, and that drains the water under the valley. So the next drought lasts two seasons.</p></details>
+  <p class="why"><b>Recommendation:</b> Drop the rule. No wording explains a two-season drought without shared water. Stated bare, it reads as a penalty with no reason.</p>
+</section>
+<section class="also part"><h2>New finds from the full check</h2><p class="why">You didn't ask about these three. The full check found them, and each has a clean wording fix. Every player reads the two openings. Keep your wording on any you'd rather leave.</p></section>
+<section class="item pm40" id="water-board-text">
+  <header class="item-head"><span class="num">8</span><div><p class="kicker">Drought · meeting 5 only</p><h2>The water board's result text</h2><p class="tag">What happens to you when the council passes: A water board with a rising water tax</p></div></header>
+  <div class="now"><p class="label">On the website now</p><p class="line">The water board now does all the pumping. So any well on your farm is sealed. You pay a tax on every gallon the board pumps for you, and the tax goes up as you use more. Only about 60% of your thirsty crops get water. The rest dry up and die.</p><p class="count">242 characters</p></div>
+  <p class="game"><b>What the line leaves out:</b> Nothing here is false, but &quot;get water&quot; sounds like those crops are safe. This policy can pass only at the second drought. It does in 446 of the 3,125 ways the first five meetings can go, about 1 in 7. The same vote seals wells and stops water trading. So the crops that get water have no well and no bought water to keep the drought from halving them. They grow only half as much, and the other 40% die. The farmhouse already says so: &quot;only enough to survive at half yield&quot;.</p>
+  <div class="opts">
+    <label class="opt rec" for="pick-water-board-text-A">
+      <span class="opt-head"><input type="radio" name="pick-water-board-text" id="pick-water-board-text-A" value="A" checked><b>Option A</b><span class="badge">Recommended</span><span class="count">302 characters</span></span>
+      <p class="line">The water board now does all the pumping. So any well on your farm is sealed. You pay a tax on every gallon the board pumps for you, and the tax goes up as you use more. Only about 60% of your thirsty crops get water. <ins>In this drought, they get just enough to grow half as much.</ins> The rest dry up and die.</p>
+      
+    </label>
+    <label class="opt" for="pick-water-board-text-B">
+      <span class="opt-head"><input type="radio" name="pick-water-board-text" id="pick-water-board-text-B" value="B"><b>Option B</b><span class="count">287 characters</span></span>
+      <p class="line">The water board now does all the pumping. So any well on your farm is sealed. You pay a tax on every gallon the board pumps for you, and the tax goes up as you use more. <ins>In this drought,</ins> about 60% of your thirsty crops get <ins>just enough water to grow half as much.</ins> The rest dry up and die.</p>
+      
+    </label>
+    <label class="opt keep" for="pick-water-board-text-keep"><span class="opt-head"><input type="radio" name="pick-water-board-text" id="pick-water-board-text-keep" value="keep"><b>Keep my wording as it is</b></span><p class="why">Think twice if you take item 1. Its new last sentence says crops that get extra water grow as usual. Your wording here says 60% of your thirsty crops get water, so a reader will expect those crops to grow as usual.</p></label>
+  </div>
+  <p class="why"><b>Why A:</b> A keeps all five of your sentences and adds one short one. B folds both facts into one sentence, but it can read as if the 60% limit ends with the drought. It doesn't.</p>
+</section>
+<section class="item " id="glut-trigger">
+  <header class="item-head"><span class="num">9</span><div><p class="kicker">Too much of one crop · meetings 4 and 8</p><h2>Opening text</h2><p class="tag">Shown to everyone before the cards</p></div></header>
+  <div class="now"><p class="label">On the website now</p><p class="line"><del>Your farm had its best year ever.</del> But there's now more of your top crop for sale than buyers want. Its price has dropped 25%. Other farmers blame you for their trouble selling crops. They want the council to act.</p><p class="count">212 characters</p></div>
+  <p class="game"><b>What the game does:</b> This meeting comes on the calendar, in the fall of years 14 and 30. The game never checks how your year went. So the line also shows after a bad year, or on a farm with nothing planted. At meeting 8 it also shows on a farm the county took 6 or 8 plots from at the meeting before, four years earlier. That is about 3 of every 10 ways the first seven meetings can go.</p>
+  <div class="opts">
+    <label class="opt rec" for="pick-glut-trigger-A">
+      <span class="opt-head"><input type="radio" name="pick-glut-trigger" id="pick-glut-trigger-A" value="A" checked><b>Option A</b><span class="badge">Recommended</span><span class="count">174 characters</span></span>
+      <p class="line"><ins>There's</ins> now more of your top crop for sale than buyers want. Its price has dropped 25%. Other farmers blame you for their trouble selling crops. They want the council to act.</p>
+      
+    </label>
+    <label class="opt keep" for="pick-glut-trigger-keep"><span class="opt-head"><input type="radio" name="pick-glut-trigger" id="pick-glut-trigger-keep" value="keep"><b>Keep my wording as it is</b></span><p class="why">A fair choice here. &quot;Best year ever&quot; sets up the story of being blamed for doing well, and a growing farm will often be at its best in year 14.</p></label>
+  </div>
+  <p class="why"><b>Why A:</b> A only removes the one sentence the game can't back up, plus the &quot;But&quot; after it. Two tries at a new first line, &quot;Other farmers say you grow too much of it&quot; and &quot;Other farmers say the valley grows too much of it&quot;, were dropped. The first is untrue on an empty farm or when the county picked your crop, and the second only repeats your first sentence.</p>
+</section>
+<section class="item " id="land-trigger">
+  <header class="item-head"><span class="num">10</span><div><p class="kicker">Land for a dam · meetings 3 and 7</p><h2>Opening text</h2><p class="tag">Shown to everyone before the cards</p></div></header>
+  <div class="now"><p class="label">On the website now</p><p class="line">The county plans to build a dam that will create a lake. The lake will give towns down the river water all year. But <del>it will cover the fields on the east side of your farm</del>.</p><p class="count">172 characters</p></div>
+  <p class="game"><b>What the game does:</b> Only two of the five results take the east side. &quot;Take the land, pay half price&quot; takes 6 plots from all over your farm, and its own text says so. &quot;Take the best land, pay nothing&quot; takes your 8 best plots. And when the county builds only on its own land, the lake covers none of your fields.</p>
+  <div class="opts">
+    <label class="opt rec" for="pick-land-trigger-A">
+      <span class="opt-head"><input type="radio" name="pick-land-trigger" id="pick-land-trigger-A" value="A" checked><b>Option A</b><span class="badge">Recommended</span><span class="count">167 characters</span></span>
+      <p class="line">The county plans to build a dam that will create a lake. The lake will give towns down the river water all year. But the <ins>county wants land from</ins> your <ins>farm for the lake.</ins></p>
+      
+    </label>
+    <label class="opt" for="pick-land-trigger-B">
+      <span class="opt-head"><input type="radio" name="pick-land-trigger" id="pick-land-trigger-B" value="B"><b>Option B</b><span class="count">162 characters</span></span>
+      <p class="line">The county <ins>wants land for</ins> a dam <ins>and</ins> a lake. The lake <ins>is meant to</ins> give towns down the river water all year. <ins>Some of</ins> the <ins>land</ins> the <ins>county wants is part</ins> of your farm.</p>
+      
+    </label>
+    <label class="opt keep" for="pick-land-trigger-keep"><span class="opt-head"><input type="radio" name="pick-land-trigger" id="pick-land-trigger-keep" value="keep"><b>Keep my wording as it is</b></span></label>
+  </div>
+  <p class="why"><b>Why A:</b> A changes only your last sentence. It says what the county wants, not what will happen, so it holds for all five results. B also stops the second dam meeting from sounding like a brand-new plan, but it rewrites all three sentences and makes the lake's benefit sound less sure.</p>
 </section>
 <section class="also">
-  <h2>Also found, not fixable with wording</h2>
-  <p class="why">These were true before your rewrite too. Each needs a rule change, so they're here for a later decision.</p>
+  <h2>Needs a rule change, not just wording</h2>
+  <p class="why">The full check also found these. Each one comes from how a rule works. For the first three, words alone can only add a caveat. For the fourth, a new label fixes the words but not the 5 points. They are here for a later decision.</p>
   <ul>
-    <li><b>The well can stay sealed after it's allowed.</b> If the water company passes at meeting 1 and the wells policy passes at meeting 5, the game keeps wells sealed, though the policy says you can build one. Option A for the wells policy works around this in its wording.</li>
-    <li><b>A rule shows after it stopped.</b> If the water company passes at meeting 1 and buying and selling water passes at meeting 5, the farm's list of rules still says "you can't buy or sell water", though you can. This happens in 14 of the 3,125 ways the first five meetings can go.</li>
-    <li><b>The demo video on the site.</b> It was probably filmed before your rewrite. It shows Roosevelt's and Rand's land cards, and both changed.</li>
+    <li><b>Wells stay sealed after the water company.</b> If the water company passes at the first drought and the wells policy passes at the second, wells stay sealed and you still can't build one. That is 547 of the 3,125 ways the first five meetings can go, about 1 in 6. The policy's name, &quot;Every farm can build its own well&quot;, is then untrue. Both Friedman cards ask for wells that can't be built. And the farmhouse says a working well waters your crops while every well is sealed. Item 7's caveat covers the policy text in words. The real fix is a rule: let a later wells vote open wells again, the way a later buy-and-sell vote already brings water trading back.</li>
+    <li><b>The list of rules never drops or updates a line.</b> &quot;Rules you still have to follow&quot; only ever adds lines. So these can go stale:<ul><li>The water company's &quot;you can't buy or sell water&quot;, after a later buy-and-sell vote (14 of the 3,125).</li><li>The two lines that say seed costs about a quarter more, from the seed label and the county seed check, after a later land vote makes all seed free.</li><li>The loan's &quot;You pay it back over the next four seasons&quot;, which stays on the list for the rest of the game.</li><li>The fee and the 5-plot limits on &quot;your top crop&quot;. They stay on the crop from the day of that meeting, even after another crop becomes your top crop.</li></ul> One change to how the list works would fix all four. Wording workarounds are drafted if you'd rather go that way.</li>
+    <li><b>&quot;15% more&quot; in the farmers' deal can be taken away.</b> Friedman's what-works card for Too much of one crop and the deal's own text both promise 15% more. A rule that says crop prices can't go up cancels it, and the deal's 5-plot limit stays. If that rule passes first, the deal pays only the normal price from the start: 538 of the 390,625 ways eight meetings can go. If it passes later, a deal you took at meeting 4 stops paying more at meeting 8. That can happen in 70,292 of the 390,625, about 1 in 6. Ready wording adds &quot;unless a rule says prices can't go up&quot; to both lines.</li>
+    <li><b>&quot;The other side, which no one answered&quot; shows when you pick Marx's card or Roosevelt's.</b> Both argue for control, so there is no other side, and with Marx's card no one else speaks. The screen still adds its 5 points on top of yours. A new label can make the words true. Dropping the line for Marx's card takes a code change.</li>
   </ul>
 </section>
-<section class="picks" aria-labelledby="picks-h">
-  <h2 id="picks-h">Your picks</h2>
+<section class="also">
+  <h2>Smaller cases, with wording ready if you want it</h2>
+  <p class="why">Tell me if you want any of these added as picks.</p>
+  <ul>
+    <li><b>Rand's result line, &quot;you won that argument&quot;.</b> This is item 6 the other way round. It is true of the council's mood every time: her card moves it 10 points toward freedom, and the other side moves it 5 back. But two lines below, her own policy often fails, and the screen says &quot;The council thought that went too far.&quot; Her policy passes every time at meetings 1 and 2, then less and less often. I left the line as it is. It is your call.</li>
+    <li><b>The water company &quot;sells you water&quot;, and &quot;you can't buy or sell water&quot;.</b> Both are on one screen when the water company passes. Its text says the company sells you water at cost, and its lasting rule says you can't buy or sell water. The rule means trading water, but a young reader may not see that. Option A for Marx (item 5) makes this show more: his card says no farm should be allowed to buy or sell water, and picking it at the first drought always passes the water company.</li>
+    <li><b>Crop disease opening: &quot;It has already killed one of your crops.&quot;</b> On a farm with no crops in its fields when the disease arrives, nothing dies, yet one crop is still blocked. Ready wording: &quot;It has already hit one of your crops. Any of that crop in your fields is dead.&quot;</li>
+    <li><b>Sam Okafor's Drought card still says &quot;before it runs out&quot;.</b> No player sees it. His cards are in the game's text file, but they are not among the five shown at a meeting. Wording is drafted if you want the file to match.</li>
+    <li><b>&quot;Selling your water&quot; in the buy-and-sell policy.</b> The farmhouse button says &quot;Sell water rights&quot;. Selling pays 6 coins a thirsty crop, and those crops then grow only half as much. They would anyway, unless a working well was watering them. The line isn't false, so I left it.</li>
+  </ul>
+</section>
+<section class="also">
+  <h2>Checked and found fine</h2>
+  <p class="why">Three lines I flagged on the earlier version of this page turned out to be opinions, not statements of what the game does. No change suggested.</p>
+  <ul>
+    <li><b>Roosevelt's Drought card, &quot;has a right to enough water&quot;.</b> A claim about what is right, not about what the game does. Your newer wording no longer says the big farms pump it all.</li>
+    <li><b>Friedman's Crop disease card, &quot;keep the valley's fields healthy&quot;.</b> A prediction. No rule stands behind it, and nothing in the game contradicts it.</li>
+    <li><b>Rand's Crop disease card, &quot;you should pay for the damage&quot;.</b> Her opinion, and it answers the opening's &quot;spreads to nearby farms&quot;. All three checkers in the first round said to keep it.</li>
+  </ul>
+</section>
+<section class="picks">
+  <h2>Your picks</h2>
   <p class="why">This updates as you choose. Copy it and paste it into the chat.</p>
   <textarea id="picks-text" readonly aria-label="Your picks"></textarea>
-  <button type="button" id="copy">Copy my picks</button><span class="done" id="copied" role="status"></span>
+  <div><button type="button" id="copy">Copy my picks</button><span class="done" id="copied" role="status"></span></div>
 </section>
 </main>
 <script>
 (function () {
-  var names = [{"id":"drought-trigger","n":1,"title":"Opening text (Drought)","rule":false},{"id":"D-LIB-P","n":2,"title":"Friedman (what works) (Drought)","rule":false},{"id":"D-LIB-M","n":3,"title":"Friedman (best for everyone) (Drought)","rule":false},{"id":"D-PRO-M","n":4,"title":"Roosevelt (Drought)","rule":false},{"id":"D-OBJ","n":5,"title":"Rand (Drought)","rule":false},{"id":"D-SOC","n":6,"title":"Marx (Drought)","rule":false},{"id":"B-LIB-M","n":7,"title":"Friedman (best for everyone) (Crop disease)","rule":false},{"id":"B-OBJ","n":8,"title":"Rand (Crop disease)","rule":false},{"id":"june-result-line","n":9,"title":"Friedman's result line","rule":false},{"id":"wells-policy","n":10,"title":"The wells policy","rule":true}];
+  var names = [{"id":"drought-trigger","n":1,"title":"Opening text (Drought)","rule":false,"words":null},{"id":"D-LIB-P","n":2,"title":"Friedman, what works (Drought)","rule":false,"words":null},{"id":"D-LIB-M","n":3,"title":"Friedman, best for everyone (Drought)","rule":false,"words":null},{"id":"D-OBJ","n":4,"title":"Rand (Drought)","rule":false,"words":null},{"id":"D-SOC","n":5,"title":"Marx (Drought)","rule":false,"words":null},{"id":"june-result-line","n":6,"title":"Friedman's result line","rule":false,"words":null},{"id":"wells-policy","n":7,"title":"The wells policy","rule":true,"words":{"drop":"drop the two-season rule","keeprule":"keep the two-season rule","keep":"keep my wording"}},{"id":"water-board-text","n":8,"title":"Water board result text (Drought)","rule":false,"words":null},{"id":"glut-trigger","n":9,"title":"Opening text (Too much of one crop)","rule":false,"words":null},{"id":"land-trigger","n":10,"title":"Opening text (Land for a dam)","rule":false,"words":null}];
   var box = document.getElementById('picks-text');
   function word(it, v) {
-    if (it.rule) return v === 'keep' ? 'keep the rule' : 'drop the rule';
-    return v === 'keep' ? 'keep my rewrite' : 'option ' + v;
+    if (it.words && it.words[v]) return it.words[v];
+    return v === 'keep' ? 'keep my wording' : 'option ' + v;
   }
   function update() {
     box.value = names.map(function (it) {

@@ -147,10 +147,7 @@ describe("when crises fire", () => {
     expect(Object.keys(crisisTiming).sort()).toEqual(
       [...new Set(order)].sort(),
     );
-    expect(crisisTiming.Drought).toEqual({
-      seasons: ["summer"],
-      drained: ["spring"],
-    });
+    expect(crisisTiming.Drought).toEqual({ seasons: ["summer"] });
     expect(crisisTiming.Blight.seasons).toEqual(["summer"]);
     expect(crisisTiming["Eminent domain"].seasons).toEqual([
       "spring",
@@ -335,12 +332,12 @@ describe("when crises fire", () => {
     }
     expect(turnNumber(state)).toBe(160);
     expect(state.crises!.map((r) => r.id)).toEqual(order);
-    // One every four years. The first card passes Drought +40, which drains the valley:
-    // the second drought comes in spring.
+    // One every four years. The first card passes Drought +40, the wells; the second
+    // drought still comes in summer.
     expect(state.crises!.map((r) => r.turn)).toEqual([
-      6, 22, 37, 55, 69, 86, 101, 119,
+      6, 22, 37, 55, 70, 86, 101, 119,
     ]);
-    expect(seasons[(69 - 1) % 4]).toBe("spring");
+    expect(seasons[(70 - 1) % 4]).toBe("summer");
     expect(parseState(JSON.parse(JSON.stringify(state)))).toEqual(state);
   });
 });
@@ -363,7 +360,7 @@ describe("crisis triggers", () => {
     expect(after.message).toContain("Drought: 2 thirsty crops dried");
     expect(farmContext(after.state).drought).toBe(false);
   });
-  it("comes in spring and lasts two seasons after an earlier policy drained the aquifer", () => {
+  it("comes in summer and lasts one season, whatever the first drought passed", () => {
     const before = (pos: number, turn: number) => {
       enact({ 0: pos });
       const state = councilAt(3, {}, "pumpkin");
@@ -372,37 +369,57 @@ describe("crisis triggers", () => {
       });
     };
     // Crisis 5 is due in year 18: spring is turn 69, summer 70.
-    expect(crisisDue(before(80, 69))).toBeNull();
-    expect(crisisDue(before(80, 70))).toBe("Drought");
-    expect(crisisDue(before(40, 69))).toBe("Drought");
-    expect(crisisDue(before(40, 70))).toBeNull();
+    for (const pos of [80, 40, 0]) {
+      expect(crisisDue(before(pos, 69))).toBeNull();
+      expect(crisisDue(before(pos, 70))).toBe("Drought");
+    }
     vi.restoreAllMocks();
-    // Spring corn dries at the first season change, summer tomatoes at the second.
+    // After the wells policy, the next drought still dries one season's crops.
     enact({ 0: 40, 4: 80 });
     let state = fireCrisis({
-      ...before(40, 69),
+      ...before(40, 70),
       coins: 1000,
       harvests: { ...homesteadState().harvests, turnip: 1, carrot: 1 },
     });
-    expect(state.crises!.at(-1)).toMatchObject({ id: "Drought", turn: 69 });
+    expect(state.crises!.at(-1)).toMatchObject({ id: "Drought", turn: 70 });
     state = answerCrisis(state, card("Drought", "OBJ")).state;
-    expect([69, 70, 71].map((t) => crisisRules(state, t).drought)).toEqual([
-      true,
+    expect([70, 71].map((t) => crisisRules(state, t).drought)).toEqual([
       true,
       false,
     ]);
-    state = act(state, { type: "plant", plot: 0, crop: "corn" });
-    let next = advanceSeason(state);
+    state = act(state, { type: "plant", plot: 0, crop: "tomato" });
+    const next = advanceSeason(state);
     expect(next.message).toContain("Drought: 1 thirsty crop dried");
-    state = act(next.state, { type: "plant", plot: 1, crop: "tomato" });
-    next = advanceSeason(state);
-    expect(next.message).toContain("Drought: 1 thirsty crop dried");
-    expect(next.state.plots.slice(0, 2)).toEqual([
-      { crop: "corn", growth: 2, dry: true },
-      { crop: "tomato", growth: 1, dry: true },
-    ]);
-    // The fall change into winter waters nothing.
+    expect(next.state.plots[0]).toEqual({
+      crop: "tomato",
+      growth: 1,
+      dry: true,
+    });
     expect(farmContext(next.state).drought).toBe(false);
+  });
+  it("still loads and plays a save whose second drought fired in spring", () => {
+    // Before every drought came in summer, the wells (+40) moved the next one to spring,
+    // turn 69, for two seasons. Such a save keeps its record: that drought is over by summer.
+    const state = farmAt(70, {
+      crises: order.slice(0, 5).map((id, k) => ({
+        id,
+        turn: [6, 22, 37, 55, 69][k],
+        pick: card(id, k ? "OBJ" : "LIB-P"),
+        ...(id === "Blight" || id === "Overproduction" ? { crop: "corn" } : {}),
+      })),
+      plots: sown(["tomato", 0]),
+    });
+    expect(parseState(JSON.parse(JSON.stringify(state)))).toEqual(state);
+    expect([69, 70].map((t) => crisisRules(state, t).drought)).toEqual([
+      true,
+      false,
+    ]);
+    const next = endTurn(state);
+    expect(next.message).not.toContain("Drought:");
+    expect(next.state.plots[0]).toEqual({ crop: "tomato", growth: 1 });
+    const later = (turn: number) => farmAt(turn, { crises: state.crises });
+    expect(crisisDue(later(85))).toBeNull();
+    expect(crisisDue(later(86))).toBe("Price crash");
   });
   it("kills every plot of the most planted crop at a summer blight, keeping the plots", () => {
     const state = farmAt(22, {
@@ -1100,10 +1117,9 @@ describe("policies passed twice", () => {
 describe("harms on policies that pass, with real answers", () => {
   // These records carry no shiftFirst, so they replay like saves from before the council
   // moved first: it votes, then its mood moves. The harms depend only on the policy that
-  // passed; the new order is tested above. The real schedule: every card here passes
-  // Drought +40 at crisis 1, which drains the valley's water, so the second drought comes
-  // in spring.
-  const schedule = [6, 22, 37, 55, 69, 86, 101, 119];
+  // passed; the new order is tested above. The real schedule: every drought comes in
+  // summer, whatever the first one passed.
+  const schedule = [6, 22, 37, 55, 70, 86, 101, 119];
   /**
    * A farm at `turn` with the first `n` crises answered by the same neighbor (`key`), or
    * by `picks`, and no policy forced. Blight took corn; both overproductions, pumpkin.
@@ -1157,7 +1173,7 @@ describe("harms on policies that pass, with real answers", () => {
     plots: sown(["corn", 0], ["carrot", 0]),
   };
 
-  it("Drought 0 seals a built well, takes back wells and water trading, and waters through a drained drought", () => {
+  it("Drought 0 seals a built well, takes back wells and water trading, and waters this drought at cost", () => {
     const { council, state, message } = steady(4, "PRO-M", withWell);
     expect(message).toBe("Passed: A public water company does the pumping.");
     expect(passed(state).enactedPos).toBe(0);
@@ -1183,25 +1199,22 @@ describe("harms on policies that pass, with real answers", () => {
         { type: "build", kind: "well", cell: { row: 0, col: 0 } },
       ),
     ).toThrow();
-    // Water at cost lasts both seasons of the drained drought.
+    // Water at cost lasts the drought's one season, summer.
     expect(
-      [69, 70, 71].map((t) => {
+      [70, 71].map((t) => {
         const rules = crisisRules(state, t);
         return [rules.drought, rules.waterAtCost];
       }),
     ).toEqual([
       [true, true],
-      [true, true],
       [false, false],
     ]);
-    const spring = advanceSeason(state);
-    expect(spring.message).toContain("Water at cost: −1 coin.");
-    const summer = advanceSeason(spring.state);
-    expect(summer.message).toContain("Water at cost: −1 coin.");
-    expect(summer.message).not.toContain("Drought:");
-    // The sealed well no longer speeds the corn: it ripens a season later, never dried.
-    expect(spring.state.plots[0]).toEqual({ crop: "corn", growth: 1 });
-    expect(summer.state.plots[0]).toEqual({ crop: "corn", growth: 2 });
+    const fall = advanceSeason(state);
+    expect(fall.message).toContain("Water at cost: −1 coin.");
+    expect(fall.message).not.toContain("Drought:");
+    // The sealed well no longer speeds the corn, and the company's water keeps it from drying.
+    expect(fall.state.plots[0]).toEqual({ crop: "corn", growth: 1 });
+    expect(advanceSeason(fall.state).message).not.toContain("Water at cost");
   });
   it("Drought −40 seals a built well and takes back wells and water trading", () => {
     const { state, message } = steady(4, "SOC", withWell);
@@ -1213,7 +1226,7 @@ describe("harms on policies that pass, with real answers", () => {
     });
     expect(policy.droughtWells).toBeUndefined();
     expect(policy.unlockedBuildings).toBeUndefined();
-    expect(crisisRules(state, 69).irrigationCap).toBe(0.6);
+    expect(crisisRules(state, 70).irrigationCap).toBe(0.6);
   });
   it("Blight +40 makes seed cost a quarter more", () => {
     const { state, message } = steady(1, "LIB-P");

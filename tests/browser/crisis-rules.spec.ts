@@ -242,9 +242,9 @@ test("the farmhouse states each kind of drought as End turn will play it", async
   }));
   const wells = records(["D-LIB-P"], [6]),
     trade = records(["D-OBJ"], [6]);
-  // The first answer drains the valley's water, so the second drought comes in spring.
+  // The second drought comes in summer of year 18, whatever the first one passed.
   const later = (crisis5: string[]) =>
-    records(["D-LIB-P", ...crisis5], [6, 22, 37, 55, 69]);
+    records(["D-LIB-P", ...crisis5], [6, 22, 37, 55, 70]);
   const well = {
     structures: [
       ...homesteadState().structures,
@@ -283,7 +283,7 @@ test("the farmhouse states each kind of drought as End turn will play it", async
     {
       name: "at-cost",
       state: farmAt(
-        69,
+        70,
         later(["B-LIB-P", "E-LIB-P:accept", "O-LIB-P:accept", "D-PRO-M"]),
         three,
       ),
@@ -291,7 +291,7 @@ test("the farmhouse states each kind of drought as End turn will play it", async
     },
     {
       name: "water-board",
-      state: farmAt(69, later(["B-SOC", "E-SOC", "O-SOC", "D-PRO-M"]), five),
+      state: farmAt(70, later(["B-SOC", "E-SOC", "O-SOC", "D-PRO-M"]), five),
       fact: "Drought this season: 3 of your 5 thirsty crops get water, but only enough to survive at half yield; the other 2 wither.",
     },
   ] as {

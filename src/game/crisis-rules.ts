@@ -174,9 +174,10 @@ export type CrisisRules = {
   cropFees: { crop: CropId; cap: number }[];
   loanPayment: number;
 };
-// Seasons a crisis's own effect lasts; drought and blight lengths depend on the answers.
+// Seasons a crisis's own effect lasts; a blight's length depends on the answer.
 // A blighted crop recovers over its own planting seasons, not calendar seasons.
 const crisisSeasons: Record<string, number> = {
+  Drought: 1,
   "Price crash": 2,
   Overproduction: 2,
 };
@@ -200,7 +201,6 @@ export function crisisRules(state: Farm, turn: number): CrisisRules {
     rules.policy = mergePolicy(rules.policy, policy);
   };
   const bound = new Set<string>();
-  let droughtSeasons = 1;
   records.forEach((record, k) => {
     const since = turn - record.turn;
     if (since < 0) return;
@@ -209,17 +209,15 @@ export function crisisRules(state: Farm, turn: number): CrisisRules {
     const find = (type: string) => effects.find((e) => e.type === type);
     const crop = record.crop as CropId | undefined;
     const span =
-      record.id === "Drought"
-        ? droughtSeasons
-        : record.id === "Blight" && crop
-          ? 1 +
-            recoveryUntil(
-              crop,
-              record.turn,
-              num(find("recoverySeasons")?.seasons, 2),
-            ) -
-            record.turn
-          : (crisisSeasons[record.id] ?? 0);
+      record.id === "Blight" && crop
+        ? 1 +
+          recoveryUntil(
+            crop,
+            record.turn,
+            num(find("recoverySeasons")?.seasons, 2),
+          ) -
+          record.turn
+        : (crisisSeasons[record.id] ?? 0);
     if (since < span) applyTrigger(rules, add, record.id, crop, find);
     // Land, prices and building counts fixed when the answer was committed.
     if (record.cells?.length) add({ takenCells: record.cells });
@@ -249,9 +247,6 @@ export function crisisRules(state: Farm, turn: number): CrisisRules {
       )
         applyEffect(rules, add, effect, { state, turn, crop });
     }
-    const drain = find("aquiferDrain");
-    if (drain)
-      droughtSeasons = Math.max(droughtSeasons, num(drain.droughtSeasons, 2));
   });
   // The assigned crop is never one another rule bans, blocks, caps or charges for,
   // whichever record set it.
@@ -415,11 +410,6 @@ export function recoveryUntil(crop: CropId, fired: number, seasons: number) {
     }
   return until;
 }
-/** Whether an answered crisis passed a policy that drains the valley's water. */
-export const aquiferDrained = (records: CrisisRecord[] = []) =>
-  councilLedger(records).some((entry) =>
-    engine.effectsFor(entry).some((e) => e.type === "aquiferDrain"),
-  );
 /** Equal payments; the last one pays the remainder. */
 export function loanPayment(loan: number, seasons: number, k: number) {
   const each = Math.ceil(loan / seasons);

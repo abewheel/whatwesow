@@ -175,7 +175,7 @@ test("irrigation limits show death separately from reduced harvests", async ({
     70,
     records(
       ["D-LIB-P", "B-SOC", "E-SOC", "O-SOC", "D-PRO-M"],
-      [6, 22, 37, 55, 69],
+      [6, 22, 37, 55, 70],
     ),
     [
       { crop: "corn", growth: 0 },

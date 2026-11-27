@@ -58,7 +58,7 @@
     {
       "id": "Drought",
       "title": "Drought",
-      "trigger": "A drought has left the valley short of water. All farms pump from the same water supply underground. If some farms pump too much, others may get none. During the drought, crops that need lots of water grow only half as much.",
+      "trigger": "A drought has left the valley short of water. Almost no rain has fallen. During the drought, crops that need lots of water grow only half as much. Crops that get extra water grow as usual.",
       "lobby": "Valley Water Users' Association",
       "lobbyAsk": -40,
       "policies": [
@@ -84,18 +84,13 @@
         {
           "pos": 40,
           "name": "Every farm can build its own well",
-          "immediate": "You can build your own well. In a drought, it waters your thirsty crops. But every farm pumps hard, and that drains the water under the valley. So the next drought lasts two seasons.",
+          "immediate": "You can build your own well, unless a rule you still have to follow says you can't. A new well is ready next season. In a drought, a working well waters your thirsty crops.",
           "drag": "None",
           "modifier": "unlockedActions: [drillWell]",
           "effects": [
             {
               "type": "unlockAction",
               "action": "drillWell",
-              "duration": "standing"
-            },
-            {
-              "type": "aquiferDrain",
-              "droughtSeasons": 2,
               "duration": "standing"
             }
           ],
@@ -143,7 +138,7 @@
         {
           "pos": -40,
           "name": "A water board with a rising water tax",
-          "immediate": "The water board now does all the pumping. So any well on your farm is sealed. You pay a tax on every gallon the board pumps for you, and the tax goes up as you use more. Only about 60% of your thirsty crops get water. The rest dry up and die.",
+          "immediate": "The water board now does all the pumping. So any well on your farm is sealed. You pay a tax on every gallon the board pumps for you, and the tax goes up as you use more. Only about 60% of your thirsty crops get water. In this drought, they get just enough to grow half as much. The rest dry up and die.",
           "drag": "The rising water tax stays. From now on, only about 60% of your thirsty crops get water each season, and the rest die. Any well on your farm stays sealed. You can't build a new well, and you can't buy or sell water.",
           "modifier": "waterTax: rises per unit pumped; effective irrigationCap ≈ 0.6 × planted; sealedBuildings: [well]; lockedActions: [tradeWater, drillWell]",
           "effects": [
@@ -488,7 +483,7 @@
     {
       "id": "Eminent domain",
       "title": "Land for a dam",
-      "trigger": "The county plans to build a dam that will create a lake. The lake will give towns down the river water all year. But it will cover the fields on the east side of your farm.",
+      "trigger": "The county plans to build a dam that will create a lake. The lake will give towns down the river water all year. But the county wants land from your farm for the lake.",
       "lobby": "County Board",
       "lobbyAsk": -40,
       "policies": [
@@ -631,7 +626,7 @@
     {
       "id": "Overproduction",
       "title": "Too much of one crop",
-      "trigger": "Your farm had its best year ever. But there's now more of your top crop for sale than buyers want. Its price has dropped 25%. Other farmers blame you for their trouble selling crops. They want the council to act.",
+      "trigger": "There's now more of your top crop for sale than buyers want. Its price has dropped 25%. Other farmers blame you for their trouble selling crops. They want the council to act.",
       "lobby": "Growers' Association",
       "lobbyAsk": -40,
       "policies": [
@@ -801,7 +796,7 @@
       "key": "OBJ",
       "cardType": "Moral — rights",
       "premiseType": "moral_rights",
-      "argument": "You have a right to your share of the valley's water, just as you own your land. No one should be allowed to pump away your share. You should choose whether to use it or sell it.",
+      "argument": "You have a right to your own water, just as you own your land. No one should be allowed to take that right from you. You should choose whether to sell your water or buy more.",
       "explicitShift": 10,
       "conclusionPos": 80
     },
@@ -812,7 +807,7 @@
       "key": "LIB-P",
       "cardType": "Practical — efficiency (silent on standard)",
       "premiseType": "practical",
-      "argument": "A farm with its own well can reach water even when the supply runs low. Let every farm build a well to keep its crops safe in the next drought.",
+      "argument": "Let every farm build a well and use it in a drought. Then a farm with a working well can water its crops even when no rain falls.",
       "explicitShift": 0,
       "conclusionPos": 40,
       "personaLabel": "Practical libertarian"
@@ -824,7 +819,7 @@
       "key": "LIB-M",
       "cardType": "Moral — common good (explicit)",
       "premiseType": "moral_common_good",
-      "argument": "Big farms have wells, but small farms can be left without water. Let every farm build its own well. Then the whole valley gets water. That's best for everyone.",
+      "argument": "A drought can hurt crops on big farms and small ones. Let every farm build its own well. When more crops get water, the whole valley has more food. That's best for everyone.",
       "explicitShift": -6,
       "conclusionPos": 40,
       "personaLabel": "Bleeding-heart libertarian"
@@ -858,7 +853,7 @@
       "key": "SOC",
       "cardType": "Moral — collective justice",
       "premiseType": "moral_collective",
-      "argument": "The water belongs to all of us. The whole valley comes first, so no farm should be allowed to pump it dry. Give each farm water based on how much it needs.",
+      "argument": "Water belongs to all of us. The whole valley comes first, so no farm should be allowed to buy or sell water. Give each farm water based on how much it needs.",
       "explicitShift": -10,
       "conclusionPos": -80
     },
@@ -1176,14 +1171,14 @@
     "answer": {
       "moral_rights": "You stood up for your rights. You said the choice is yours to make. The council heard both sides, and you won that argument.",
       "practical": "You showed your plan would work. But you never said why it was right. So the council heard only one argument about right and wrong. It was the one for more control.",
-      "moral_common_good": "You argued about what's best for everyone. The other side said more control is best for the whole valley, so they beat you on your own idea.",
+      "moral_common_good": "You argued about what's best for everyone. The other side said more control is best for the whole valley. So your own idea helped their side.",
       "moral_positive_right": "You argued for more control yourself.",
       "moral_collective": "You argued for more control yourself."
     },
     "answerPast": {
       "moral_rights": "You stood up for your rights.",
       "practical": "You said your plan would work. But you never said why it was right.",
-      "moral_common_good": "You argued about what's best for everyone, and the other side beat you on that idea.",
+      "moral_common_good": "You argued about what's best for everyone. That argument helped the other side.",
       "moral_positive_right": "You argued for more control yourself.",
       "moral_collective": "You argued for more control yourself."
     },

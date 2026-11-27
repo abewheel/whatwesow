@@ -128,23 +128,17 @@ describe("council rules in the farmhouse", () => {
     expect(none.council.facts[0]).toBe(
       "Drought this season: no thirsty crops are growing.",
     );
-    // The second season of a long drought: the corn that dried in spring stays dry.
-    const long = outlook(
-      farmAt(26, pumping(25), drySown(["corn", 1, true], ["tomato", 0])),
+    // A crop that has already dried is not dried a second time.
+    const dried = outlook(
+      farmAt(26, pumping(26), drySown(["corn", 1, true], ["tomato", 0])),
     );
-    expect(long.council.facts[0]).toBe(
+    expect(dried.council.facts[0]).toBe(
       "Drought this season: 1 thirsty crop will dry to half yield; 1 other already dried.",
     );
-    expect(long.next.message).toContain("Drought: 1 thirsty crop dried");
-    // Water at cost lasts the whole drought, its second season too.
-    const covered = outlook(
-      farmAt(26, atCost(25), drySown(["corn", 1, true], ["tomato", 0])),
-    );
-    expect(covered.council.facts[0]).toBe(
-      "Drought this season: your 2 thirsty crops are watered, 1 coin each at End turn.",
-    );
-    expect(covered.next.message).not.toContain("Drought:");
-    expect(covered.next.message).toContain("Water at cost: −2 coins.");
+    expect(dried.next.message).toContain("Drought: 1 thirsty crop dried");
+    // A drought lasts one season: the season after the meeting has none.
+    const after = outlook(farmAt(27, pumping(26), three));
+    expect(after.council.facts.join(" ")).not.toContain("Drought this season");
   });
   it("states bought, partly bought and sold water truthfully", () => {
     const unwatered = outlook(farmAt(6, trade, three));

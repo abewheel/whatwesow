@@ -20,12 +20,7 @@ import {
   type MicroState,
 } from "../micro/state";
 import { buildings, isTree, type BuildingKind } from "../micro/world";
-import {
-  aquiferDrained,
-  councilLedger,
-  cropIds,
-  pendingCrisis,
-} from "./crisis-rules";
+import { councilLedger, cropIds, pendingCrisis } from "./crisis-rules";
 import {
   advanceSeason,
   farmContext,
@@ -47,18 +42,16 @@ type Season = (typeof seasons)[number];
 /**
  * The seasons each crisis can fire in, and a farm condition that can only pick between them.
  * Every crisis lands while it can hurt: a summer drought or blight finds crops in the ground,
- * and a summer price crash covers the summer and fall harvests. Once an earlier policy has
- * drained the valley's water, a drought comes in spring so both of its seasons have crops to dry.
+ * and a summer price crash covers the summer and fall harvests.
  */
 export const crisisTiming: Record<
   string,
   {
     seasons: Season[];
-    drained?: Season[];
     ready?: (state: GameState) => boolean;
   }
 > = {
-  Drought: { seasons: ["summer"], drained: ["spring"] },
+  Drought: { seasons: ["summer"] },
   Blight: { seasons: ["summer"] },
   "Eminent domain": {
     seasons: ["spring", "summer"],
@@ -87,8 +80,7 @@ export function crisisDue(state: GameState): string | null {
     records.length ? records.at(-1)!.turn + catchUp : 0,
   );
   const timing = crisisTiming[id];
-  const when =
-    timing.drained && aquiferDrained(records) ? timing.drained : timing.seasons;
+  const when = timing.seasons;
   if (turn < earliest || !when.includes(state.season)) return null;
   // The condition can delay a crisis to a later season of the year, never past it.
   const later = when.some(
