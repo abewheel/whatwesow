@@ -94,6 +94,38 @@ export function crisisDue(state: GameState): string | null {
   return !timing.ready || timing.ready(state) || !later ? id : null;
 }
 
+/**
+ * The soonest turn after `turn` that the next crisis `id` in the run order could fire, as
+ * `crisisDue` allows: each crisis still to come keeps its year and the catch-up gap, and lands
+ * in the first season it can fire in. A farm condition can only delay one, so no crisis fires
+ * sooner. Undefined when none can come by the end of year 30.
+ */
+export function crisisAhead(
+  records: CrisisRecord[] = [],
+  turn: number,
+  id: string,
+) {
+  let last = records.at(-1)?.turn;
+  for (let n = records.length; n < runOrder.length; n++) {
+    // Crises fire only at End turn, so the next one comes next season at the soonest.
+    let at = Math.max(
+      (crisisYears[n] - 1) * seasons.length + 1,
+      last === undefined ? 0 : last + catchUp,
+      turn + 1,
+    );
+    while (
+      !crisisTiming[runOrder[n]].seasons.includes(
+        seasons[(at - 1) % seasons.length],
+      )
+    )
+      at++;
+    if (at > lastYear * seasons.length) return undefined;
+    if (runOrder[n] === id) return at;
+    last = at;
+  }
+  return undefined;
+}
+
 /** First by score, then the higher harvest value, then crop table order; undefined when nothing scores. */
 function bestCrop(
   state: MicroState,

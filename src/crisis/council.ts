@@ -1,11 +1,12 @@
 import type { FarmPolicy } from "../contracts/farm-policy";
+import { crisisAhead } from "../game/crisis";
 import { councilState } from "../game/crisis-rules";
 import type { WaterOutlook } from "../game/state";
 import type { CrisisRecord } from "../macro/state";
 import { rotationApplies, salesThisTurn } from "../micro/money";
 import { crops, thirstyPlots, type MicroState } from "../micro/state";
 import { buildings, type BuildingKind } from "../micro/world";
-import { content, engine, type CrisisState } from "./engine";
+import { engine, type CrisisState } from "./engine";
 
 // The farmhouse's "Council rules": the council's standing rules in its own words, what
 // they mean for the farm this season, and the trades a crisis opens up. The meeting lists
@@ -150,15 +151,6 @@ export function standingRules(
   });
 }
 
-/**
- * Whether a drought can still come after `turn`: one is left in the council's run order, and
- * crises still fire (through year 30, as `crisisDue` allows). On schedule the droughts are
- * crises 1 and 5, in years 2 and 18; a save behind schedule meets its own later.
- */
-const droughtAhead = (records: CrisisRecord[] = [], turn: number) =>
-  turn < 4 * 30 &&
-  content.params.runOrder.slice(records.length).includes("Drought");
-
 /** Facts the player needs this season, plus the water and price trades on offer. */
 export function councilFacts(
   state: MicroState & { crises?: CrisisRecord[] },
@@ -217,7 +209,10 @@ export function councilFacts(
       }.`,
     );
   // Droughts come only as crises. Once none can come, the lines about droughts leave the list.
-  const droughtLeft = drought || droughtAhead(state.crises, turn);
+  // On schedule the droughts are in years 2 and 18; a save behind schedule meets its own later,
+  // if it can still reach one by year 30.
+  const droughtLeft =
+    drought || crisisAhead(state.crises, turn, "Drought") !== undefined;
   if (policy.waterTrade && !drought && droughtLeft)
     facts.push(
       `In a drought you can buy water at ${policy.waterTrade.buy} coins or sell your water rights at ${policy.waterTrade.sell} per thirsty crop.`,

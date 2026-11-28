@@ -1013,18 +1013,32 @@ describe("the farmhouse's lines on droughts and premium seed, and when it draws 
     const ada = game(65, "OBJ");
     expect(ada.trading).toEqual([66, 86]);
     expect(ada.stating(trade)).toEqual(span(67, 85));
+    // A save with no crises in year 26 spring meets four. The second drought would come no
+    // sooner than turn 119, in fall, and droughts come in summer, so it never comes by year 30:
+    // the lines leave once the first drought ends, though a drought is left in the run order.
+    const later = game(101, "LIB-P");
+    expect(later.crises.map((r) => `${r.id} ${r.turn}`)).toEqual([
+      "Drought 102",
+      "Blight 106",
+      "Eminent domain 110",
+      "Overproduction 115",
+    ]);
+    expect(later.stating(well)).toEqual([102]);
+    const laterTrade = game(101, "OBJ");
+    expect(laterTrade.trading).toEqual([102]);
+    expect(laterTrade.stating(trade)).toEqual([]);
     // A save with no crises in year 30 spring meets one, a drought in summer. No crisis fires
-    // after year 30, so the lines leave in year 30 winter, though a drought is left in the
-    // run order; with nothing else to see, the farmhouse draws no Council rules.
+    // after year 30, so the lines leave in year 30 fall; with nothing else to see, the
+    // farmhouse draws no Council rules.
     const late = game(117, "LIB-P");
     expect(late.crises.map((r) => r.id)).toEqual(["Drought"]);
-    expect(late.stating(well)).toEqual([118, 119]);
+    expect(late.stating(well)).toEqual([118]);
     expect(
       [...late.visible].flatMap(([turn, shown]) => (shown ? [turn] : [])),
-    ).toEqual([118, 119]);
+    ).toEqual([118]);
     const lateTrade = game(117, "OBJ");
     expect(lateTrade.trading).toEqual([118]);
-    expect(lateTrade.stating(trade)).toEqual([119]);
+    expect(lateTrade.stating(trade)).toEqual([]);
   });
   it("draws the Council rules only with something to see besides the water outlook", () => {
     // End turn brings the first drought over five growing corn plots, and the council waits.

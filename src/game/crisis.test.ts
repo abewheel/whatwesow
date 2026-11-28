@@ -2,7 +2,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { mix } from "../contracts/world";
 import { councilFacts } from "../crisis/council";
 import { content, engine } from "../crisis/engine";
-import { maxCrises, seasons, turnNumber } from "../macro/state";
+import {
+  maxCrises,
+  seasons,
+  turnNumber,
+  type CrisisRecord,
+} from "../macro/state";
 import { animalQuote, plantQuote, saleQuote } from "../micro/money";
 import { actOnFarm as farmAction, type FarmAction } from "../micro/rules";
 import { crops, harvestValue, type CropId, type Plot } from "../micro/state";
@@ -11,6 +16,7 @@ import {
   answerCrisis,
   answerOffer,
   blightCrop,
+  crisisAhead,
   crisisDue,
   crisisYears,
   crisisPolicy,
@@ -214,6 +220,59 @@ describe("when crises fire", () => {
       });
     expect(crisisDue(glut(54))).toBeNull();
     expect(crisisDue(glut(55))).toBe("Overproduction");
+  });
+  it("knows the soonest turn each kind of crisis can still come, and when none can", () => {
+    // Saves with no crises, started in every season of the game, meet crises as crisisDue
+    // fires them. With 9 plots nothing delays one, so each forecast is the turn it fires; with
+    // 5, Eminent domain waits for summer, and no forecast is later than its crisis.
+    for (const plots of [9, 5])
+      for (let start = 1; start <= 120; start++) {
+        const records: CrisisRecord[] = [];
+        const forecasts: {
+          turn: number;
+          seen: number;
+          id: string;
+          ahead?: number;
+        }[] = [];
+        for (let turn = start; turn <= 120; turn++) {
+          for (const id of Object.keys(crisisTiming))
+            forecasts.push({
+              turn,
+              seen: records.length,
+              id,
+              ahead: crisisAhead(records, turn, id),
+            });
+          const id = crisisDue(
+            farmAt(turn + 1, {
+              crises: records,
+              plots: Array(plots).fill(null),
+              plotCells: homesteadState().plotCells.slice(0, plots),
+              plotIds: homesteadState().plotIds.slice(0, plots),
+            }),
+          );
+          if (id)
+            records.push({
+              id,
+              turn: turn + 1,
+              pick: card(id, "OBJ"),
+              ...(id === "Blight" || id === "Overproduction"
+                ? { crop: "corn" }
+                : {}),
+            });
+        }
+        for (const { turn, seen, id, ahead } of forecasts) {
+          const fires = records.slice(seen).find((r) => r.id === id)?.turn;
+          if (plots === 9)
+            expect({ start, turn, id, ahead }).toEqual({
+              start,
+              turn,
+              id,
+              ahead: fires,
+            });
+          else if (fires !== undefined)
+            expect(ahead).toBeLessThanOrEqual(fires);
+        }
+      }
   });
   it("fires nothing after year 30 or while a crisis waits for an answer", () => {
     const seven = order.slice(0, 7).map((id, k) => ({
