@@ -102,11 +102,11 @@
           "pos": 0,
           "name": "A public water company does the pumping",
           "immediate": "A public water company now pumps water for the whole valley. So any well on your farm is sealed. While this drought lasts, the company sells you water for just what it costs to pump.",
-          "drag": "From now on, you pay a water bill. Any well on your farm stays sealed. You can't build a new well, and you can't buy or sell water.",
+          "drag": "From now on, you pay a water bill. Any well on your farm stays sealed. You can't build a new well, and you can't buy or sell water with other farms.",
           "dragLater": [
             {
               "when": "wellsOpen",
-              "text": "From now on, you pay a water bill. You can't buy or sell water."
+              "text": "From now on, you pay a water bill. You can't buy or sell water with other farms."
             },
             {
               "when": "waterTrade",
@@ -149,7 +149,7 @@
           "pos": -40,
           "name": "A water board with a rising water tax",
           "immediate": "The water board now does all the pumping. So any well on your farm is sealed. You pay a tax on every gallon the board pumps for you, and the tax goes up as you use more. Only about 60% of your thirsty crops get water. In this drought, they get just enough to grow half as much. The rest dry up and die.",
-          "drag": "The rising water tax stays. From now on, only about 60% of your thirsty crops get water each season, and the rest die. Any well on your farm stays sealed. You can't build a new well, and you can't buy or sell water.",
+          "drag": "The rising water tax stays. From now on, only about 60% of your thirsty crops get water each season, and the rest die. Any well on your farm stays sealed. You can't build a new well, and you can't buy or sell water with other farms.",
           "modifier": "waterTax: rises per unit pumped; effective irrigationCap ≈ 0.6 × planted; sealedBuildings: [well]; lockedActions: [tradeWater, drillWell]",
           "effects": [
             {
@@ -186,7 +186,7 @@
           "pos": -80,
           "name": "Water handed out by need",
           "immediate": "Water is handed out by need. Your farm gets water for only about 40% of your thirsty crops. The rest die. Your well is sealed.",
-          "drag": "Your water stays limited to about 40% of your thirsty crops. Your well stays sealed. You can't buy or sell water.",
+          "drag": "Your water stays limited to about 40% of your thirsty crops. Your well stays sealed. You can't buy or sell water with other farms.",
           "modifier": "irrigationCap: 0.4 × planted; lockedActions: [tradeWater, drillWell]",
           "effects": [
             {
@@ -219,7 +219,7 @@
     {
       "id": "Blight",
       "title": "Crop disease",
-      "trigger": "A crop disease called blight is spreading through the valley. It comes from bad seed and spreads to nearby farms. It has already killed one of your crops. You can't plant that crop again for two planting seasons.",
+      "trigger": "A crop disease called blight is spreading through the valley. It comes from bad seed and spreads to nearby farms. It has already hit one of your crops. If that crop was growing in your fields, it died. You can't plant that crop again for two planting seasons.",
       "lobby": "Seed Trade Association",
       "lobbyAsk": -40,
       "policies": [
@@ -611,7 +611,7 @@
           "pos": -80,
           "name": "Take the best land, pay nothing",
           "immediate": "The county picks the land it wants. It takes your 8 best plots and pays you nothing. Water from the rest of your land runs into the new lake. So the county now decides what you plant on your land. From now on, all seed is free.",
-          "drag": "The county limits building on your farm. You can't build more of any kind of building than you have now, or any kind you don't have yet. Trees don't count. You need a permit to plant. Get it at the council office the season before you plant. Each season the county picks the one crop you may plant. All seed is free. You pay a fine if you plant anything else or plant without a permit.",
+          "drag": "The county limits building on your farm. You can't have more of any kind of building than you had when the rule passed. You can't build any kind you didn't have then. Trees don't count. You need a permit to plant. Get it at the council office the season before you plant. Each season the county picks the one crop you may plant. All seed is free. You pay a fine if you plant anything else or plant without a permit.",
           "modifier": "removeTiles: {count: 8, selection: mostProductive, cashPerTile: 0}; permitDelayTicks on plant; cropChoiceLocked: true; freeSeed: true",
           "effects": [
             {
@@ -727,7 +727,7 @@
           "pos": -40,
           "name": "The farm office limits planting and sales",
           "immediate": "Your top crop is destroyed on every plot after the first 5. The county farm office now limits how much each farm sells, so every farm gets its turn. When the price drop ends, the office locks every crop at the normal price it has today.",
-          "drag": "You can't grow your top crop on more than 5 plots. One plot in five must stay empty each season. Breaking either rule costs a fine. Each season you can make about one sale for every two plots you have. Sales over that number earn nothing and don't count toward upgrades. Crop prices never go up when you improve your farm.",
+          "drag": "You can't grow your top crop on more than 5 plots. One plot in five must stay empty each season. Breaking either rule costs a fine. Each season the farm office lets you make 3 sales. With more than 6 plots, it lets you make about one for every two plots. Sales over that number earn nothing and don't count toward upgrades. Crop prices never go up when you improve your farm.",
           "dragCrop": "In this rule, your top crop is {crop}. It was your top crop when the rule passed.",
           "dragCrops": "In this rule, your top crops are {crops}. Each was your top crop when the rule passed. Each crop has its own 5 plots.",
           "modifier": "destroyCrop: {crop: top, aboveTiles: 5}; maxTilesPerCrop: {top: 5}; fallow: 0.2; quota (steady); priceFixed: current",
@@ -774,7 +774,7 @@
           "pos": -80,
           "name": "Ban the crop and take what's above average",
           "immediate": "Your top crop is banned. Every plot of it is destroyed.",
-          "drag": "At every harvest, you earn no more for a crop than the average farm in the valley does. Anything above that is taken. Crop prices never go up. Your buildings can't be upgraded. Each season the council sets a limit on how many sales you can make, and the limit changes each season. Sales over the limit earn nothing and don't count toward upgrades. Planting the banned crop costs a fine.",
+          "drag": "At every harvest, you get no higher price for a crop than the average farm in the valley does. Anything above that is taken. Crop prices never go up. Your buildings can't be upgraded. Each season the council sets a limit on how many sales you can make, and the limit changes each season. Sales over the limit earn nothing and don't count toward upgrades. Planting the banned crop costs a fine.",
           "dragCrop": "The banned crop is {crop}.",
           "modifier": "destroyCrop: {crop: top, aboveTiles: 0}; banCrops: [top]; confiscateAboveAvg: 1.0; quota; priceFixed: current",
           "effects": [
@@ -866,7 +866,7 @@
       "key": "PRO-P",
       "cardType": "Practical — expertise",
       "premiseType": "practical",
-      "argument": "Scientists know how much water we can pump before it runs out. Follow their plan: tax farms more when they use more water. That will make the water last longer.",
+      "argument": "Scientists know how much water each crop needs. Follow their plan: tax farms more when they use more water. That will give every farm a reason to use less.",
       "explicitShift": 0,
       "conclusionPos": -40
     },

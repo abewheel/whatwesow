@@ -1,18 +1,21 @@
 import { describe, expect, it } from "vitest";
 import {
   councilFacts,
+  councilVisible,
   laterWhen,
   rotationNamed,
   standingRules,
+  waterFact,
 } from "./council";
 import { councilView } from "./dialog";
 import { content, engine } from "./engine";
 import { revealView } from "./view";
 import type { FarmPolicy } from "../contracts/farm-policy";
+import { seedQuote } from "../micro/money";
 import { homesteadMicroState, type CropId, type Plot } from "../micro/state";
-import { seasons, type CrisisRecord } from "../macro/state";
-import { answerCrisis } from "../game/crisis";
-import { councilLedger } from "../game/crisis-rules";
+import { seasons, turnNumber, type CrisisRecord } from "../macro/state";
+import { answerCrisis, answerOffer, endTurn } from "../game/crisis";
+import { councilLedger, pendingCrisis } from "../game/crisis-rules";
 import {
   advanceSeason,
   farmContext,
@@ -114,7 +117,7 @@ describe("council rules in the farmhouse", () => {
     });
     expect(later.water).toBeUndefined();
     expect(later.facts).toContain(
-      "In a drought you can buy water at 12 coins or sell your rights at 6 per thirsty crop.",
+      "In a drought you can buy water at 12 coins or sell your water rights at 6 per thirsty crop.",
     );
     const partly = councilFacts(
       { ...farm, water: { turn: 6, choice: "bought", plots: [1] } },
@@ -424,6 +427,8 @@ describe("rules you still have to follow", () => {
     check = policyAt("Blight", 0),
     government = policyAt("Price crash", -80),
     halfPrice = policyAt("Eminent domain", -40),
+    bestLand = policyAt("Eminent domain", -80),
+    waterBoard = policyAt("Drought", -40),
     deal = policyAt("Overproduction", 40),
     fee = policyAt("Overproduction", 0),
     office = policyAt("Overproduction", -40),
@@ -442,7 +447,7 @@ describe("rules you still have to follow", () => {
     const reopened = meetings(["PRO-M", "OBJ", "OBJ", "OBJ", "LIB-P"]);
     expect(passed(reopened).at(-1)).toBe("Every farm can build its own well");
     expect(listed(reopened)).toEqual([
-      `${company.name}: From now on, you pay a water bill. You can't buy or sell water.`,
+      `${company.name}: From now on, you pay a water bill. You can't buy or sell water with other farms.`,
     ]);
     // In the other order the water company seals the wells last, so its whole line stays.
     expect(passed(atCost(26)).at(-1)).toBe(company.name);
@@ -461,8 +466,68 @@ describe("rules you still have to follow", () => {
     // No game opens the wells and brings trading back together. Were both to hold, the
     // order in content.json decides: the wording for open wells comes first.
     expect(texts({ waterTrade: { buy: 12, sell: 6 } })).toEqual([
-      "From now on, you pay a water bill. You can't buy or sell water.",
+      "From now on, you pay a water bill. You can't buy or sell water with other farms.",
     ]);
+  });
+  it("says water can't be bought or sold with other farms, in each water line and its shorter one", () => {
+    // Nora Delgado's card brings the water company at the first drought.
+    expect(listed(meetings(["PRO-M"]))).toEqual([
+      `${company.name}: From now on, you pay a water bill. Any well on your farm stays sealed. You can't build a new well, and you can't buy or sell water with other farms.`,
+    ]);
+    // Walt Finch's card at the second drought opens the wells again; the shorter line keeps
+    // the other farms.
+    const reopened = meetings(["PRO-M", "OBJ", "OBJ", "OBJ", "LIB-P"]);
+    expect(passed(reopened)[0]).toBe(company.name);
+    expect(passed(reopened).at(-1)).toBe("Every farm can build its own well");
+    expect(listed(reopened)).toEqual([
+      `${company.name}: From now on, you pay a water bill. You can't buy or sell water with other farms.`,
+    ]);
+    // Tom Brennan's card at both droughts: the water board's line says the same.
+    const control = meetings(every("SOC", 5));
+    expect(passed(control).at(-1)).toBe(waterBoard.name);
+    expect(listed(control)).toContain(
+      `${waterBoard.name}: The rising water tax stays. From now on, only about 60% of your thirsty crops get water each season, and the rest die. Any well on your farm stays sealed. You can't build a new well, and you can't buy or sell water with other farms.`,
+    );
+    // No card passes water handed out by need, but its line says the same.
+    expect(policyAt("Drought", -80).drag).toBe(
+      "Your water stays limited to about 40% of your thirsty crops. Your well stays sealed. You can't buy or sell water with other farms.",
+    );
+  });
+  it("gives the farm office's own number of sales, the one the farmhouse counts", () => {
+    // Tom Brennan's card brings the farm office at the first "Too much of one crop", on pumpkin.
+    const answered = meetings(every("SOC", 4));
+    expect(passed(answered).at(-1)).toBe(office.name);
+    expect(listed(answered)).toContain(
+      `${office.name}: In this rule, your top crop is pumpkin. It was your top crop when the rule passed. You can't grow your top crop on more than 5 plots. One plot in five must stay empty each season. Breaking either rule costs a fine. Each season the farm office lets you make 3 sales. With more than 6 plots, it lets you make about one for every two plots. Sales over that number earn nothing and don't count toward upgrades. Crop prices never go up when you improve your farm.`,
+    );
+    // The farmhouse's own count agrees: 3 sales up to 6 plots, then one for every two.
+    const allowed = (plots: number) => {
+      const state = farmAt(19, answered, sown().slice(0, plots), {
+        plotCells: homesteadState().plotCells.slice(0, plots),
+        plotIds: homesteadState().plotIds.slice(0, plots),
+      });
+      return councilFacts(state, farmContext(state)).facts.filter((fact) =>
+        fact.startsWith("Sales allowed"),
+      );
+    };
+    expect([4, 6, 7, 9].map(allowed)).toEqual([
+      ["Sales allowed: 0 of 3 this season."],
+      ["Sales allowed: 0 of 3 this season."],
+      ["Sales allowed: 0 of 4 this season."],
+      ["Sales allowed: 0 of 5 this season."],
+    ]);
+  });
+  it("says the ban caps a crop's price, and the land rule counts buildings from when it passed", () => {
+    // Tom Brennan's card every time: the best land for nothing at the second dam, then the ban.
+    const control = meetings(every("SOC", 8));
+    expect(passed(control).slice(-2)).toEqual([bestLand.name, ban.name]);
+    const lines = listed(control);
+    expect(lines).toContain(
+      `${bestLand.name}: The county limits building on your farm. You can't have more of any kind of building than you had when the rule passed. You can't build any kind you didn't have then. Trees don't count. You need a permit to plant. Get it at the council office the season before you plant. Each season the county picks the one crop you may plant. All seed is free. You pay a fine if you plant anything else or plant without a permit.`,
+    );
+    expect(lines.at(-1)).toBe(
+      `${ban.name}: The banned crop is tomato. At every harvest, you get no higher price for a crop than the average farm in the valley does. Anything above that is taken. Crop prices never go up. Your buildings can't be upgraded. Each season the council sets a limit on how many sales you can make, and the limit changes each season. Sales over the limit earn nothing and don't count toward upgrades. Planting the banned crop costs a fine.`,
+    );
   });
   it("takes the seed label's line off the list once a land vote makes all seed free", () => {
     // Walt Finch's card at the crop disease passes the label; Tom Brennan's at the second dam
@@ -529,14 +594,14 @@ describe("rules you still have to follow", () => {
     // Its result screen already counts the vote for wells it reports.
     const reopened = answerCrisis(drought, card("Drought", "LIB-P")).state;
     expect(meeting(reopened).rules).toBe(
-      `<h3>Rules you still have to follow</h3><ul class="crisis-standing">${item(company.name, "From now on, you pay a water bill. You can't buy or sell water.")}</ul>`,
+      `<h3>Rules you still have to follow</h3><ul class="crisis-standing">${item(company.name, "From now on, you pay a water bill. You can't buy or sell water with other farms.")}</ul>`,
     );
     // The next meeting's first screen lists the same shorter line, not the engine's whole one.
     const crash = meeting(waiting(reopened.crises!)).body;
     expect(crash).toContain(
       item(
         company.name,
-        "From now on, you pay a water bill. You can't buy or sell water.",
+        "From now on, you pay a water bill. You can't buy or sell water with other farms.",
       ),
     );
     expect(crash).not.toContain("sealed");
@@ -707,7 +772,7 @@ describe("the meeting's result screen and the rules under it", () => {
     expect(screen).toContain(
       item(
         company.name,
-        "From now on, you pay a water bill. You can't buy or sell water.",
+        "From now on, you pay a water bill. You can't buy or sell water with other farms.",
       ),
     );
     expect(screen).not.toContain("sealed");
@@ -785,7 +850,7 @@ describe("the meeting's result screen and the rules under it", () => {
     expect(rules).toContain(
       item(
         office.name,
-        "In this rule, your top crop is pumpkin. It was your top crop when the rule passed. You can't grow your top crop on more than 5 plots. One plot in five must stay empty each season. Breaking either rule costs a fine. Each season you can make about one sale for every two plots you have. Sales over that number earn nothing and don't count toward upgrades. Crop prices never go up when you improve your farm.",
+        "In this rule, your top crop is pumpkin. It was your top crop when the rule passed. You can't grow your top crop on more than 5 plots. One plot in five must stay empty each season. Breaking either rule costs a fine. Each season the farm office lets you make 3 sales. With more than 6 plots, it lets you make about one for every two plots. Sales over that number earn nothing and don't count toward upgrades. Crop prices never go up when you improve your farm.",
       ),
     );
     // The farmhouse still shows the deal's price beside the farm office's fixed ones.
@@ -811,5 +876,236 @@ describe("the meeting's result screen and the rules under it", () => {
     for (const screen of [nora, tom])
       expect(screen).not.toContain("other side");
     expect(tom).not.toContain("Someone else");
+  });
+});
+
+describe("the farmhouse's lines on droughts and premium seed, and when it draws them", () => {
+  const premium = policyAt("Blight", 80),
+    halfPrice = policyAt("Eminent domain", -40),
+    waterTrading = policyAt("Drought", 80),
+    wells = policyAt("Drought", 40);
+  const well = "A working well waters your thirsty crops in a drought.",
+    trade =
+      "In a drought you can buy water at 12 coins or sell your water rights at 6 per thirsty crop.";
+  /** Every turn from `first` to `last`. */
+  const span = (first: number, last: number) =>
+    Array.from({ length: last - first + 1 }, (_, i) => first + i);
+  /**
+   * A whole game through End turn, from a save with no crises at `start`: one person's card at
+   * every meeting, every deal refused. The farmhouse's facts and trades in each season, once
+   * the meeting fired that season has its answer.
+   */
+  const game = (start: number, key: string) => {
+    let state = farmAt(start, [], sown());
+    const farmhouse = new Map<number, ReturnType<typeof councilFacts>>();
+    const visible = new Map<number, boolean>();
+    for (;;) {
+      const waiting = pendingCrisis(state);
+      if (waiting) {
+        state = waiting.pick
+          ? answerOffer(state, false).state
+          : answerCrisis(state, card(waiting.id, key)).state;
+        continue;
+      }
+      const turn = turnNumber(state),
+        context = farmContext(state),
+        council = councilFacts(state, context);
+      farmhouse.set(turn, council);
+      visible.set(turn, councilVisible(council, waterFact(state, context)));
+      if (turn === 160) break;
+      state = endTurn(state).state;
+    }
+    /** The turns whose farmhouse states this fact. */
+    const stating = (fact: string) =>
+      [...farmhouse].flatMap(([turn, c]) =>
+        c.facts.includes(fact) ? [turn] : [],
+      );
+    /** The turns whose farmhouse offers the drought's water trade. */
+    const trading = [...farmhouse].flatMap(([turn, c]) =>
+      c.water ? [turn] : [],
+    );
+    return { crises: state.crises!, stating, trading, visible };
+  };
+
+  it("points to the seed shop for premium seed, and drops its higher price while all seed is free", () => {
+    const premiumLine = (
+      crises: CrisisRecord[],
+      turn = crises.at(-1)!.turn,
+    ) => {
+      const state = farmAt(turn, crises, sown());
+      const context = farmContext(state);
+      return {
+        facts: councilFacts(state, context).facts.filter((fact) =>
+          fact.startsWith("Premium seed"),
+        ),
+        seed: seedQuote(state, "corn", context.policy),
+        premium: seedQuote(state, "corn", context.policy, true),
+      };
+    };
+    // Ada Kessler's card at the crop disease passes premium seed, which costs more at the shop.
+    const sold = meetings(every("OBJ", 2));
+    expect(passed(sold).at(-1)).toBe(premium.name);
+    expect(premiumLine(sold)).toEqual({
+      facts: [
+        "Premium seed is offered at the seed shop: it costs more and yields more, but some plantings fail.",
+      ],
+      seed: 12,
+      premium: 18,
+    });
+    // Nora Delgado's card at the second dam takes land at half price, and all seed is free,
+    // premium seed too, in every season after.
+    const answers = [
+      "PRO-M",
+      "OBJ",
+      "PRO-M",
+      "LIB-P:decline",
+      "LIB-P",
+      "PRO-M",
+      "PRO-M",
+    ];
+    expect(premiumLine(meetings(answers.slice(0, 6)))).toMatchObject({
+      facts: [
+        "Premium seed is offered at the seed shop: it costs more and yields more, but some plantings fail.",
+      ],
+      premium: 18,
+    });
+    const free = meetings(answers);
+    expect(passed(free)).toContain(premium.name);
+    expect(passed(free).at(-1)).toBe(halfPrice.name);
+    for (const turn of [34, 35, 36, 37, 160])
+      expect(premiumLine(free, turn)).toEqual({
+        facts: [
+          "Premium seed is offered at the seed shop: it yields more, but some plantings fail.",
+        ],
+        seed: 0,
+        premium: 0,
+      });
+  });
+  it("states the wells and the water trade while a drought is on or still to come, and never after", () => {
+    // On schedule the droughts come in year 2 and year 18 summer: turns 6 and 70.
+    const walt = game(1, "LIB-P");
+    expect(walt.crises.map((r) => r.turn)).toEqual([
+      6, 22, 37, 55, 70, 86, 101, 119,
+    ]);
+    // Walt Finch's card passes the wells at both droughts.
+    expect(
+      passed(walt.crises).filter((_, k) => walt.crises[k].id === "Drought"),
+    ).toEqual([wells.name, wells.name]);
+    // Every season from the first answer through the last drought, then none.
+    expect(walt.stating(well)).toEqual(span(6, 70));
+    // Ada Kessler's card passes the water trade at both droughts.
+    const ada = game(1, "OBJ");
+    expect(
+      passed(ada.crises).filter((_, k) => ada.crises[k].id === "Drought"),
+    ).toEqual([waterTrading.name, waterTrading.name]);
+    // In each drought it is a trade on offer; in every season between, a line; after, neither.
+    expect(ada.trading).toEqual([6, 70]);
+    expect(ada.stating(trade)).toEqual(span(7, 69));
+  });
+  it("keeps them until a save behind schedule has met its own last drought", () => {
+    // A save with no crises in year 17 spring catches up a year apart: its second drought
+    // comes in year 22 summer, turn 86, not 70.
+    const walt = game(65, "LIB-P");
+    expect(walt.crises.map((r) => r.turn).slice(0, 5)).toEqual([
+      66, 70, 74, 79, 86,
+    ]);
+    expect(walt.stating(well)).toEqual(span(66, 86));
+    const ada = game(65, "OBJ");
+    expect(ada.trading).toEqual([66, 86]);
+    expect(ada.stating(trade)).toEqual(span(67, 85));
+    // A save with no crises in year 30 spring meets one, a drought in summer. No crisis fires
+    // after year 30, so the lines leave in year 30 winter, though a drought is left in the
+    // run order; with nothing else to see, the farmhouse draws no Council rules.
+    const late = game(117, "LIB-P");
+    expect(late.crises.map((r) => r.id)).toEqual(["Drought"]);
+    expect(late.stating(well)).toEqual([118, 119]);
+    expect(
+      [...late.visible].flatMap(([turn, shown]) => (shown ? [turn] : [])),
+    ).toEqual([118, 119]);
+    const lateTrade = game(117, "OBJ");
+    expect(lateTrade.trading).toEqual([118]);
+    expect(lateTrade.stating(trade)).toEqual([119]);
+  });
+  it("draws the Council rules only with something to see besides the water outlook", () => {
+    // End turn brings the first drought over five growing corn plots, and the council waits.
+    const corn = drySown(
+      ["corn", 0],
+      ["corn", 0],
+      ["corn", 0],
+      ["corn", 0],
+      ["corn", 0],
+    );
+    const waiting = endTurn(farmAt(5, [], corn)).state;
+    expect(pendingCrisis(waiting)?.id).toBe("Drought");
+    const shown = (state: GameState) => {
+      const context = farmContext(state);
+      return councilVisible(
+        councilFacts(state, context),
+        waterFact(state, context),
+      );
+    };
+    // Its only fact is the water outlook, which the farmhouse gives to screen readers alone.
+    const outlook =
+      "Drought this season: 5 thirsty crops will dry to half yield.";
+    expect(councilFacts(waiting, farmContext(waiting))).toEqual({
+      facts: [outlook],
+      standing: [],
+      water: undefined,
+      lock: undefined,
+    });
+    expect(shown(waiting)).toBe(false);
+    // Each answer leaves something to see beside the outlook: a line on wells, the water
+    // company's rule, or the water trade.
+    const after = (key: string) => {
+      const state = answerCrisis(waiting, card("Drought", key)).state;
+      return {
+        shown: shown(state),
+        council: councilFacts(state, farmContext(state)),
+      };
+    };
+    for (const key of content.params.handKeys)
+      expect(after(key).shown).toBe(true);
+    expect(after("LIB-P").council.facts).toEqual([outlook, well]);
+    expect(after("PRO-M").council).toMatchObject({
+      facts: [
+        "Drought this season: your 5 thirsty crops are watered, 1 coin each at End turn.",
+      ],
+      standing: [
+        expect.objectContaining({ policy: policyAt("Drought", 0).name }),
+      ],
+    });
+    expect(after("OBJ").council).toMatchObject({
+      facts: [
+        "Drought this season: 5 thirsty crops will dry to half yield unless you buy water.",
+      ],
+      standing: [],
+      water: { thirsty: 5 },
+    });
+    // Any fact but the outlook, a trade, the price lock or a standing rule draws it on its own.
+    const nothing = councilFacts(homesteadMicroState(), {
+      turn: 37,
+      policy: {},
+    });
+    expect(councilVisible(nothing)).toBe(false);
+    expect(councilVisible({ ...nothing, facts: [outlook] }, outlook)).toBe(
+      false,
+    );
+    expect(councilVisible({ ...nothing, facts: [outlook] })).toBe(true);
+    expect(
+      councilVisible(
+        councilFacts(
+          { ...homesteadMicroState(), owed: 25 },
+          { turn: 37, policy: {} },
+        ),
+      ),
+    ).toBe(true);
+    expect(
+      councilVisible(
+        councilFacts(homesteadMicroState(), {
+          turn: 37,
+          policy: { forwardContract: { mult: 0.85, seasons: 4 } },
+        }),
+      ),
+    ).toBe(true);
   });
 });

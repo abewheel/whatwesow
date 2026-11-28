@@ -71,7 +71,12 @@ import {
   pendingCrisis,
 } from "./game/crisis";
 import { mountCrisisDialog, type CouncilAnswer } from "./crisis/dialog";
-import { councilFacts, rotationNamed, waterFact } from "./crisis/council";
+import {
+  councilFacts,
+  councilVisible,
+  rotationNamed,
+  waterFact,
+} from "./crisis/council";
 import { openSaveStore } from "./storage/save";
 import "./style.css";
 import { waterCrops, type FarmAction } from "./micro/rules";
@@ -1555,13 +1560,8 @@ function councilRules(waiting: boolean) {
   const council = councilFacts(state, rules());
   // Icons carry the visible outlook; retain its precise account for screen readers.
   const waterOutlook = waterFact(state, rules());
-  if (
-    !state.crises?.length &&
-    !council.facts.length &&
-    !council.water &&
-    !council.lock
-  )
-    return;
+  // Drawn only with something to see: the water outlook alone is for screen readers.
+  if (!councilVisible(council, waterOutlook)) return;
   const section = document.createElement("section");
   section.id = "council-rules";
   section.setAttribute("aria-labelledby", "council-rules-title");

@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crisis Open Fixes</title>
+<style>
+:root {
+  --bg: #faf8f4; --panel: #ffffff; --ink: #1f1d1a; --muted: #6b665e; --line: #e4dfd6; --accent: #3d5a4a;
+  --p80b: #2f7a66; --p40b: #6fae9a; --p0b: #9a9387; --pm40b: #9d84bd; --pm80b: #6e4f99;
+  --callout: #fbf3df; --add: #dcefe4; --add-ink: #1d4d36; --bad: #b0412e; --rec: #eef6f1; --rule-bg: #f6efe2;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #171614; --panel: #201f1c; --ink: #ece8e1; --muted: #a39d93; --line: #35322d; --accent: #9cc7b3;
+    --p80b: #5fbfa4; --p40b: #4f8f7c; --p0b: #8a8378; --pm40b: #8b73ad; --pm80b: #a88bd6;
+    --callout: #2e2818; --add: #1f3a2d; --add-ink: #bfe6cf; --bad: #ef8a76; --rec: #1c2a23; --rule-bg: #26221b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #171614; --panel: #201f1c; --ink: #ece8e1; --muted: #a39d93; --line: #35322d; --accent: #9cc7b3;
+  --p80b: #5fbfa4; --p40b: #4f8f7c; --p0b: #8a8378; --pm40b: #8b73ad; --pm80b: #a88bd6;
+  --callout: #2e2818; --add: #1f3a2d; --add-ink: #bfe6cf; --bad: #ef8a76; --rec: #1c2a23; --rule-bg: #26221b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+main { max-width: 820px; margin: 0 auto; padding: 32px 16px 80px; }
+h1 { font-size: 30px; line-height: 1.2; margin: 0 0 6px; letter-spacing: -0.01em; text-wrap: balance; }
+h2 { font-size: 21px; margin: 0; letter-spacing: -0.01em; }
+p { margin: 0 0 10px; }
+.lede { color: var(--muted); margin-bottom: 18px; max-width: 70ch; }
+.key { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; font-size: 15px; display: grid; gap: 6px; }
+.key p { margin: 0; }
+.kicker { text-transform: uppercase; letter-spacing: 0.06em; font-size: 12px; font-weight: 600; color: var(--muted); margin: 0 0 2px; }
+.tag { font-size: 14px; color: var(--muted); margin: 2px 0 0; }
+del { color: var(--bad); text-decoration: line-through; text-decoration-thickness: 2px; }
+ins { text-decoration: none; background: var(--add); color: var(--add-ink); border-radius: 3px; padding: 0 2px; }
+.item { margin-top: 40px; padding-top: 22px; border-top: 2px solid var(--ink); }
+.item.rule { background: var(--rule-bg); border-radius: 0 0 12px 12px; padding: 22px 16px 12px; }
+.item-head { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 14px; }
+.item-head > div { min-width: 0; }
+.num { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: var(--bg); background: var(--p0b); }
+.item.p80 .num { background: var(--p80b); } .item.p40 .num { background: var(--p40b); }
+.item.pm40 .num { background: var(--pm40b); } .item.pm80 .num { background: var(--pm80b); }
+.label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; color: var(--muted); margin: 0 0 4px; }
+.line { font-size: 17px; margin: 0 0 6px; max-width: 70ch; }
+.sub { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; color: var(--muted); }
+.count { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.now { border-left: 3px solid var(--bad); padding: 2px 0 2px 14px; margin-bottom: 12px; }
+.now .count { margin: 0; }
+.game { background: var(--callout); border-radius: 8px; padding: 10px 14px; font-size: 15px; }
+.opts { display: grid; gap: 10px; margin: 14px 0 10px; }
+.opt { display: block; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; cursor: pointer; }
+.opt.rec { background: var(--rec); }
+.opt:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.opt:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.opt-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-bottom: 4px; }
+.opt-head input { margin: 0; width: 18px; height: 18px; accent-color: var(--accent); }
+.opt-head .count { margin-left: auto; }
+.opt.keep { padding: 10px 14px; }
+.opt.keep .opt-head { margin: 0; }
+.opt.keep .why { margin: 6px 0 0; }
+.changes { margin: 8px 0 2px; padding-left: 20px; font-size: 15px; color: var(--muted); }
+.changes li { margin: 4px 0; }
+.badge { font-size: 12px; font-weight: 600; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 8px; }
+.why { font-size: 15px; color: var(--muted); max-width: 72ch; }
+details { font-size: 15px; color: var(--muted); }
+summary { cursor: pointer; min-height: 32px; }
+details .line { font-size: 15px; }
+.also { margin-top: 48px; padding-top: 22px; border-top: 2px solid var(--ink); }
+.also ul { padding-left: 20px; margin: 8px 0 0; }
+.also li { margin: 8px 0; max-width: 72ch; }
+.picks { margin-top: 48px; padding: 16px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.picks textarea { width: 100%; min-height: 190px; font: 14px/1.5 ui-monospace, Menlo, monospace; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px; resize: vertical; }
+.picks button { font: inherit; margin-top: 8px; padding: 8px 16px; min-height: 40px; border-radius: 6px; border: 1px solid var(--ink); background: var(--ink); color: var(--bg); cursor: pointer; }
+.picks .done { margin-left: 10px; font-size: 14px; color: var(--muted); }
+@media (max-width: 600px) { h1 { font-size: 25px; } .line { font-size: 16px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.also.part { margin-top: 64px; } .also.part h2 { font-size: 24px; } .also li ul { margin: 4px 0 6px; } .also li li { margin: 3px 0; }
+.rule-line { font-size: 17px; margin: 2px 0 8px; max-width: 70ch; } .label.reads { margin-top: 10px; } .kind { margin-left: auto; font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; } .often { font-size: 15px; margin: 10px 0 0; max-width: 72ch; } .eg { display: block; font-size: 14px; color: var(--muted); margin-top: 2px; } .note { font-size: 13px; color: var(--muted); } .opt .line { font-size: 16px; } .tbl { overflow-x: auto; margin: 14px 0 4px; } .tbl table { border-collapse: collapse; font-size: 14px; width: 100%; min-width: 520px; } .tbl caption { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; color: var(--muted); padding-bottom: 6px; } .tbl th, .tbl td { text-align: left; vertical-align: top; padding: 6px 10px 6px 0; border-top: 1px solid var(--line); } .tbl thead th { border-top: 0; color: var(--muted); font-weight: 600; } .tbl tbody th { font-weight: 600; } .picks textarea { min-height: 300px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">What We Sow · Council crises</p>
+  <h1>Crisis open fixes</h1>
+  <p class="lede">Draft fixes for the items still open after the rule fixes went in on 27 November. There are 13 picks. For three of them I suggest leaving the line as it is, and the page says why. Two more items turned out to be fine and are listed near the end. Nothing in the game has changed.</p>
+  <div class="key">
+    <p><b>Counts</b> are ways the meetings can go, with each of the five cards counted as equally likely: 390,625 ways for all eight meetings. They show how reachable a case is, not how many real players will meet it. Some cases depend on the farm, not the cards, and say so.</p>
+    <p><del>Struck red</del> is text that is untrue, or easy to misread, in the case named above it. <ins>Green</ins> is new or changed text. <b>{crop}</b> marks where the game fills in a crop's name. Numbers like "12 coins" are what the game fills in today.</p>
+    <p><b>Speakers</b> are named by thinker here: Rand (Ada Kessler), Friedman (Walt Finch for what works, June Calloway for best for everyone), Roosevelt (Nora Delgado), Marx (Tom Brennan). No player text uses those names.</p>
+    <p><b>Kinds of change:</b> "Words only" changes text and nothing else. Some text lives in the crisis text file and some in the game's code; "in the game's code" says which. Each option names the tests that would change with it.</p>
+    <p><b>How it was checked:</b> a designer and a skeptic worked on each group of items. Each ran the real game code: over every way the meetings can go where the cards decide a case, and on sample farms where the farm decides it. The skeptic recounted every number with a separate script, and three more checkers read this page. Nothing was looked at in a browser.</p>
+  </div>
+
+<section class="item" id="premium">
+  <header class="item-head"><span class="num">1</span><div><p class="kicker">Farmhouse · Council rules</p><h2>The premium seed line names the wrong place, and sometimes the wrong price</h2><p class="tag">Premium seed is sold at the seed shop</p></div></header>
+  <div class="now"><p class="label">What the player reads now</p><p class="line"><span class="sub">Farmhouse, every season after Rand's policy passes at the crop disease</span>Premium seed is offered <del>when you plant an empty plot</del>: it costs more and yields more, but some plantings fail.</p><p class="line"><span class="sub">The same line, once the year-26 land vote makes all seed free</span>Premium seed is offered <del>when you plant an empty plot</del>: it <del>costs more and </del>yields more, but some plantings fail.</p></div>
+  <p class="game"><b>What the game does:</b> Premium seed is bought at the seed shop, with its ★ Premium switch. An empty plot only shows premium seed you already have. Once a land vote makes all seed free, premium seed costs 0 coins, the same as plain seed, and the same list says &quot;All seed is free.&quot; The rest is true: a good planting harvests 30% more, and about 1 planting in 8 fails.</p>
+  <p class="often"><b>How often:</b> The line shows on 78,125 of 390,625 ways, the ones where Rand's policy passes at the crop disease, from year 6 to the end. &quot;When you plant an empty plot&quot; is wrong on all of them. &quot;It costs more&quot; is also wrong on 13,930, from year 26 to the end.</p>
+
+  <div class="opts">
+    <label class="opt rec" for="pick-premium-A">
+      <span class="opt-head"><input type="radio" name="pick-premium" id="pick-premium-A" value="A" checked><b>Option A: Point to the seed shop, and drop &quot;costs more&quot; while seed is free</b><span class="badge">Recommended</span><span class="kind">Words only · in the game's code</span></span>
+
+      <p class="label reads">What the player would read</p>
+      <p class="line"><span class="sub">While seed costs coins</span>Premium seed is offered <ins>at the seed shop:</ins> it costs more and yields more, but some plantings fail.</p>
+      <p class="line"><span class="sub">While all seed is free</span>Premium seed is offered <ins>at the seed shop:</ins> it yields more, but some plantings fail.</p>
+      <ul class="changes"><li>The game picks between the two lines with the same check the rules list already uses to drop its seed-price lines once seed is free.</li><li>No coins or rules change. No test checks this line today; two new unit tests come with it.</li></ul>
+    </label>
+    <label class="opt" for="pick-premium-B">
+      <span class="opt-head"><input type="radio" name="pick-premium" id="pick-premium-B" value="B"><b>Option B: One line that never names a price</b><span class="kind">Words only · in the game's code</span></span>
+
+      <p class="label reads">What the player would read</p>
+      <p class="line"><span class="sub">Every season</span>Premium seed is offered <ins>at the seed shop:</ins> it yields more, but some plantings fail.</p>
+      <ul class="changes"><li>Simplest, but the farmhouse never says premium seed costs more, even in the seasons when it does: on all 78,125 ways until seed turns free, which on 64,195 of them is never. The shop still shows each price.</li><li>No coins or rules change.</li></ul>
+    </label>
+    <label class="opt keep" for="pick-premium-keep"><span class="opt-head"><input type="radio" name="pick-premium" id="pick-premium-keep" value="keep"><b>Leave it as it is</b></span></label>
+  </div>
+  <p class="why"><b>Why I suggest this:</b> The line sends the player to a place premium seed is not sold, and on some games names a cost it no longer has. Option A fixes both and keeps the trade-off the player is weighing.</p>
+</section>
+<section class="item" id="drought-lines">
+  <header class="item-head"><span class="num">2</span><div><p class="kicker">Farmhouse · Council rules</p><h2>Two water lines stay up after the last drought</h2><p class="tag">In a new game, no drought comes after year 18</p></div></header>
+  <div class="now"><p class="label">What the player reads now</p><p class="line"><span class="sub">Farmhouse, every season once wells pass, to the end of the game</span>A working well waters your thirsty crops in a drought.</p><p class="line"><span class="sub">Farmhouse, every season outside a drought while water can be traded</span>In a drought you can buy water at 12 coins or sell your rights at 6 per thirsty crop.</p></div>
+  <p class="game"><b>What the game does:</b> Droughts come only as council meetings, at the first and the fifth (years 2 and 18). After the year-18 drought no drought can come again, but both lines stay for the last 90 seasons. Neither line is false: each says what would happen in a drought. A well still helps after that, because it speeds growth and adds to each harvest. Only the drought part is out of date.</p>
+  <p class="often"><b>How often:</b> The well line shows after the last drought on 192,000 of 390,625 ways, for 90 seasons each. The trade line on 53,500.</p>
+
+  <div class="opts">
+    <label class="opt rec" for="pick-drought-lines-A">
+      <span class="opt-head"><input type="radio" name="pick-drought-lines" id="pick-drought-lines-A" value="A" checked><b>Option A: Both lines leave once no drought can come</b><span class="badge">Recommended</span><span class="kind">When it shows · same words</span></span>
+      <p class="rule-line">Each line leaves the farmhouse once no drought can come. The well line still shows during a drought. Their words stay as they are.</p>
+
+      <ul class="changes"><li>Needs option A or B in pick 3, not &quot;Leave it as it is&quot;. Without one of them, an old saved game whose only meeting was a year-30 drought that passed wells or water trading would show the &quot;Council rules&quot; heading with nothing under it from year 30 winter on. With B in pick 3, screen readers would still hear that empty heading.</li><li>On an old saved game whose meetings run late, the lines stay until its own last drought has passed.</li><li>No coins or rules change.</li></ul>
+    </label>
+    <label class="opt" for="pick-drought-lines-B">
+      <span class="opt-head"><input type="radio" name="pick-drought-lines" id="pick-drought-lines-B" value="B"><b>Option B: Only the well line leaves</b><span class="kind">When it shows · same words</span></span>
+      <p class="rule-line">The well line shows only while a drought is on or still to come. The trade line stays to the end.</p>
+
+      <ul class="changes"><li>Smaller, but the same problem stays in the line just above it (53,500 ways).</li><li>Also needs option A or B in pick 3.</li></ul>
+    </label>
+    <label class="opt keep" for="pick-drought-lines-keep"><span class="opt-head"><input type="radio" name="pick-drought-lines" id="pick-drought-lines-keep" value="keep"><b>Leave it as it is</b></span></label>
+  </div>
+  <p class="why"><b>Why I suggest this:</b> The farmhouse lists what the player needs to know this season. After year 18 these two lines describe something that cannot happen again. Option A takes both off at the right time with no new words.</p>
+</section>
+<section class="item" id="empty-heading">
+  <header class="item-head"><span class="num">3</span><div><p class="kicker">Farmhouse · Council rules</p><h2>The &quot;Council rules&quot; heading can show with nothing under it</h2><p class="tag">Once per game, before the first answer</p></div></header>
+  <div class="now"><p class="label">What the player sees now</p><p class="line"><span class="sub">Farmhouse, year 2 summer, if the player closes the first meeting without answering</span>Council rules</p></div>
+  <p class="game"><b>What the game does:</b> The section is drawn as soon as any meeting has started. While the first meeting waits, no council rule is in force yet, and the section's only line, the drought forecast, is read out to screen readers but not shown. So a player who closes the meeting sees the heading and a blank gap. The top of the same popup already says &quot;The council is waiting for your answer.&quot;</p>
+  <p class="often"><b>How often:</b> Once in every game, in year 2 summer before the first answer, and only if the player closes the meeting. With option A or B in pick 2, a few old saved games would also reach it, from year 30 winter to the end, so those options need A or B here.</p>
+
+  <div class="opts">
+    <label class="opt rec" for="pick-empty-heading-A">
+      <span class="opt-head"><input type="radio" name="pick-empty-heading" id="pick-empty-heading-A" value="A" checked><b>Option A: Show the section only when it has something to see</b><span class="badge">Recommended</span><span class="kind">Code only · no new words</span></span>
+
+
+      <ul class="changes"><li>It never shows the section where today's game does not. It only leaves it out in that moment, and in the old-save case from pick 2.</li><li>Screen readers lose the drought forecast while the first meeting waits. The vote can still change that forecast, and the End turn button keeps its own drought label.</li></ul>
+    </label>
+    <label class="opt" for="pick-empty-heading-B">
+      <span class="opt-head"><input type="radio" name="pick-empty-heading" id="pick-empty-heading-B" value="B"><b>Option B: Hide it from the eye only</b><span class="kind">Code only · no new words</span></span>
+
+
+      <ul class="changes"><li>Sighted players see the same as with A. Screen readers still hear the heading and the forecast.</li><li>Keeps a heading that no one can see.</li></ul>
+    </label>
+    <label class="opt keep" for="pick-empty-heading-keep"><span class="opt-head"><input type="radio" name="pick-empty-heading" id="pick-empty-heading-keep" value="keep"><b>Leave it as it is</b></span><p class="why">Choose this only with &quot;Leave it as it is&quot; in pick 2.</p></label>
+  </div>
+  <p class="why"><b>Why I suggest this:</b> A heading with nothing under it looks broken. No council rule is in force yet, so leaving the section out tells the truth.</p>
+</section>
+<section class="item" id="deal-rounding">
+  <header class="item-head"><span class="num">4</span><div><p class="kicker">Too much of one crop · years 14 and 30</p><h2>The deal's &quot;15% more&quot; is rounded down to whole coins</h2><p class="tag">Every percent in the game rounds the same way</p></div></header>
+  <div class="now"><p class="label">What the player reads now</p><p class="line"><span class="sub">The deal, under &quot;What happens to you&quot;</span>A group of farmers offers you a deal. If every member grows less of the top crop, the price goes back up. Then you'd get 15% more for yours. In return, you must grow it on 5 plots or fewer. You can say no.</p><p class="line"><span class="sub">Friedman's what-works card at Too much of one crop (Walt Finch)</span>Growing less of this crop will push its price back up. Let farmers choose to team up and grow less. They can earn 15% more for the crop they sell.</p><p class="line"><span class="sub">Result line when a price rule passes over a deal you hold</span>Your deal still pays 15% more for corn.</p></div>
+  <p class="game"><b>What the game does:</b> Each sale is worked out in whole coins and rounded down. So on a starting farm a plain deal sale pays 11% to 15% more. When one more cut lands on a cheap crop, the deal can add no coin at all: a radish while prices are down 40%, or a turnip under the harvest tax, every season to the end of the game. The same meeting's opening rounds the same way: &quot;Its price has dropped 25%.&quot; takes a turnip from 9 coins to 6, which is 33%.</p>
+  <p class="often"><b>How often:</b> The deal is offered on 244,880 of 390,625 ways. Friedman's what-works card is in the hand at both Too much of one crop meetings in every game. The result line shows on 66,965.</p>
+  <div class="tbl"><table><caption>What one sale pays on a starting farm</caption><thead><tr><th>Crop</th><th>Without the deal</th><th>With the deal</th><th>More</th></tr></thead><tbody>
+<tr><th scope="row">Turnip</th><td>9</td><td>10</td><td>11.1%</td></tr>
+<tr><th scope="row">Radish</th><td>7</td><td>8</td><td>14.3%</td></tr>
+<tr><th scope="row">Carrot</th><td>18</td><td>20</td><td>11.1%</td></tr>
+<tr><th scope="row">Tomato</th><td>21</td><td>24</td><td>14.3%</td></tr>
+<tr><th scope="row">Pumpkin</th><td>32</td><td>36</td><td>12.5%</td></tr>
+<tr><th scope="row">Corn</th><td>34</td><td>39</td><td>14.7%</td></tr>
+</tbody></table></div>
+  <div class="opts">
+    <label class="opt" for="pick-deal-rounding-A">
+      <span class="opt-head"><input type="radio" name="pick-deal-rounding" id="pick-deal-rounding-A" value="A"><b>Option A: Add &quot;about&quot; to the deal's three lines</b><span class="kind">Words only · partly in the game's code</span></span>
+
+      <p class="label reads">What the player would read</p>
+      <p class="line"><span class="sub">The deal, under &quot;What happens to you&quot;</span>A group of farmers offers you a deal. If every member grows less of the top crop, the price goes back up. Then you'd get <ins>about</ins> 15% more for yours. In return, you must grow it on 5 plots or fewer. You can say no.</p>
+      <p class="line"><span class="sub">Friedman's what-works card</span>Growing less of this crop will push its price back up. Let farmers choose to team up and grow less. They can earn <ins>about</ins> 15% more for the crop they sell.</p>
+      <p class="line"><span class="sub">Result line</span>Your deal still pays <ins>about</ins> 15% more for {crop}.</p>
+      <ul class="changes"><li>No coins or rules change. It matches &quot;seed costs about a quarter more&quot; in the &quot;checked safe&quot; label rule.</li><li>The result line is in the game's code. Two tests that quote it change with it.</li><li>It does not cover the sale where the deal adds no coin at all, such as a radish while prices are down (4 coins either way) or a turnip under the harvest tax (9 either way). No wording about coins is true there.</li><li>The opening's &quot;Its price has dropped 25%.&quot; stays, although it rounds further off.</li></ul>
+    </label>
+    <label class="opt" for="pick-deal-rounding-B">
+      <span class="opt-head"><input type="radio" name="pick-deal-rounding" id="pick-deal-rounding-B" value="B"><b>Option B: Add &quot;about&quot; to the deal and to the two price-drop openings</b><span class="kind">Words only · partly in the game's code</span></span>
+
+      <p class="label reads">What the player would read</p>
+      <p class="line"><span class="sub">The deal, the card and the result line</span>As in option A.</p>
+      <p class="line"><span class="sub">Opening of Too much of one crop</span>There's now more of your top crop for sale than buyers want. Its price has dropped <ins>about</ins> 25%. Other farmers blame you for their trouble selling crops. They want the council to act.</p>
+      <p class="line"><span class="sub">Opening of Prices drop</span>People across the country have less money to spend. Buyers are paying less for crops. For the next two seasons, you earn <ins>about</ins> 40% less for everything you sell. Some farmers may lose their farms.</p>
+      <ul class="changes"><li>Hedges the two price-drop openings as well as the deal. Other sale-price percents keep their plain numbers, among them &quot;Your prices drop only 10%, not 40%.&quot; at the same Prices drop meeting, the price deal's &quot;85% of the normal price&quot; and the farmhouse's &quot;Sale prices: Corn 115%.&quot;</li><li>Same costs as A: the two tests that quote the result line change.</li></ul>
+    </label>
+    <label class="opt keep rec" for="pick-deal-rounding-keep"><span class="opt-head"><input type="radio" name="pick-deal-rounding" id="pick-deal-rounding-keep" value="keep" checked><b>Leave it as it is</b><span class="badge">Recommended</span></span><p class="why">Every percent in the game is a rate on whole coins. On a plain sale the gap is under one coin, the farmhouse shows the rate (&quot;Sale prices: Corn 115%.&quot;), and the plant card shows the real coins.</p></label>
+  </div>
+  <p class="why"><b>Why I lean to leaving it:</b> This is rounding, not a broken rule, and it does not change what the player decides. Both reviewers would add &quot;about&quot; (option A) if you want rounded numbers to say so, as &quot;about a quarter more&quot; already does. The skeptic would leave it if you accept whole-coin rounding on every percent line. I lean to leaving it: &quot;about&quot; on the deal alone leaves a bigger gap in the same meeting's opening, and no word fixes the sale where the deal adds no coin. If you want the deal and the two price-drop openings to say &quot;about&quot;, take B.</p>
+</section>
+<section class="item" id="premium-ban">
+  <header class="item-head"><span class="num">5</span><div><p class="kicker">Too much of one crop · year 30</p><h2>Premium seed sells above &quot;the average farm&quot;</h2><p class="tag">One verb in the ban's line</p></div></header>
+  <div class="now"><p class="label">What the player reads now</p><p class="line"><span class="sub">The ban's lasting line (&quot;Ban the crop and take what's above average&quot;)</span>At every harvest, <del>you earn no more for a crop than the average farm in the valley does</del>. Anything above that is taken. Crop prices never go up. Your buildings can't be upgraded. Each season the council sets a limit on how many sales you can make, and the limit changes each season. Sales over the limit earn nothing and don't count toward upgrades. Planting the banned crop costs a fine.</p></div>
+  <p class="game"><b>What the game does:</b> Under the ban, each crop sells for no more than its normal price. Premium seed still harvests 30% more, so a good premium planting sells above that (pumpkin 41 coins, not 32), and nothing is taken. The farm office's lines and the 85% price lock's lines stay true, because they speak of the price of a crop. The shop calls premium seed's extra &quot;+30% yield&quot;.</p>
+  <p class="often"><b>How often:</b> 159 of 390,625 ways: Rand's policy passes at the crop disease, and the ban passes at the last meeting. On 137 of those, premium seed costs nothing because all seed is free.</p>
+
+  <div class="opts">
+    <label class="opt rec" for="pick-premium-ban-A">
+      <span class="opt-head"><input type="radio" name="pick-premium-ban" id="pick-premium-ban-A" value="A" checked><b>Option A: Say &quot;price&quot;, not &quot;earn&quot;</b><span class="badge">Recommended</span><span class="kind">Words only</span></span>
+
+      <p class="label reads">What the player would read</p>
+      <p class="line"><span class="sub">The ban's lasting line</span>At every harvest, you <ins>get</ins> no <ins>higher price</ins> for a crop than the average farm in the valley does. Anything above that is taken. Crop prices never go up. Your buildings can't be upgraded. Each season the council sets a limit on how many sales you can make, and the limit changes each season. Sales over the limit earn nothing and don't count toward upgrades. Planting the banned crop costs a fine.</p>
+      <ul class="changes"><li>True on every game where the ban passes (10,055 ways): the price of a crop is capped, and premium seed's extra is a bigger harvest.</li><li>One gap: under the ban, a ripe premium pumpkin's plot still says &quot;Sells for 41 coins.&quot; where a plain one says 32. A child may read that as a higher price than the average farm gets.</li><li>No coins or rules change. No test quotes this line.</li></ul>
+    </label>
+    <label class="opt" for="pick-premium-ban-B">
+      <span class="opt-head"><input type="radio" name="pick-premium-ban" id="pick-premium-ban-B" value="B"><b>Option B: The ban also takes premium seed's extra</b><span class="kind">Rule change</span></span>
+      <p class="rule-line">While the ban is in force, a good premium planting sells at the capped price, and premium seed is no longer offered.</p>
+      <p class="label reads">What the player would read</p>
+      <p class="line"><span class="sub">New line on the result screen, when the ban passes while premium seed is on offer</span><ins>The valley also takes the extra from premium seed. Premium seed is no longer offered. Crops from any you still have sell like plain ones, and some still fail.</ins></p>
+      <ul class="changes"><li>Coins change on the 159 ways only: a premium planting sells like a plain one.</li><li>Code changes in three places. Two tests that check the ban's result line gain the new line, and new tests cover the capped sale and the missing offer.</li><li>Premium seed already bought can still be planted. It earns nothing extra and still fails 1 in 8. The two lines that warn about failure go away with the offer, so the new line says it.</li><li>It makes the ban's name, &quot;take what's above average&quot;, true of every crop sale. It is the same choice the game made for the deal's 15%.</li></ul>
+    </label>
+    <label class="opt keep" for="pick-premium-ban-keep"><span class="opt-head"><input type="radio" name="pick-premium-ban" id="pick-premium-ban-keep" value="keep"><b>Leave it as it is</b></span></label>
+  </div>
+  <p class="why"><b>Why I suggest this:</b> On 159 ways, one verb misleads. Option A reads the ban the way the game reads every other price line, as the price of a crop, with the one gap on the plot card. The skeptic picked A. The designer picked B, the rule change, which closes that gap by taking premium seed's bigger harvest too.</p>
+</section>
+<section class="item" id="lock-deal">
+  <header class="item-head"><span class="num">6</span><div><p class="kicker">Too much of one crop · years 14 and 30</p><h2>The farm office locks prices, then a deal pays 15% more</h2><p class="tag">No line is untrue</p></div></header>
+  <div class="now"><p class="label">What the player reads now</p><p class="line"><span class="sub">The farm office at year 14, under &quot;What happens to you&quot;</span>Your top crop is destroyed on every plot after the first 5. The county farm office now limits how much each farm sells, so every farm gets its turn. When the price drop ends, the office locks every crop at the normal price it has today.</p><p class="line"><span class="sub">Farmhouse after a deal is taken at year 30</span>Sale prices: Pumpkin 115%.</p></div>
+  <p class="game"><b>What the game does:</b> The worry: after the farm office locks prices at year 14, nothing on the year-30 screen says why one crop can then sell for more. When the farm office passes at year 14 and a deal is taken at year 30, the deal crop sells at 115% of its locked price. The screen where you take the deal shows the deal's own &quot;Then you'd get 15% more for yours.&quot; The farm office's lasting line, &quot;Crop prices never go up when you improve your farm&quot;, stays true: taking a deal is not improving the farm. When the deal comes first, the result line &quot;Your deal still pays 15% more for corn.&quot; already covers it.</p>
+  <p class="often"><b>How often:</b> 538 of 390,625 ways, and only when the player takes the deal.</p>
+
+  <div class="opts">
+    <label class="opt" for="pick-lock-deal-A">
+      <span class="opt-head"><input type="radio" name="pick-lock-deal" id="pick-lock-deal-A" value="A"><b>Option A: Add a line when you take a deal under a price lock</b><span class="kind">Words only · in the game's code</span></span>
+
+      <p class="label reads">What the player would read</p>
+      <p class="line"><span class="sub">Result screen, after &quot;You took the deal.&quot;</span><ins>Your deal pays 15% more for {crop}, even with prices locked.</ins><span class="eg">On screen: You took the deal. Your deal pays 15% more for pumpkin, even with prices locked.</span></p>
+      <ul class="changes"><li>Use &quot;about 15%&quot; if you pick A or B in pick 4.</li><li>It repeats the deal's own 15% line, which is just above it on the same screen.</li><li>No coins or rules change. One test of the &quot;You took the deal.&quot; message changes with it.</li></ul>
+    </label>
+    <label class="opt keep rec" for="pick-lock-deal-keep"><span class="opt-head"><input type="radio" name="pick-lock-deal" id="pick-lock-deal-keep" value="keep" checked><b>Leave it as it is</b><span class="badge">Recommended</span></span><p class="why">The screen where you take the deal already says it pays 15% more, and the farm office's line from 16 years earlier is not shown again.</p></label>
+  </div>
+  <p class="why"><b>Why I suggest leaving it:</b> Nothing the player reads is untrue, and the case is rare. A new line would repeat one already on the screen.</p>
+</section>
+<section class="item" id="build-limit">
+  <header class="item-head"><span class="num">7</span><div><p class="kicker">Land for a dam · year 26</p><h2>&quot;Take the best land, pay nothing&quot; says &quot;than you have now&quot;</h2><p class="tag">The limit is fixed on meeting day</p></div></header>
+  <div class="now"><p class="label">What the player reads now</p><p class="line"><span class="sub">In the rules list, from year 26 to the end</span>The county limits building on your farm. You can't build more of any kind of building <del>than you have now</del>, <del>or any kind you don't have yet</del>. Trees don't count. You need a permit to plant. Get it at the council office the season before you plant. Each season the county picks the one crop you may plant. All seed is free. You pay a fine if you plant anything else or plant without a permit.</p></div>
+  <p class="game"><b>What the game does:</b> The limit is the number of each building the farm had on meeting day, and it never moves. So after you tear a building down, you can build it again, up to that number. One more past it is refused. Trees are never limited.</p>
+  <p class="often"><b>How often:</b> 2,650 of 390,625 ways. It passes only at the year-26 Land for a dam meeting. The line is untrue only after the player tears down a building that is not a tree.</p>
+
+  <div class="opts">
+    <label class="opt rec" for="pick-build-limit-A">
+      <span class="opt-head"><input type="radio" name="pick-build-limit" id="pick-build-limit-A" value="A" checked><b>Option A: Say &quot;when the rule passed&quot;</b><span class="badge">Recommended</span><span class="kind">Words only</span></span>
+
+      <p class="label reads">What the player would read</p>
+      <p class="line"><span class="sub">The rule's lasting line</span>The county limits building on your farm. You can't <ins>have</ins> more of any kind of building than you <ins>had when the rule passed. You can't build</ins> any kind you <ins>didn't</ins> have <ins>then.</ins> Trees don't count. You need a permit to plant. Get it at the council office the season before you plant. Each season the county picks the one crop you may plant. All seed is free. You pay a fine if you plant anything else or plant without a permit.</p>
+      <ul class="changes"><li>Same rule as today: you can rebuild what you had, never more. No test quotes this line.</li><li>&quot;When the rule passed&quot; is the wording the top-crop lines already use.</li><li>No coins or rules change.</li></ul>
+    </label>
+    <label class="opt keep" for="pick-build-limit-keep"><span class="opt-head"><input type="radio" name="pick-build-limit" id="pick-build-limit-keep" value="keep"><b>Leave it as it is</b></span></label>
+  </div>
+  <p class="why"><b>Why I suggest this:</b> The rule is fine; only &quot;have now&quot; and &quot;don't have yet&quot; are wrong. Two short sentences say what the game does.</p>
+</section>
+<section class="item" id="water-trade">
+  <header class="item-head"><span class="num">8</span><div><p class="kicker">Drought · years 2 and 18</p><h2>The water company sells you water, and the list says you can't buy water</h2><p class="tag">The rule means trading with other farms</p></div></header>
+  <div class="now"><p class="label">What the player reads now</p><p class="line"><span class="sub">Water company, under &quot;What happens to you&quot;</span>A public water company now pumps water for the whole valley. So any well on your farm is sealed. While this drought lasts, the company sells you water for just what it costs to pump.</p><p class="line"><span class="sub">Its line in the rules list, on the same screen and to the end</span>From now on, you pay a water bill. Any well on your farm stays sealed. You can't build a new well, and <del>you can't buy or sell water</del>.</p></div>
+  <p class="game"><b>What the game does:</b> The rule ends trading water with other farms, the trading that &quot;Farms can buy and sell water&quot; allows. But in the drought when it passes, the company sells you water at cost, and End turn says &quot;Water at cost&quot;. Under the water board you also pay a tax on the water it pumps for you. A young reader can take the line as false.</p>
+  <p class="often"><b>How often:</b> A line like this shows on 261,125 of 390,625 ways. On 236,875 the company sells you water in the same season.</p>
+
+  <div class="opts">
+    <label class="opt rec" for="pick-water-trade-A">
+      <span class="opt-head"><input type="radio" name="pick-water-trade" id="pick-water-trade-A" value="A" checked><b>Option A: Say &quot;with other farms&quot;</b><span class="badge">Recommended</span><span class="kind">Words only</span></span>
+
+      <p class="label reads">What the player would read</p>
+      <p class="line"><span class="sub">Water company's line</span>From now on, you pay a water bill. Any well on your farm stays sealed. You can't build a new well, and you can't buy or sell <ins>water with other farms.</ins></p>
+      <p class="line"><span class="sub">Its shorter line once wells are open again</span>From now on, you pay a water bill. You can't buy or sell <ins>water with other farms.</ins></p>
+      <p class="line"><span class="sub">Water board's line</span>The rising water tax stays. From now on, only about 60% of your thirsty crops get water each season, and the rest die. Any well on your farm stays sealed. You can't build a new well, and you can't buy or sell <ins>water with other farms.</ins></p>
+      <p class="line"><span class="sub">&quot;Water handed out by need&quot; (never passes; changed so the file matches)</span>Your water stays limited to about 40% of your thirsty crops. Your well stays sealed. You can't buy or sell <ins>water with other farms.</ins></p>
+      <ul class="changes"><li>True everywhere the line shows: water trading is never open while it does.</li><li>The water board's line changes too, because its tax is also paying for water.</li><li>No coins or rules change. Six tests that quote the shorter line change with it: five unit tests and one browser test.</li></ul>
+    </label>
+    <label class="opt keep" for="pick-water-trade-keep"><span class="opt-head"><input type="radio" name="pick-water-trade" id="pick-water-trade-keep" value="keep"><b>Leave it as it is</b></span></label>
+  </div>
+  <p class="why"><b>Why I suggest this:</b> Three words make the rule say what it means, in the words of the buy-and-sell policy, &quot;Farms can buy and sell water&quot;.</p>
+</section>
+<section class="item" id="water-rights">
+  <header class="item-head"><span class="num">9</span><div><p class="kicker">Farmhouse · Council rules</p><h2>&quot;Sell your rights&quot; can read like giving up your freedoms</h2><p class="tag">Three names for one action</p></div></header>
+  <div class="now"><p class="label">What the player reads now</p><p class="line"><span class="sub">Farmhouse, every season outside a drought while water can be traded</span>In a drought you can buy water at 12 coins or <del>sell your rights</del> at 6 per thirsty crop.</p></div>
+  <p class="game"><b>What the game does:</b> Selling gives up only that season's water for your thirsty crops. The drought button calls it &quot;Sell water rights&quot;, the buy-and-sell policy says &quot;selling your water&quot;, and this line cuts it to &quot;sell your rights&quot;. All three never sit on one screen together, but two do: on 45,875 ways the farmhouse lists &quot;sell your rights&quot; just above the well line's &quot;unless you sell your water rights&quot;. &quot;Sell your rights&quot; can read like giving up your freedoms, in a game where rights matter.</p>
+  <p class="often"><b>How often:</b> 83,125 of 390,625 ways.</p>
+
+  <div class="opts">
+    <label class="opt rec" for="pick-water-rights-A">
+      <span class="opt-head"><input type="radio" name="pick-water-rights" id="pick-water-rights-A" value="A" checked><b>Option A: Say &quot;sell your water rights&quot;</b><span class="badge">Recommended</span><span class="kind">Words only · in the game's code</span></span>
+
+      <p class="label reads">What the player would read</p>
+      <p class="line"><span class="sub">Farmhouse line</span>In a drought you can buy water at 12 coins or sell your <ins>water</ins> rights at 6 per thirsty crop.</p>
+      <ul class="changes"><li>Uses the drought button's own name, so the player learns it before the drought.</li><li>One line changes; one test changes with it.</li></ul>
+    </label>
+    <label class="opt" for="pick-water-rights-B">
+      <span class="opt-head"><input type="radio" name="pick-water-rights" id="pick-water-rights-B" value="B"><b>Option B: Call it &quot;your water&quot; everywhere</b><span class="kind">Words only · in the game's code</span></span>
+
+      <p class="label reads">What the player would read</p>
+      <p class="line"><span class="sub">Farmhouse line</span>In a drought you can buy water at 12 coins or sell your <ins>water</ins> at 6 per thirsty crop.</p>
+      <p class="line"><span class="sub">Farmhouse well line while water can be traded, now &quot;...unless you sell your water rights.&quot;</span>A working well waters your thirsty crops in a drought, unless you sell your <ins>water.</ins></p>
+      <p class="line"><span class="sub">Drought button, now &quot;Sell water rights · +30&quot;</span>Sell <ins>your</ins> water · +30</p>
+      <p class="line"><span class="sub">Button after a sale, now &quot;Water rights sold this season&quot;</span>Water sold this season</p>
+      <p class="line"><span class="sub">Message after a sale, now &quot;Water rights sold for 5 thirsty crops. +30 coins.&quot;</span>Water sold for 5 thirsty crops. +30 coins.</p>
+      <ul class="changes"><li>Each of these lines drops the word &quot;rights&quot;. So does the error &quot;You already sold your water rights this season.&quot;</li><li>One plain name, the one the buy-and-sell policy and Rand's card already use.</li><li>Six tests change with them, one of them a browser test. No coins or rules change.</li><li>Drops &quot;water rights&quot;, which may be a word you chose on purpose: Rand's card says &quot;You have a right to your own water&quot;.</li></ul>
+    </label>
+    <label class="opt keep" for="pick-water-rights-keep"><span class="opt-head"><input type="radio" name="pick-water-rights" id="pick-water-rights-keep" value="keep"><b>Leave it as it is</b></span></label>
+  </div>
+  <p class="why"><b>Why I suggest this:</b> Only the cut-down &quot;sell your rights&quot; can be misread. Option A fixes that one line with the game's own name for the action.</p>
+</section>
+<section class="item" id="rand-won">
+  <header class="item-head"><span class="num">10</span><div><p class="kicker">Result screen · every meeting</p><h2>Rand's result line says &quot;you won that argument&quot; above a lost vote</h2><p class="tag">True of the argument, not the vote</p></div></header>
+  <div class="now"><p class="label">What the player reads now</p><p class="line"><span class="sub">Result screen after Rand's card (Ada Kessler)</span>You stood up for your rights. You said the choice is yours to make. The council heard both sides, and you won that argument.</p><p class="line"><span class="sub">Two lines below it, at a year-10 meeting</span>You asked for: The county builds only on its own land. The council thought that went too far. So it passed the closest idea it was open to: Buy only if the owner says yes.</p></div>
+  <p class="game"><b>What the game does:</b> Her card always moves the council 10 points toward freedom, and the other side moves it 5 back, so she always wins the argument by 5. The vote is a separate step. From the third meeting on, her own policy often fails. The screen says so right after the line that shows the mood moving her way. Then it names the earlier argument that closed the door.</p>
+  <p class="often"><b>How often:</b> Every result screen after her card: 78,125 at each meeting. &quot;Went too far&quot; follows on none at meetings 1 and 2, then on 46,875, 56,250, 67,250, 70,975, 74,525 and 75,744 at meetings 3 to 8.</p>
+
+  <div class="opts">
+    <label class="opt" for="pick-rand-won-A">
+      <span class="opt-head"><input type="radio" name="pick-rand-won" id="pick-rand-won-A" value="A"><b>Option A: Say what winning did</b><span class="kind">Words only</span></span>
+
+      <p class="label reads">What the player would read</p>
+      <p class="line"><span class="sub">Rand's result line</span>You stood up for your rights. You said the choice is yours to make. The council heard both sides, and you won that argument. <ins>So the council's mood moved your way.</ins></p>
+      <ul class="changes"><li>Points the win at the mood, not the vote. No test quotes this line.</li><li>Nearly repeats the next line: &quot;In total, the council's mood moved 5 points toward freedom.&quot;</li></ul>
+    </label>
+    <label class="opt" for="pick-rand-won-B">
+      <span class="opt-head"><input type="radio" name="pick-rand-won" id="pick-rand-won-B" value="B"><b>Option B: Drop &quot;won&quot;</b><span class="kind">Words only</span></span>
+
+      <p class="label reads">What the player would read</p>
+      <p class="line"><span class="sub">Rand's result line</span>You stood up for your rights. You said the choice is yours to make. The council heard both sides, and <ins>your side moved it more.</ins></p>
+      <ul class="changes"><li>Takes out the word a child may read as winning the vote, but loses the plain &quot;you won&quot;.</li></ul>
+    </label>
+    <label class="opt keep rec" for="pick-rand-won-keep"><span class="opt-head"><input type="radio" name="pick-rand-won" id="pick-rand-won-keep" value="keep" checked><b>Leave it as it is</b><span class="badge">Recommended</span></span><p class="why">The line is true on every screen it shows on. The lines right below it explain the vote.</p></label>
+  </div>
+  <p class="why"><b>Why I suggest leaving it:</b> Winning the argument and losing the vote because of an earlier one is the lesson the game is built around, and the screen shows both. The only risk is that a child reads &quot;won&quot; as &quot;won the vote&quot;. If you think that risk is real, take A, the only option that keeps &quot;won&quot;.</p>
+</section>
+<section class="item" id="blight">
+  <header class="item-head"><span class="num">11</span><div><p class="kicker">Crop disease · year 6</p><h2>&quot;It has already killed one of your crops&quot; on a farm with nothing growing</h2><p class="tag">A summer-crop farm has nothing in the ground</p></div></header>
+  <div class="now"><p class="label">What the player reads now</p><p class="line"><span class="sub">Opening of the crop disease meeting</span>A crop disease called blight is spreading through the valley. It comes from bad seed and spreads to nearby farms. <del>It has already killed one of your crops.</del> You can't plant that crop again for two planting seasons.</p></div>
+  <p class="game"><b>What the game does:</b> The blight clears every plot of the crop planted on the most plots. If nothing is growing, nothing dies, but the crop it picks (the most harvested one, or turnip) is still blocked. A farm that grows only summer crops has nothing in the ground when the blight comes, so the line is untrue on an ordinary farm. End turn does not say that any plots died, so this opening is the only line that tells the player their plants died.</p>
+  <p class="often"><b>How often:</b> Every game sees the opening. It is untrue on any farm with nothing growing at the start of year 6 summer. That depends on the farm, not the cards, so it cannot be counted in ways.</p>
+
+  <div class="opts">
+    <label class="opt rec" for="pick-blight-A">
+      <span class="opt-head"><input type="radio" name="pick-blight" id="pick-blight-A" value="A" checked><b>Option A: Say it hit one of your crops, and that the crop died if it was growing</b><span class="badge">Recommended</span><span class="kind">Words only</span></span>
+
+      <p class="label reads">What the player would read</p>
+      <p class="line"><span class="sub">Opening</span>A crop disease called blight is spreading through the valley. It comes from bad seed and spreads to nearby farms. It has already <ins>hit</ins> one of your crops. <ins>If that crop was growing in your fields, it died.</ins> You can't plant that crop again for two planting seasons.</p>
+      <ul class="changes"><li>True on all 6 kinds of farm tried (30 games), with crops growing and without.</li><li>One loose spot, in A and B alike: a farm that has never harvested anything gets turnip, which was never really one of its crops.</li><li>Keeps the only words that tell the player their plants died. No test quotes this line.</li></ul>
+    </label>
+    <label class="opt" for="pick-blight-B">
+      <span class="opt-head"><input type="radio" name="pick-blight" id="pick-blight-B" value="B"><b>Option B: Just say it hit one of your crops</b><span class="kind">Words only</span></span>
+
+      <p class="label reads">What the player would read</p>
+      <p class="line"><span class="sub">Opening</span>A crop disease called blight is spreading through the valley. It comes from bad seed and spreads to nearby farms. It has already <ins>hit</ins> one of your crops. You can't plant that crop again for two planting seasons.</p>
+      <ul class="changes"><li>True everywhere, but then nothing says why the plots went empty.</li></ul>
+    </label>
+    <label class="opt keep" for="pick-blight-keep"><span class="opt-head"><input type="radio" name="pick-blight" id="pick-blight-keep" value="keep"><b>Leave it as it is</b></span></label>
+  </div>
+  <p class="why"><b>Why I suggest this:</b> Option A builds on the wording drafted on the first review page (&quot;Any of that crop in your fields is dead.&quot;). It is reworded so it does not suggest something died on a farm with nothing growing. It is true whether or not crops were growing.</p>
+</section>
+<section class="item" id="sam">
+  <header class="item-head"><span class="num">12</span><div><p class="kicker">Drought · not shown to players</p><h2>Sam Okafor's Drought card still says water &quot;runs out&quot;</h2><p class="tag">No player sees this card</p></div></header>
+  <div class="now"><p class="label">What the player reads now</p><p class="line"><span class="sub">Sam Okafor's Drought card</span>Scientists know how much water we can pump <del>before it runs out</del>. Follow their plan: tax farms more when they use more water. <del>That will make the water last longer.</del></p></div>
+  <p class="game"><b>What the game does:</b> The hand leaves Sam's cards out, so no player sees this. The game keeps no count of water, so nothing runs out. The policy his card asks for does tax farms more as they water more crops.</p>
+  <p class="often"><b>How often:</b> 0 of 390,625 ways. It would show only if all six cards were put back in the hand. The notes in the game's crisis files say how to turn that on.</p>
+
+  <div class="opts">
+    <label class="opt rec" for="pick-sam-A">
+      <span class="opt-head"><input type="radio" name="pick-sam" id="pick-sam-A" value="A" checked><b>Option A: Make the unseen card match the rules</b><span class="badge">Recommended</span><span class="kind">Words only</span></span>
+
+      <p class="label reads">What the player would read</p>
+      <p class="line"><span class="sub">Sam Okafor's Drought card</span>Scientists know how much water <ins>each crop needs.</ins> Follow their plan: tax farms more when they use more water. That will <ins>give every farm a reason to use less.</ins></p>
+      <ul class="changes"><li>Changes nothing a player sees. Keeps the text file true if his card comes back.</li></ul>
+    </label>
+    <label class="opt keep" for="pick-sam-keep"><span class="opt-head"><input type="radio" name="pick-sam" id="pick-sam-keep" value="keep"><b>Leave it as it is</b></span></label>
+  </div>
+  <p class="why"><b>Why I suggest this:</b> A no-risk tidy-up. Leaving it costs nothing today either.</p>
+</section>
+<section class="item" id="office-sales">
+  <header class="item-head"><span class="num">13</span><div><p class="kicker">Too much of one crop · years 14 and 30</p><h2>The farm office says &quot;about one sale for every two plots&quot;</h2><p class="tag">Small farms get 3 sales</p></div></header>
+  <div class="now"><p class="label">What the player reads now</p><p class="line"><span class="sub">The farm office's lasting line</span>You can't grow your top crop on more than 5 plots. One plot in five must stay empty each season. Breaking either rule costs a fine. <del>Each season you can make about one sale for every two plots you have.</del> Sales over that number earn nothing and don't count toward upgrades. Crop prices never go up when you improve your farm.</p></div>
+  <p class="game"><b>What the game does:</b> The farm office allows 3 sales a season, or one for every two plots rounded up, whichever is more. On a farm with 4 plots or fewer the line is off: a farm with 2 plots gets 3 sales, not 1. Land votes take 4, 6 or 8 plots, so small farms are common. The farmhouse's &quot;Sales allowed&quot; line always shows the real number.</p>
+  <p class="often"><b>How often:</b> 141,438 of 390,625 ways, from the meeting it passes to the end. A 9-plot farm that never buys land is down to 4 plots or fewer on 82,185 of them if it refuses land deals, and 137,530 if it takes them.</p>
+  <div class="tbl"><table><caption>Sales the farm office allows each season</caption><thead><tr><th>Plots</th><th>Allowed</th><th>One for every two plots</th></tr></thead><tbody>
+<tr><th scope="row">0</th><td>3</td><td>0</td></tr>
+<tr><th scope="row">2</th><td>3</td><td>1</td></tr>
+<tr><th scope="row">4</th><td>3</td><td>2</td></tr>
+<tr><th scope="row">6</th><td>3</td><td>3</td></tr>
+<tr><th scope="row">9</th><td>5</td><td>4 or 5</td></tr>
+<tr><th scope="row">12</th><td>6</td><td>6</td></tr>
+<tr><th scope="row">24</th><td>12</td><td>12</td></tr>
+</tbody></table></div>
+  <div class="opts">
+    <label class="opt rec" for="pick-office-sales-A">
+      <span class="opt-head"><input type="radio" name="pick-office-sales" id="pick-office-sales-A" value="A" checked><b>Option A: Say the farm office's number</b><span class="badge">Recommended</span><span class="kind">Words only</span></span>
+
+      <p class="label reads">What the player would read</p>
+      <p class="line"><span class="sub">The farm office's lasting line</span>You can't grow your top crop on more than 5 plots. One plot in five must stay empty each season. Breaking either rule costs a fine. Each season <ins>the farm office lets</ins> you make <ins>3 sales. With more than 6 plots, it lets you make</ins> about one for every two <ins>plots.</ins> Sales over that number earn nothing and don't count toward upgrades. Crop prices never go up when you improve your farm.</p>
+      <ul class="changes"><li>True at every farm size tried. Next to the ban's or the government's changing limit, it still names the farm office's own number, and the farmhouse shows the one that counts.</li><li>No coins or rules change. One test that quotes the line changes with it.</li></ul>
+    </label>
+    <label class="opt" for="pick-office-sales-B">
+      <span class="opt-head"><input type="radio" name="pick-office-sales" id="pick-office-sales-B" value="B"><b>Option B: Drop the number</b><span class="kind">Words only</span></span>
+
+      <p class="label reads">What the player would read</p>
+      <p class="line"><span class="sub">The farm office's lasting line</span>You can't grow your top crop on more than 5 plots. One plot in five must stay empty each season. Breaking either rule costs a fine. <ins>The farm office sets how many sales</ins> you can make <ins>each season.</ins> Sales over that number earn nothing and don't count toward upgrades. Crop prices never go up when you improve your farm.</p>
+      <ul class="changes"><li>Shorter and always true, but loses the number and the hint that more plots mean more sales.</li><li>No coins or rules change. One test that quotes the line changes with it.</li></ul>
+    </label>
+    <label class="opt keep" for="pick-office-sales-keep"><span class="opt-head"><input type="radio" name="pick-office-sales" id="pick-office-sales-keep" value="keep"><b>Leave it as it is</b></span></label>
+  </div>
+  <p class="why"><b>Why I suggest this:</b> Option A gives the real number in two short sentences and keeps the link between plots and sales. B is the smaller change and is always true, but it drops the number.</p>
+</section>
+<section class="also">
+  <h2>Checked and found fine</h2>
+  <p class="why">These were open notes too. Each turned out true as it stands. Tell me if you want either of them drafted anyway.</p>
+  <ul>
+    <li><b>The water company's name after a later wells vote.</b> Once wells open again (68,375 ways), the list still reads &quot;A public water company does the pumping:&quot; over &quot;From now on, you pay a water bill. You can't buy or sell water.&quot; The bold part is the name of the vote that passed, the same name the meter and &quot;Last time, the council chose&quot; use, and the line under it is true. A new name in the list would put two names for one policy on the same screen.</li>
+    <li><b>Two seed-price lines together.</b> On 25 ways the list shows &quot;Checked seed costs about a quarter more.&quot; and &quot;Seed costs 50% more.&quot; Read in order, a quarter more and then 50% more is the same 1.875 times the game uses, and the shop shows the real price.</li>
+  </ul>
+</section>
+<section class="also">
+  <h2>Looked at and dropped</h2>
+  <p class="why">Options the skeptics talked me out of. Say so if you want any of them back on the table.</p>
+  <ul>
+    <li><b>Pick 2: name the next drought's year.</b> &quot;The next drought comes in year 18.&quot; would tell the player when crises come, which the game never shows, and it would be wrong on an old saved game whose meetings run late.</li>
+    <li><b>Pick 3: &quot;The council has not voted yet.&quot; under the heading.</b> It repeats &quot;The council is waiting for your answer.&quot; at the top of the same popup.</li>
+    <li><b>Pick 4: round a deal sale up instead of down.</b> Turnip would go from 9 to 11 (22% more) and radish from 7 to 9 (29%), so &quot;15% more&quot; would still be off, the other way, and coins would change on every deal.</li>
+    <li><b>Pick 5: a second wording of the ban's line while premium seed is on offer.</b> It would drop what the ban takes from the list on those 159 ways.</li>
+    <li><b>Pick 6: one line for both orders, &quot;Prices are locked, but your deal still pays about 15% more for {crop}.&quot;</b> When the deal came first, this line would sit on the year-30 screen where the farm office passes. That year's price drop is still running, and the farm office's own text says the lock starts &quot;When the price drop ends&quot;, so &quot;Prices are locked&quot; would be untrue there. Option A in pick 6 shows only when the farm office passed at year 14, so prices are locked by then.</li>
+    <li><b>Pick 7: a building torn down can never be built again.</b> &quot;You can't build any new buildings.&quot; would be short and true, but one Remove click on the farmhouse would leave a farm with no farmhouse and no trees until year 40, and the confirm gives no warning.</li>
+    <li><b>Pick 8: change the water company's &quot;What happens to you&quot; line instead.</b> The list would still say &quot;you can't buy or sell water&quot; next to &quot;Water at cost&quot; at End turn.</li>
+    <li><b>Pick 10: cut &quot;and you won that argument&quot;.</b> &quot;The council heard both sides.&quot; is true, but it takes the payoff away from the 233,381 screens where her policy passes, and only the numbers would then say her argument beat the other one.</li>
+    <li><b>Pick 13: drop the sales sentences while a changing limit is also in force.</b> It needs new game code for 2,937 ways where option A is already true.</li>
+  </ul>
+</section>
+<section class="also">
+  <h2>Found on the way</h2>
+  <p class="why">Not part of these picks. Tell me if you want any of them drafted.</p>
+  <ul>
+    <li><b>The water company's name next to the water board.</b> When the water board passes at the second drought after the water company (31,500 ways), the screen says &quot;The water board now does all the pumping.&quot; while the list keeps &quot;A public water company does the pumping:&quot; to the end of the game. Both rules are in force (End turn charges the water bill and the water tax), but two bodies &quot;do the pumping&quot; on one screen. The skeptic called this a real clash and your call.</li>
+    <li><b>Drought policies at the second drought.</b> At the year-18 meeting the wells and buy-and-sell policies still say what happens &quot;in a drought&quot;, but none comes after that meeting.</li>
+    <li><b>The well line while the second drought's meeting waits.</b> The farmhouse can say &quot;A working well waters your thirsty crops in a drought.&quot; although the vote may seal that well for this very drought (75,250 ways).</li>
+    <li><b>The first meeting's forecast.</b> While the first meeting waits, the End turn drought icons and the hidden forecast say what would happen with no rule, though the vote can still have the water company water those crops, or let you buy water.</li>
+    <li><b>The relief fund line rounds down.</b> &quot;10% of the coins from every harvest&quot; is rounded down, so a turnip (9 coins) or a radish (7) pays no tax at all (91,000 ways). It favors the player.</li>
+    <li><b>A rounding slip in big prices.</b> The price math works out 100 × 1.15 as 114 and 180 × 1.15 as 206, one coin under plain rounding. It bites only on large prices.</li>
+    <li><b>The crop disease meeting never names the crop.</b> End turn does not say which plots died either. Only the farmhouse line and a refused planting name it.</li>
+    <li><b>Dry prices after the last drought.</b> The seed shop still shows a thirsty crop's lower &quot;dried&quot; harvest price after the last drought.</li>
+    <li><b>Empty water buttons.</b> Under buy-and-sell, in a drought with no thirsty crops, the farmhouse shows &quot;Buy water · 0 coins&quot; and &quot;Sell water rights · +0&quot;, both turned off.</li>
+    <li><b>Premium seed in the last season.</b> The shop still lists premium seed in the final season, when every seed button is off.</li>
+    <li><b>A farmhouse torn down just before the year-26 land vote.</b> If it is cleared the season before &quot;Take the best land, pay nothing&quot; passes, its limit is 0, so it can never be rebuilt, and no oak can be planted after that. Rare.</li>
+    <li><b>Developer notes.</b> docs/crises.md still says crisis text is written for a 13-year-old; the game is for ages 9 to 12. docs/micro-game.md still describes the old premium seed choice on the plot.</li>
+  </ul>
+</section>
+<section class="picks">
+  <h2>Your picks</h2>
+  <p class="why">This updates as you choose. Copy it and paste it into the chat.</p>
+  <textarea id="picks-text" readonly aria-label="Your picks"></textarea>
+  <div><button type="button" id="copy">Copy my picks</button><span class="done" id="copied" role="status"></span></div>
+</section>
+</main>
+<script>
+(function () {
+  var names = [{"id":"premium","n":1,"title":"Farmhouse premium seed line","words":{"A":"option A, point to the seed shop, and drop \"costs more\" while seed is free","B":"option B, one line that never names a price"}},{"id":"drought-lines","n":2,"title":"Water lines after the last drought","words":{"A":"option A, both lines leave once no drought can come","B":"option B, only the well line leaves"}},{"id":"empty-heading","n":3,"title":"Empty \"Council rules\" heading","words":{"A":"option A, show the section only when it has something to see","B":"option B, hide it from the eye only"}},{"id":"deal-rounding","n":4,"title":"The deal's 15%, in whole coins","words":{"A":"option A, add \"about\" to the deal's three lines","B":"option B, add \"about\" to the deal and to the two price-drop openings"}},{"id":"premium-ban","n":5,"title":"Premium seed under the ban","words":{"A":"option A, say \"price\", not \"earn\"","B":"option B, the ban also takes premium seed's extra"}},{"id":"lock-deal","n":6,"title":"Farm office lock, then a deal","words":{"A":"option A, add a line when you take a deal under a price lock"}},{"id":"build-limit","n":7,"title":"\"Than you have now\"","words":{"A":"option A, say \"when the rule passed\""}},{"id":"water-trade","n":8,"title":"\"You can't buy or sell water\"","words":{"A":"option A, say \"with other farms\""}},{"id":"water-rights","n":9,"title":"\"Sell your rights\"","words":{"A":"option A, say \"sell your water rights\"","B":"option B, call it \"your water\" everywhere"}},{"id":"rand-won","n":10,"title":"Rand's \"you won that argument\"","words":{"A":"option A, say what winning did","B":"option B, drop \"won\""}},{"id":"blight","n":11,"title":"Crop disease opening","words":{"A":"option A, say it hit one of your crops, and that the crop died if it was growing","B":"option B, just say it hit one of your crops"}},{"id":"sam","n":12,"title":"Sam Okafor's unseen card","words":{"A":"option A, make the unseen card match the rules"}},{"id":"office-sales","n":13,"title":"Farm office sales limit","words":{"A":"option A, say the farm office's number","B":"option B, drop the number"}}];
+  var box = document.getElementById('picks-text');
+  function word(it, v) {
+    if (it.words && it.words[v]) return it.words[v];
+    return v === 'keep' ? 'leave it as it is' : 'option ' + v;
+  }
+  function update() {
+    box.value = names.map(function (it) {
+      var el = document.querySelector('input[name="pick-' + it.id + '"]:checked');
+      return it.n + '. ' + it.title + ': ' + word(it, el ? el.value : '');
+    }).join('\n');
+  }
+  document.addEventListener('change', update);
+  update();
+  document.getElementById('copy').addEventListener('click', function () {
+    var done = document.getElementById('copied');
+    function fallback() { box.focus(); box.select(); done.textContent = 'Selected. Press Copy on your keyboard.'; }
+    try {
+      navigator.clipboard.writeText(box.value).then(function () { done.textContent = 'Copied.'; }, fallback);
+    } catch (e) { fallback(); }
+  });
+})();
+</script>
+</body>
+</html>

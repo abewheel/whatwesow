@@ -154,3 +154,18 @@ it("tells of a loan under What happens to you and keeps it off the standing rule
     expect(state.standing.map((rule) => rule.policy)).not.toContain(loan);
   }
 });
+
+it("opens the crop disease on a crop it hit, which died only if it was growing", () => {
+  const view = handView(engine.replay([card("Drought", "PRO-M")]), "Blight", 1);
+  expect(view.body).toContain(
+    `<p class="crisis-trigger">A crop disease called blight is spreading through the valley. It comes from bad seed and spreads to nearby farms. It has already hit one of your crops. If that crop was growing in your fields, it died. You can't plant that crop again for two planting seasons.</p>`,
+  );
+});
+
+it("keeps Sam Okafor's Drought card, which no hand deals, in step with the water rules", () => {
+  const sam = engine.cardById["D-PRO-P"];
+  for (const n of [0, 4]) expect(engine.hand("Drought", n)).not.toContain(sam);
+  expect(sam.argument).toBe(
+    "Scientists know how much water each crop needs. Follow their plan: tax farms more when they use more water. That will give every farm a reason to use less.",
+  );
+});

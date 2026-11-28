@@ -5,7 +5,7 @@ import type { CrisisRecord } from "../macro/state";
 import { rotationApplies, salesThisTurn } from "../micro/money";
 import { crops, thirstyPlots, type MicroState } from "../micro/state";
 import { buildings, type BuildingKind } from "../micro/world";
-import { engine, type CrisisState } from "./engine";
+import { content, engine, type CrisisState } from "./engine";
 
 // The farmhouse's "Council rules": the council's standing rules in its own words, what
 // they mean for the farm this season, and the trades a crisis opens up. The meeting lists
@@ -150,6 +150,15 @@ export function standingRules(
   });
 }
 
+/**
+ * Whether a drought can still come after `turn`: one is left in the council's run order, and
+ * crises still fire (through year 30, as `crisisDue` allows). On schedule the droughts are
+ * crises 1 and 5, in years 2 and 18; a save behind schedule meets its own later.
+ */
+const droughtAhead = (records: CrisisRecord[] = [], turn: number) =>
+  turn < 4 * 30 &&
+  content.params.runOrder.slice(records.length).includes("Drought");
+
 /** Facts the player needs this season, plus the water and price trades on offer. */
 export function councilFacts(
   state: MicroState & { crises?: CrisisRecord[] },
@@ -207,17 +216,20 @@ export function councilFacts(
               .join(", ")
       }.`,
     );
-  if (policy.waterTrade && !drought)
+  // Droughts come only as crises. Once none can come, the lines about droughts leave the list.
+  const droughtLeft = drought || droughtAhead(state.crises, turn);
+  if (policy.waterTrade && !drought && droughtLeft)
     facts.push(
-      `In a drought you can buy water at ${policy.waterTrade.buy} coins or sell your rights at ${policy.waterTrade.sell} per thirsty crop.`,
+      `In a drought you can buy water at ${policy.waterTrade.buy} coins or sell your water rights at ${policy.waterTrade.sell} per thirsty crop.`,
     );
-  if (policy.droughtWells)
+  if (policy.droughtWells && droughtLeft)
     facts.push(
       `A working well waters your thirsty crops in a drought${policy.waterTrade ? ", unless you sell your water rights" : ""}.`,
     );
+  // Premium seed is bought at the seed shop; while all seed is free, it costs nothing more.
   if (policy.premiumSeed)
     facts.push(
-      "Premium seed is offered when you plant an empty plot: it costs more and yields more, but some plantings fail.",
+      `Premium seed is offered at the seed shop: it ${laterWhen.freeSeed(policy) ? "" : "costs more and "}yields more, but some plantings fail.`,
     );
   const trade = drought ? policy.waterTrade : undefined;
   const contract = state.contract && state.contract.until >= turn;
@@ -251,3 +263,18 @@ export function councilFacts(
     },
   };
 }
+
+/**
+ * Whether the farmhouse's "Council rules" section has anything to see: a fact other than the
+ * water outlook, a trade, the price lock or a standing rule. The farmhouse gives the outlook
+ * (`waterFact`) to screen readers only, since End turn's icons show it, so alone it draws no
+ * section.
+ */
+export const councilVisible = (
+  { facts, water, lock, standing }: ReturnType<typeof councilFacts>,
+  outlook?: string,
+) =>
+  facts.some((fact) => fact !== outlook) ||
+  !!water ||
+  !!lock ||
+  standing.length > 0;

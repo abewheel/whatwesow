@@ -40,6 +40,8 @@ test("End turn calls the council, which waits for an answer that changes the far
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(page.locator("#service-panel")).toBeVisible();
+  // Nothing the council passed is in force yet, so the farmhouse has no Council rules to show.
+  await expect(page.locator("#council-rules")).toHaveCount(0);
   const meeting = page.getByRole("button", { name: "Council meeting" });
   await expect(meeting).toBeVisible();
   await expect(meeting).toBeFocused();
@@ -86,7 +88,10 @@ test("End turn calls the council, which waits for an answer that changes the far
   );
   await expect(page.locator("#council-wait")).toBeHidden();
   await expect(page.locator("#council-return")).toBeHidden();
+  // Answered: the Council rules section is back, with the trade the council opened.
   const council = page.locator("#council-rules");
+  await expect(council).toHaveCount(1);
+  await expect(council).toBeVisible();
   await expect(council.locator("#council-facts li").first()).toHaveText(
     "Drought this season: 5 thirsty crops will dry to half yield unless you buy water.",
   );

@@ -132,7 +132,7 @@ test("a later vote for wells opens the well the water company sealed", async ({
   );
   // The result screen agrees with itself: the water company's line no longer seals wells.
   const shorter =
-    "From now on, you pay a water bill. You can't buy or sell water.";
+    "From now on, you pay a water bill. You can't buy or sell water with other farms.";
   await expect(dialog).toContainText(policyText("Drought", 40).immediate);
   const line = dialog
     .locator(".crisis-standing li")
@@ -158,6 +158,9 @@ test("a later vote for wells opens the well the water company sealed", async ({
   const standing = page.locator("#council-standing");
   await expect(standing).toContainText(`${company.name}: ${shorter}`);
   await expect(standing).not.toContainText("sealed");
+  // In this drought, the year 18 one, the farmhouse says what a working well does.
+  const wellLine = "A working well waters your thirsty crops in a drought";
+  await expect(page.locator("#council-facts")).toContainText(wellLine);
   await page.locator("#council-rules").scrollIntoViewIfNeeded();
   await shot(page, "ui-council-wells-reopened-1280x800");
   // The water bill stays.
@@ -165,6 +168,10 @@ test("a later vote for wells opens the well the water company sealed", async ({
   await expect(page.locator("#farm-message")).toContainText(
     "Water bill: −9 coins.",
   );
+  // That was the last drought, so the well line leaves; the water company's rule stays.
+  await visitBuilding(page, "home");
+  await expect(standing).toContainText(`${company.name}: ${shorter}`);
+  await expect(page.locator("#council-facts")).not.toContainText(wellLine);
   expect(errors).toEqual([]);
 });
 
