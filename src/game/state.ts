@@ -145,6 +145,7 @@ export function replaceDomain(
           seasonSales: undefined,
           water: undefined,
           contract: undefined,
+          premiumSeedBatches: undefined,
           ...parseMicroState(value),
         }
       : {

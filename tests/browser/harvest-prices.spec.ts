@@ -2,6 +2,8 @@ import { test, expect } from "./fixtures";
 import { closeActions, openCell, readFarm } from "./context-helpers";
 import { applyState, farmAt, records } from "./crisis-helpers";
 import { endTurn, visitBuilding } from "./helpers";
+import type { GameState } from "../../src/game/state";
+import type { Plot } from "../../src/micro/state";
 
 const farm = farmAt(6, records(["D-LIB-P"], [6]), []);
 farm.seeds.tomato = 1;
@@ -94,6 +96,10 @@ for (const device of [
       await expect(page.locator("#water-transition")).toHaveAttribute(
         "data-drying",
         "1",
+      );
+      await expect(page.locator("#water-transition")).toHaveAttribute(
+        "aria-label",
+        "Ending summer: 1 growing crop will dry to half yield. Ripe crops are safe.",
       );
       if (process.env.PRICE_SCREENSHOTS_DIR) {
         await page.locator("#water-transition").evaluate((element) => {
@@ -192,6 +198,10 @@ test("irrigation limits show death separately from reduced harvests", async ({
   await expect(
     page.locator("#water-transition .water-withering"),
   ).toContainText("1");
+  await expect(page.locator("#water-transition")).toHaveAttribute(
+    "aria-label",
+    "Ending summer: 2 growing crops will dry to half yield; 1 crop will wither under the water limit. Ripe crops are safe.",
+  );
   if (process.env.PRICE_SCREENSHOTS_DIR)
     await page.screenshot({
       path: `${process.env.PRICE_SCREENSHOTS_DIR}/mixed-water.png`,
@@ -207,4 +217,123 @@ test("irrigation limits show death separately from reduced harvests", async ({
   );
   await endTurn(page);
   expect((await readFarm(page)).plots[3].withered).toBe(true);
+});
+
+test("after the last drought the shop shows one price, and every premium planting shows the premium harvest", async ({
+  page,
+}) => {
+  await page.goto("/?instance=validation-after-last-drought");
+  await expect(page.locator("#save-status")).toHaveText(
+    "Saved on this browser",
+  );
+  // Year 19 summer: the fifth meeting held the last drought, and the crop disease passed premium seed.
+  const late = farmAt(
+    74,
+    records(
+      ["D-LIB-P", "B-OBJ", "E-OBJ", "O-OBJ", "D-OBJ"],
+      [6, 22, 37, 55, 70],
+    ),
+    [
+      { crop: "pumpkin", growth: 0, premium: "good", premiumYield: 1.3 },
+      { crop: "pumpkin", growth: 0, premium: "bad", premiumYield: 1.3 },
+    ],
+  );
+  await applyState(page, late);
+  const forecasts: (string | null)[] = [];
+  for (const cell of ["16,16", "15,15"]) {
+    await openCell(page, cell);
+    const status = page.locator(".crop-water-status");
+    await expect(status).toHaveAttribute("data-water", "watered");
+    forecasts.push(await status.getAttribute("aria-label"));
+  }
+  // A pumpkin is ripe by next season, so no later harm is forecast.
+  expect(forecasts[0]).toBe(
+    "Water available this season. Harvest 41 coins at current prices.",
+  );
+  // The diseased planting shows the same premium harvest as the healthy one.
+  expect(forecasts[1]).toBe(forecasts[0]);
+  await closeActions(page);
+  await page.locator("#open-inventory").click();
+  await page.locator("#open-seed-shop").click();
+  await expect(page.locator("#service-title")).toHaveText("Seed shop");
+  const tomato = page.locator('[data-buy-seed="tomato"]');
+  await expect(tomato).toHaveAttribute(
+    "aria-label",
+    /harvest 21 coins · Thirsty/,
+  );
+  await expect(tomato.locator(".seed-sale-range")).toHaveCount(0);
+  await expect(tomato.locator(".control-detail")).toContainText("21");
+});
+
+test("a growing crop's forecast warns of later harm only while it can still come", async ({
+  page,
+}) => {
+  await page.goto("/?instance=validation-later-harm");
+  await expect(page.locator("#save-status")).toHaveText(
+    "Saved on this browser",
+  );
+  const corn: Plot[] = [{ crop: "corn", growth: 0 }];
+  const forecast = async (state: GameState) => {
+    await applyState(page, state);
+    await openCell(page, "16,16");
+    const status = page.locator(".crop-water-status");
+    await expect(status).toHaveAttribute("data-water", "watered");
+    return status.getAttribute("aria-label");
+  };
+  // Spring corn grows into summer. Before year 18 a drought can still come.
+  expect(
+    await forecast(farmAt(25, records(["D-LIB-P", "B-OBJ"], [6, 22]), corn)),
+  ).toMatch(
+    /^Water available this season\. Harvest \d+ coins at current prices if no later drought damage\.$/,
+  );
+  // In year 19 no drought can come, and no water limit is on.
+  expect(
+    await forecast(
+      farmAt(
+        73,
+        records(
+          ["D-LIB-P", "B-OBJ", "E-OBJ", "O-OBJ", "D-OBJ"],
+          [6, 22, 37, 55, 70],
+        ),
+        corn,
+      ),
+    ),
+  ).toMatch(
+    /^Water available this season\. Harvest \d+ coins at current prices\.$/,
+  );
+  // Under the water board's limit, corn can still die next season.
+  expect(
+    await forecast(
+      farmAt(
+        73,
+        records(
+          ["D-LIB-P", "B-SOC", "E-SOC", "O-SOC", "D-PRO-M"],
+          [6, 22, 37, 55, 70],
+        ),
+        corn,
+      ),
+    ),
+  ).toMatch(
+    /^Water available this season\. Harvest \d+ coins at current prices if it still gets water next season\.$/,
+  );
+  // With water at cost, End turn says what the water does.
+  await applyState(
+    page,
+    farmAt(
+      70,
+      records(
+        ["D-LIB-P", "B-LIB-P", "E-LIB-P:accept", "O-LIB-P:accept", "D-PRO-M"],
+        [6, 22, 37, 55, 70],
+      ),
+      [
+        { crop: "tomato", growth: 0 },
+        { crop: "pumpkin", growth: 0 },
+      ],
+    ),
+  );
+  await visitBuilding(page, "home");
+  await expect(page.locator("#water-transition")).toHaveAttribute(
+    "aria-label",
+    "Ending summer: 2 thirsty crops get water at 1 coin each.",
+  );
 });

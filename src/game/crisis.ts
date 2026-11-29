@@ -414,6 +414,11 @@ function commit(
           : `Your deal still pays 15% more for ${name}.`,
       );
     }
+    // Premium seed's extra is a bigger harvest, not a higher price, so the ban leaves it.
+    if (find("confiscateAboveAverage") && policy.premiumSeed)
+      notes.push(
+        `You still harvest ${Math.round((policy.premiumSeed.yield - 1) * 100)}% more from premium seed. That is more crop, not a higher price.`,
+      );
   }
   if (find("buildingCap")) record = { ...record, limits: buildingCounts(farm) };
   // A permit rule passed now still lets the player plant this season.

@@ -34,4 +34,4 @@ Agree on new shared inputs, effects, save migrations, and shared UI changes befo
 
 Add fields and validation to the owning domain, then update its initial state and tests. Update save composition and migration in integration deliberately: existing version 1 saves must still load, or receive an explicit migration. Add scenario presets only when they describe real, supported state. Run full validation and the changed browser paths before handing work over.
 
-Seed inventory belongs to micro as `seeds: Record<CropId, number>`. Missing inventory in older saves defaults to zero. `buySeeds` charges coins and adds inventory atomically; `plant` consumes inventory only. Calendar changes preserve unused seeds.
+Seed inventory belongs to micro as `seeds: Record<CropId, number>`. Missing inventory in older saves defaults to zero. `buySeeds` charges coins and adds inventory atomically; `plant` uses one seed from inventory and charges coins only for a council planting fee or fine. Calendar changes preserve unused seeds.

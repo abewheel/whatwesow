@@ -14,7 +14,7 @@ import {
 import { animalArtwork } from "./game/animal-layout";
 import { SeasonTransition } from "./game/season-transition";
 import { HarvestFeedback } from "./game/harvest-feedback";
-import { treeStatus } from "./micro/world";
+import { buildingLevel, treeStatus } from "./micro/world";
 import {
   canBuild,
   canPlant as cropUnlocked,
@@ -67,6 +67,7 @@ import {
 import {
   answerCrisis,
   answerOffer,
+  crisisAhead,
   endTurn,
   pendingCrisis,
 } from "./game/crisis";
@@ -760,7 +761,10 @@ function refreshContext() {
   highlightContext(cell);
   const { turn, policy, drought, water } = rules(),
     final = turn === 160,
-    waiting = pendingCrisis(state) !== undefined;
+    waiting = pendingCrisis(state) !== undefined,
+    // As in the farmhouse: once no drought can come, no crop can dry again.
+    droughtLeft =
+      drought || crisisAhead(state.crises, turn, "Drought") !== undefined;
   const blockedMetric = (blocked: boolean) =>
     blocked ? " action-blocker" : "";
   const buildingBenefit = (kind: BuildingKind) =>
@@ -976,12 +980,17 @@ function refreshContext() {
         false,
         true,
       );
-      const saleRange = crops[id].thirsty
-        ? `<span class="seed-sale-range" data-dry="${drySale.value}" data-wet="${sale.value}" role="img" aria-label="Harvest at current prices: ${earnings(drySale)} if dried during growth; ${earnings(sale)} without drought damage"><span>${icon("dryWater")}${drySale.value}</span><span aria-hidden="true">–</span><span>${icon("water")}${sale.value}</span>${icon("coin")}</span>`
-        : `<span class="resource">${icon("harvestValue")}${sale.value}</span>`;
-      button.dataset.saleDescription = crops[id].thirsty
-        ? `${earnings(sale)} without drought damage, ${earnings(drySale)} dry, at current prices`
-        : earnings(sale);
+      // Both prices only while a crop can still dry; after that a thirsty crop shows one, like the plot card.
+      const saleRange = !crops[id].thirsty
+        ? `<span class="resource">${icon("harvestValue")}${sale.value}</span>`
+        : !droughtLeft
+          ? `<span class="resource">${icon("harvestValue")}${icon("water")}${sale.value}</span>`
+          : `<span class="seed-sale-range" data-dry="${drySale.value}" data-wet="${sale.value}" role="img" aria-label="Harvest at current prices: ${earnings(drySale)} if dried during growth; ${earnings(sale)} without drought damage"><span>${icon("dryWater")}${drySale.value}</span><span aria-hidden="true">–</span><span>${icon("water")}${sale.value}</span>${icon("coin")}</span>`;
+      button.dataset.saleDescription = !crops[id].thirsty
+        ? earnings(sale)
+        : !droughtLeft
+          ? `${earnings(sale)} · Thirsty`
+          : `${earnings(sale)} without drought damage, ${earnings(drySale)} dry, at current prices`;
       button.innerHTML = `${icon(id)}<strong>${premium ? "★ " : ""}${crops[id].name}</strong><span class="shop-price"></span><span class="seed-stock">${icon("seeds")}${premium ? state.premiumSeeds[id] : state.seeds[id]}</span><span class="control-detail"><span class="resource${blockedMetric(final)}">${icon("duration")}${growthSeasons(state, id, policy)}</span> ${crops[id].plantingSeasons.map((season) => icon(season === "summer" ? "sun" : season)).join("")} ${saleRange}${sale.tax ? `<small>−${sale.tax} tax</small>` : ""}${sale.held ? "<small>Next season</small>" : ""}${sale.overQuota ? "<small>Sales limit</small>" : ""}</span>${rule ? `<span class="crop-rule">${rule}</span>` : ""}${!cropUnlocked(state, id) ? `<span class="crop-rule action-blocker">${icon("locked")}${opportunities.corn.need}</span>` : ""}`;
       grid.append(button);
     }
@@ -1187,14 +1196,29 @@ function refreshContext() {
                 ? "danger"
                 : "watered";
           const affected = status !== "watered";
+          // Every premium planting shows the premium harvest until End turn, so the popup
+          // does not give away a diseased one before it withers.
           const sale = saleQuote(
             { ...state, seasonSales: undefined },
             plot.crop,
             policy,
             turn,
             index,
-            nextPlot,
+            nextPlot.premium === "bad"
+              ? { ...nextPlot, premium: "good" }
+              : nextPlot,
           );
+          // Later harm only for a crop still growing after End turn, by growth alone so a
+          // diseased premium seed is not read, and only while a drought can come or a water limit is on.
+          const later =
+            plot.growth + 1 + buildingLevel(state, "well", policy) >=
+            crops[plot.crop].steps
+              ? ""
+              : droughtLeft
+                ? " if no later drought damage"
+                : water.irrigationCap !== undefined
+                  ? " if it still gets water next season"
+                  : "";
           const forecast = document.createElement("div");
           forecast.className = "crop-water-status";
           forecast.dataset.water = status;
@@ -1209,7 +1233,7 @@ function refreshContext() {
                   ? "This crop will wither when you end this turn under the irrigation limit."
                   : ready
                     ? `Ripe crop is safe from drought. Harvest ${earnings(sale)} at current prices.`
-                    : `Water available this season. Harvest ${earnings(sale)} at current prices if no later drought damage.`,
+                    : `Water available this season. Harvest ${earnings(sale)} at current prices${later}.`,
           );
           forecast.innerHTML = `${icon(plot.crop)}${status === "danger" || status === "withering" ? `${icon(state.season === "summer" ? "sun" : state.season)}<span>→</span>` : ""}${icon(status === "withering" ? "withered" : affected ? "dryWater" : "water")}<span>${status === "withering" ? "0" : sale.value}</span>${icon("coin")}`;
           tileActions.append(forecast);
@@ -1509,7 +1533,20 @@ function refreshContext() {
       transition.setAttribute("role", "img");
       transition.setAttribute(
         "aria-label",
-        `Ending ${state.season}: ${water.drying} growing crops receive permanent drought damage${water.withering ? `; ${water.withering} crops wither under the irrigation limit` : ""}${waterFee ? `; water costs ${waterFee} coins at End turn` : ""}. Ripe crops are safe from drought.`,
+        `Ending ${state.season}: ${[
+          water.drying &&
+            `${water.drying} growing crop${water.drying === 1 ? "" : "s"} will dry to half yield`,
+          water.withering &&
+            `${water.withering} crop${water.withering === 1 ? "" : "s"} will wither under the water limit`,
+          waterFee &&
+            (waterFee === 1
+              ? "1 thirsty crop gets water at 1 coin each"
+              : `${waterFee} thirsty crops get water at 1 coin each`),
+        ]
+          .filter(Boolean)
+          .join(
+            "; ",
+          )}.${water.drying || water.withering ? " Ripe crops are safe." : ""}`,
       );
       const nextSeason =
         state.season === "spring"

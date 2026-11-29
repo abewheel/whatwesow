@@ -1,10 +1,15 @@
-import { homesteadMicroState as initialMicroState } from "../micro/state";
+import {
+  homesteadMicroState as initialMicroState,
+  type CropId,
+} from "../micro/state";
 import { describe, expect, it } from "vitest";
 import {
+  actOnGame,
   homesteadState as initialState,
   parseState,
   readDomain,
   replaceDomain,
+  type GameState,
 } from "./state";
 describe("save boundary", () => {
   it("round trips the initial state", () =>
@@ -51,6 +56,42 @@ describe("domain integration", () => {
     });
     expect(readDomain(macro, "macro")).toEqual({ year: 20, season: "fall" });
     expect(() => replaceDomain(macro, "micro", { coins: -1 })).toThrow();
+  });
+  describe("planting the last premium seed", () => {
+    const start = () =>
+      parseState({
+        ...initialState(),
+        year: 7,
+        season: "spring",
+        farmPolicy: { premiumSeed: { seed: 1.5, yield: 1.3, failOneIn: 8 } },
+      });
+    const plant = (state: GameState, plot: number, crop: CropId) =>
+      actOnGame(state, { type: "plant", plot, crop, premium: true }).state;
+    const buy = (state: GameState, crop: CropId, quantity: number) =>
+      actOnGame(state, { type: "buySeeds", crop, quantity, premium: true })
+        .state;
+    it("clears the seed's terms with the last one", () => {
+      let state = plant(
+        plant(buy(start(), "radish", 2), 0, "radish"),
+        1,
+        "radish",
+      );
+      expect(state.premiumSeeds.radish).toBe(0);
+      expect(state.premiumSeedBatches).toBeUndefined();
+      expect(state.plots[1]?.premium).toBeDefined();
+      // More premium seed bought later plants to the last one too.
+      state = plant(buy(state, "radish", 1), 2, "radish");
+      expect(state.plots[2]?.premium).toBeDefined();
+    });
+    it("plants the last of one crop while another crop's premium seed remains", () => {
+      const state = plant(
+        buy(buy(start(), "turnip", 1), "carrot", 1),
+        0,
+        "turnip",
+      );
+      expect(state.premiumSeeds.turnip).toBe(0);
+      expect(plant(state, 1, "carrot").plots[1]?.premium).toBeDefined();
+    });
   });
 });
 

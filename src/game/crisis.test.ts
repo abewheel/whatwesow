@@ -1303,7 +1303,7 @@ describe("overproduction policies", () => {
     enact({ 3: 40, 7: -80 });
     const { state, message } = answerAgain(deal);
     expect(message).toBe(
-      "Passed: Ban the crop and take what's above average. The valley now takes the extra 15% from your deal for corn. The deal's 5-plot limit stays.",
+      "Passed: Ban the crop and take what's above average. The valley now takes the extra 15% from your deal for corn. The deal's 5-plot limit stays. You still harvest 30% more from premium seed. That is more crop, not a higher price.",
     );
     expect(farmContext(state).policy).toMatchObject({
       averageCap: true,
@@ -1334,13 +1334,36 @@ describe("overproduction policies", () => {
     expect(sells(later, "corn")).toBe(34);
     expect(salePrices(later)).toEqual([]);
   });
+  it("−80 says premium seed still harvests more, only while premium seed is on offer", () => {
+    const note =
+      "You still harvest 30% more from premium seed. That is more crop, not a higher price.";
+    // The crop disease passed +80 (premium seed) on the way here.
+    const offered = pass(3, -80, { plots: glut }).message;
+    expect(offered).toBe(
+      `Passed: Ban the crop and take what's above average. 7 corn plots plowed under. ${note}`,
+    );
+    // With safe seed only, the ban's result says nothing about premium seed.
+    enact({ 1: 0, 3: -80 });
+    const plain = answerCrisis(
+      councilAt(3, { plots: glut }),
+      card(order[3], "OBJ"),
+    );
+    expect(farmContext(plain.state).policy.premiumSeed).toBeUndefined();
+    expect(plain.message).toBe(
+      "Passed: Ban the crop and take what's above average. 7 corn plots plowed under.",
+    );
+  });
   it("says nothing about a deal that was refused, or when no price rule passes", () => {
     const offered = pass(3, 40).state;
     const refused = answerOffer(offered, false).state,
       taken = answerOffer(offered, true).state;
     for (const [first, pos, message] of [
       [refused, -40, "Passed: The farm office limits planting and sales."],
-      [refused, -80, "Passed: Ban the crop and take what's above average."],
+      [
+        refused,
+        -80,
+        "Passed: Ban the crop and take what's above average. You still harvest 30% more from premium seed. That is more crop, not a higher price.",
+      ],
       [taken, 0, "Passed: A fee for each top-crop plot over 5."],
       [taken, 80, "Passed: No new rules."],
     ] as const) {
