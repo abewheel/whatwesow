@@ -37,11 +37,13 @@ for (const viewport of [
     );
     await page.locator('[data-cell="16,16"]').press("Enter");
     await expect(preview).toHaveAttribute("data-valid", "false");
+    await expect(page.locator("#confirm-placement")).toBeDisabled();
     await expect(ghost).toBeVisible();
     await expect(page.locator("#coin-count")).toHaveText(
       before.coins.toLocaleString(),
     );
     await page.locator('[data-cell="30,31"]').tap();
+    await page.locator("#confirm-placement").tap();
     await expect(page.locator("#service-title")).toHaveText("Seed storehouse");
     await expect(ghost).toBeHidden();
     const after = await readFarm(page);

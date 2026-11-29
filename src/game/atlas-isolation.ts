@@ -56,15 +56,9 @@ export function isolateAtlas(
     for (let i = 0; i < count; i++) groups[owner].push(queue[i]);
   }
   context.clearRect(0, 0, width, height);
-  const isolated = document.createElement("canvas");
-  isolated.width = width;
-  isolated.height = height;
-  const mask = isolated.getContext("2d")!;
   context.imageSmoothingEnabled = false;
   groups.forEach((group, index) => {
     if (!group.length) return;
-    const image = mask.createImageData(width, height);
-    const output = new Uint32Array(image.data.buffer);
     let left = width,
       top = height,
       right = 0,
@@ -76,7 +70,19 @@ export function isolateAtlas(
       top = Math.min(top, y);
       right = Math.max(right, x + 1);
       bottom = Math.max(bottom, y + 1);
-      output[pixel] = colors[pixel];
+    }
+    // Each draw gets its own source. WebKit can defer copying a canvas until
+    // after the next frame has already overwritten that canvas.
+    const isolated = document.createElement("canvas");
+    isolated.width = right - left;
+    isolated.height = bottom - top;
+    const mask = isolated.getContext("2d")!;
+    const image = mask.createImageData(isolated.width, isolated.height);
+    const output = new Uint32Array(image.data.buffer);
+    for (const pixel of group) {
+      const x = (pixel % width) - left;
+      const y = Math.floor(pixel / width) - top;
+      output[y * isolated.width + x] = colors[pixel];
     }
     mask.putImageData(image, 0, 0);
     const frame = frames[index];
@@ -95,17 +101,7 @@ export function isolateAtlas(
       frame.y + 2,
       Math.min(top, frame.y + frame.height - h - 2),
     );
-    context.drawImage(
-      isolated,
-      left,
-      top,
-      right - left,
-      bottom - top,
-      x,
-      y,
-      w,
-      h,
-    );
+    context.drawImage(isolated, x, y, w, h);
   });
   return canvas;
 }

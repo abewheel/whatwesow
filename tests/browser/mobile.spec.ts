@@ -1,3 +1,4 @@
+import { openCanvasHarness } from "./canvas-harness";
 import { openCell } from "./context-helpers";
 import { test as farmTest } from "./fixtures";
 import { homesteadState } from "../../src/game/state";
@@ -77,7 +78,10 @@ for (const viewport of [
       );
       await openCell(page, "12,18");
       await page.locator('[data-build="home"]').tap();
-      await page.locator('[data-cell="12,18"]').press("Enter");
+      await page.locator('[data-cell="12,18"]').tap();
+      await expect(page.locator("[data-structure]")).toHaveCount(0);
+      await fits(page, "#confirm-placement");
+      await page.locator("#confirm-placement").tap();
       await expect(page.locator("#service-title")).toHaveText("Farmhouse");
       await expect(page.locator("#next-season")).toBeDisabled();
       await tent(page);
@@ -119,6 +123,29 @@ test.describe("phone forms and gestures", () => {
     viewport: { width: 390, height: 844 },
     hasTouch: true,
     isMobile: true,
+  });
+  test("selects a farmer after the local save connection closes", async ({
+    page,
+  }) => {
+    await page.goto("/?instance=validation-farmer-save-reconnect");
+    await expect(page.locator("#begin-farm")).toBeVisible();
+    await page.locator('[data-farmer="female"]').tap();
+    await page.evaluate(() => {
+      const transaction = IDBDatabase.prototype.transaction;
+      IDBDatabase.prototype.transaction = function (...args) {
+        IDBDatabase.prototype.transaction = transaction;
+        this.close();
+        return transaction.apply(this, args);
+      };
+    });
+    await page.locator("#begin-farm").tap();
+    await expect(page.locator("#startup")).toBeHidden();
+    await page.reload();
+    await expect(page.locator("main")).toHaveJSProperty("inert", false);
+    await expect(page.locator("canvas")).toHaveAttribute(
+      "data-farmer-frame",
+      /^farmer-female-walk:/,
+    );
   });
   test("camera controls pan in four directions and clamp zoom at 50%", async ({
     page,
@@ -216,6 +243,88 @@ test.describe("phone forms and gestures", () => {
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
     await expect(page.locator("#season")).toContainText("240 coins");
     await expect(page.locator("[data-plot]")).toHaveCount(0);
+  });
+  test("touch panning places a plan only after dragging and confirming", async ({
+    page,
+    context,
+  }) => {
+    await begin(page, "validation-mobile-placement-drag");
+    await openCell(page, "12,18");
+    await page.locator('[data-build="home"]').tap();
+    const center = async (cell: string) => {
+      const box = (await page.locator(`[data-cell="${cell}"]`).boundingBox())!;
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    };
+    const cdp = await context.newCDPSession(page);
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [await center("12,18")],
+    });
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [await center("13,18")],
+    });
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+    const zoom = page.locator("#zoom-level");
+    const zoomBeforePinch = await zoom.textContent();
+    const a = await center("12,18");
+    const b = { x: a.x + 60, y: a.y + 20 };
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [{ ...a, id: 1 }],
+    });
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [
+        { ...a, id: 1 },
+        { ...b, id: 2 },
+      ],
+    });
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [
+        { ...a, id: 1 },
+        { ...b, x: b.x + 40, id: 2 },
+      ],
+    });
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+    await expect(zoom).not.toHaveText(zoomBeforePinch!);
+    await expect(page.locator("[data-structure]")).toHaveCount(0);
+    await page.locator("#confirm-placement").tap();
+    await expect(page.locator('[data-cell="13,18"]')).toHaveAttribute(
+      "data-structure",
+      "1",
+    );
+  });
+  test("keeps each farmhouse atlas frame visible", async ({ page }) => {
+    await openCanvasHarness(page);
+    const counts = await page.evaluate(async () => {
+      const moduleUrl = "/src/game/atlas-isolation.ts";
+      const { isolateAtlas, gridFrames } = (await import(
+        moduleUrl
+      )) as typeof import("../../src/game/atlas-isolation");
+      return await Promise.all(
+        ["farm-atlas.png", "farm-states.png"].map(async (file) => {
+          const source = new Image();
+          source.src = `/art/${file}`;
+          await source.decode();
+          const frames = gridFrames(source.width, source.height, 3, 2);
+          const context = isolateAtlas(source, frames).getContext("2d")!;
+          return frames.map(({ x, y, width, height }) => {
+            const { data } = context.getImageData(x, y, width, height);
+            return data.filter((value, index) => index % 4 === 3 && value > 32)
+              .length;
+          });
+        }),
+      );
+    });
+    for (const count of counts.flat()) expect(count).toBeGreaterThan(10000);
   });
   test("a failed seasonal save stays visible inside the open sheet and can be retried", async ({
     page,

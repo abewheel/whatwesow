@@ -72,7 +72,7 @@ export function prepareGround(scene: Phaser.Scene, season: Season) {
   const context = atlas.context;
   const surface = document.createElement("canvas");
   surface.width = surface.height = 512;
-  const paint = surface.getContext("2d")!;
+  const paint = surface.getContext("2d", { willReadFrequently: true })!;
   const samples: HTMLCanvasElement[] = [];
   for (let material = 0; material < 4; material++) {
     let cached = sourceSamples.get(source);

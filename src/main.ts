@@ -140,7 +140,7 @@ app.innerHTML = `<main><section class="farm-card" aria-label="Farm overview">
 <div id="farm" tabindex="0" aria-label="Farm. Drag to pan, scroll to zoom. WASD or arrow keys move the farmer; E or Space interacts ahead."><div id="farm-world"><div id="farm-renderer"></div><div id="farm-targets"><div id="farm-target-layer"></div></div></div></div>
 <header class="hud-top"><div class="farm-title"><h1>What We Sow</h1></div><div class="hud-right"><div class="farm-overview"><output id="season"></output><section id="farm-status" aria-label="Farm status"><span id="empty-plots" role="img"></span><span id="growing-plots" role="img"></span><span id="harvest-ready" role="img"></span></section><div class="field-note"><strong id="farm-message" role="status">Tap a target, or use WASD/arrows then E/Space.</strong><span id="farm-summary" class="sr-only"></span></div></div><div class="corner-controls" role="group" aria-label="Farm controls"><button id="open-menu" aria-haspopup="dialog" aria-label="Open farm menu">${icon("menu")}<span class="sr-only">Menu</span></button><button id="open-actions" aria-label="Open action menu" aria-keyshortcuts="E Space" title="Interact ahead (E / Space)">${icon("build")}</button></div></div><button id="council-meeting" aria-haspopup="dialog" hidden>Council meeting</button></header>
 <div class="hud-bottom">
-<section class="farm-tools" aria-label="Farming tools"><div class="work-tools mode-bar"><button id="farm-mode" hidden>Cancel placement</button><p id="placement-hint" hidden></p></div></section></div>
+<section class="farm-tools" aria-label="Farming tools"><div class="work-tools mode-bar"><button id="farm-mode" hidden>Cancel placement</button><button id="confirm-placement" hidden disabled>Place</button><p id="placement-hint" hidden></p></div></section></div>
 <div id="service-controls" hidden><button id="home-view">Center farm</button><span class="zoom-controls" role="group" aria-label="Farm zoom"><button id="zoom-out" aria-label="Zoom out">−</button><output id="zoom-level">100%</output><button id="zoom-in" aria-label="Zoom in">+</button><button id="zoom-reset" aria-label="Reset zoom to 100 percent">Reset</button></span></div>
 <dialog id="farm-menu" aria-labelledby="menu-title"><form method="dialog" class="menu-heading"><h2 id="menu-title">Your farm</h2><button aria-label="Close farm menu">✕</button></form><div class="save-bar"><span id="save-status" role="status">Opening your farm…</span><div><button id="export">${icon("harvest")}Export save</button><button id="import-trigger">${icon("seeds")}Import save</button><input id="import" type="file" accept="application/json,.json" hidden /></div></div><button id="restart">${icon("restart")}Restart farm</button><button id="resume">${icon("home")}Back to the farm</button></dialog><dialog id="restart-confirm" aria-labelledby="restart-title"><h2 id="restart-title">Restart your farm?</h2><p>Your farm and progress will be erased.</p><div class="confirm-actions"><button id="cancel-restart">${icon("home")}Keep playing</button><button id="confirm-restart">${icon("restart")}Restart</button></div><p id="restart-error" role="alert"></p></dialog>
 
@@ -201,6 +201,22 @@ type ContextTarget =
 let contextTarget: ContextTarget | null = null;
 let placingKind: BuildingKind | null = null;
 let placementLocked = false;
+const coarsePointer = matchMedia("(any-pointer: coarse)");
+const confirmPlacement =
+  document.querySelector<HTMLButtonElement>("#confirm-placement")!;
+confirmPlacement.addEventListener("click", () => {
+  if (hoveredCell) confirmLot(hoveredCell);
+});
+function confirmLot(cell: Cell) {
+  if (!placingKind || placementLocked) return;
+  const kind = placingKind,
+    item = buildings[kind];
+  showPreview(cell);
+  if (!canPlace(state, cell, item.width, item.height, rules().policy)) return;
+  placementLocked = true;
+  confirmPlacement.disabled = true;
+  startConstruction(kind, cell);
+}
 function openActions() {
   if (!startup.hidden || document.querySelector("dialog[open]")) return;
   if (
@@ -579,6 +595,7 @@ function startConstruction(kind: BuildingKind, cell: Cell) {
   );
   if (!reached) {
     placementLocked = false;
+    showPreview(cell);
     message.textContent =
       "No walking path to start this building. Choose another lot.";
     return;
@@ -1851,15 +1868,21 @@ function enterFarm() {
 beginFarm.addEventListener("click", async () => {
   if (artworkFailed) location.reload();
   else {
-    state = { ...state, farmerVariant: selectedFarmer };
-    scene.setState(state);
+    beginFarm.disabled = true;
+    characterSelect.inert = true;
+    const next = { ...state, farmerVariant: selectedFarmer };
     try {
       if (!store) throw new Error("Local saves are unavailable.");
-      await store.save(state);
+      await store.save(next);
+      state = next;
+      scene.setState(state);
       enterFarm();
     } catch {
       startupCopy.hidden = false;
       startupCopy.textContent = "Could not save your farmer. Please try again.";
+    } finally {
+      beginFarm.disabled = false;
+      characterSelect.inert = false;
     }
   }
 });
@@ -2129,11 +2152,27 @@ function touchPair() {
   };
 }
 let pinch: ReturnType<typeof touchPair> | null = null;
+let placementPointer: { id: number; initial: Cell | null } | null = null;
+function positionTouchPlacement(event: PointerEvent) {
+  const bounds = viewport.getBoundingClientRect();
+  const origin = projectCell({ row: 0, col: 0 });
+  const x =
+    ((event.clientX - bounds.left + viewport.scrollLeft) / zoom - origin.x) /
+    64;
+  const y =
+    ((event.clientY - bounds.top + viewport.scrollTop) / zoom - origin.y) / 32;
+  const cell = { row: Math.round(y - x), col: Math.round(y + x) };
+  confirmPlacement.hidden = false;
+  if (!hoveredCell || cellKey(cell) !== cellKey(hoveredCell)) showPreview(cell);
+}
 viewport.addEventListener("pointerdown", (e) => {
   if (e.pointerType === "touch") {
     stopWheel();
     touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (touches.size >= 2) {
+      if (placementPointer?.initial && placingKind)
+        showPreview(placementPointer.initial);
+      placementPointer = null;
       pinch = touchPair();
       drag = null;
       suppressClick = true;
@@ -2141,6 +2180,14 @@ viewport.addEventListener("pointerdown", (e) => {
     }
   } else if (e.button !== 0) return;
   suppressClick = false;
+  if (placingKind && e.pointerType === "touch") {
+    suppressClick = true;
+    if (!placementLocked) {
+      placementPointer = { id: e.pointerId, initial: hoveredCell };
+      viewport.setPointerCapture(e.pointerId);
+    }
+    return;
+  }
   drag = {
     x: e.clientX,
     y: e.clientY,
@@ -2165,6 +2212,14 @@ viewport.addEventListener("pointermove", (e) => {
   }
   if (touches.has(e.pointerId)) {
     touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (
+      placementPointer?.id === e.pointerId &&
+      placingKind &&
+      !placementLocked
+    ) {
+      positionTouchPlacement(e);
+      return;
+    }
     if (pinch && touches.size >= 2) {
       const next = touchPair();
       setZoom((zoom * next.distance) / Math.max(1, pinch.distance), pinch);
@@ -2186,6 +2241,11 @@ viewport.addEventListener("pointermove", (e) => {
 });
 function endPointer(event: PointerEvent) {
   touches.delete(event.pointerId);
+  if (placementPointer?.id === event.pointerId) {
+    if (event.type === "pointerup" && placingKind && !placementLocked)
+      positionTouchPlacement(event);
+    placementPointer = null;
+  }
   if (pinch) suppressClick = true;
   pinch = touches.size >= 2 ? touchPair() : null;
   drag = null;
@@ -2203,12 +2263,13 @@ viewport.addEventListener("pointercancel", endPointer);
 viewport.addEventListener(
   "click",
   (e) => {
-    if (suppressClick) {
+    if (suppressClick && e.detail) {
       e.preventDefault();
       e.stopImmediatePropagation();
       suppressClick = false;
       return;
     }
+    suppressClick = false;
     if (!e.detail || placingKind) return;
     // Explicit crop, building, and service ground targets keep their own interactions under roof overhangs.
     if (
@@ -2413,6 +2474,7 @@ function beginPlacement(kind: BuildingKind, cell: Cell) {
   navigationVersion++;
   scene.stopFarmer();
   placingKind = kind;
+  confirmPlacement.hidden = !coarsePointer.matches;
   document.querySelector<HTMLElement>(".farm-tools")!.hidden = false;
   document.querySelector<HTMLButtonElement>("#farm-mode")!.hidden = false;
   document.querySelector<HTMLElement>("#placement-hint")!.hidden = false;
@@ -2442,6 +2504,9 @@ function clearBuild() {
   }
   placementLocked = false;
   placingKind = null;
+  placementPointer = null;
+  confirmPlacement.hidden = true;
+  confirmPlacement.disabled = true;
   ghost.hidden = true;
   document.querySelector<HTMLElement>(".farm-tools")!.hidden = true;
   preview.hidden = true;
@@ -2626,14 +2691,7 @@ scene.onLayout = (targets) => {
           ?.removeAttribute("data-selected");
         button!.setAttribute("data-selected", "true");
         if (placingKind) {
-          if (placementLocked) return;
-          const kind = placingKind,
-            item = buildings[kind];
-          showPreview(cell);
-          if (!canPlace(state, cell, item.width, item.height, rules().policy))
-            return;
-          placementLocked = true;
-          startConstruction(kind, cell);
+          confirmLot(cell);
           return;
         }
         openContext(tileContext(cell));
@@ -2755,8 +2813,9 @@ function showPreview(cell: Cell) {
       height: `${art.height * zoom}px`,
     });
     ghost.dataset.valid = String(fits);
+    confirmPlacement.disabled = !fits || placementLocked;
     document.querySelector("#placement-hint")!.textContent =
-      `${buildings[kind].name} · ${fits ? "Click or tap to place" : "Needs open land"}`;
+      `${buildings[kind].name} · ${fits ? (confirmPlacement.hidden ? "Click to place" : "Tap or drag to position") : "Needs open land"}`;
   }
   preview.replaceChildren();
   if (kind) {

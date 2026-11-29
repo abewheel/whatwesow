@@ -184,6 +184,8 @@ for (const viewport of [
       await plan.tap();
       await expect(page.locator("#placement-ghost")).toBeVisible();
       await page.locator('[data-cell="16,18"]').tap();
+      await expect(page.locator("#season")).toContainText("240 coins");
+      await page.locator("#confirm-placement").tap();
       await expect(page.locator("#season")).toContainText("120 coins");
       await openCell(page, "16,18");
       await expect(page.locator("#tile-actions")).toContainText(
