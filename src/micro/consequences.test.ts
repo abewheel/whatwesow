@@ -29,7 +29,7 @@ function establishedFarm() {
     opportunities: ["well", "market", "hall", "greenhouse"],
   });
 }
-it("allows repeated builds and aggregates benefits without one-per-type caps", () => {
+it("allows repeated builds and uses the strongest completed crop bonus of each kind", () => {
   let state = { ...establishedFarm(), coins: 10000 };
   for (const row of [1, 6, 20, 26])
     state = actOnFarm(
@@ -40,7 +40,11 @@ it("allows repeated builds and aggregates benefits without one-per-type caps", (
   expect(state.structures.filter((s) => s.kind === "barn")).toHaveLength(4);
   expect(harvestValue(state, "turnip")).toBe(9);
   state = completeUpgrades(state);
-  expect(harvestValue(state, "turnip")).toBe(17);
+  expect(harvestValue(state, "turnip")).toBe(11);
+  state.structures[2].level = 3;
+  expect(harvestValue(state, "turnip")).toBe(15);
+  state.structures[2].pendingDemolition = true;
+  expect(harvestValue(state, "turnip")).toBe(11);
 });
 it("accepts policy inputs for gates, quantities, land, prices and output", () => {
   const state = { ...establishedFarm(), coins: 1000 };

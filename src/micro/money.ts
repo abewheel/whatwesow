@@ -3,7 +3,7 @@ import { canPlant as cropUnlocked } from "./progression";
 import {
   canPlant,
   crops,
-  expansionCost,
+  PLOT_COST,
   harvestValue,
   plantedPlots,
   seedCost,
@@ -151,7 +151,7 @@ export function workThreshold(
   turn = 1,
 ): number {
   const unlocked = (Object.keys(crops) as CropId[]).filter((crop) =>
-    cropUnlocked(state, crop),
+    cropUnlocked(state, crop, turn, policy),
   );
   const now = unlocked.filter((crop) => canPlant(crop, turn));
   const at = state.plots.length ? state.plots.map((_, i) => i) : [undefined];
@@ -182,7 +182,7 @@ export const canWork = (state: MicroState, policy: FarmPolicy = {}, turn = 1) =>
       cellAllowed(state.plotCells[index], policy) &&
       (Object.keys(crops) as CropId[]).some((crop) => {
         if (
-          !cropUnlocked(state, crop) ||
+          !cropUnlocked(state, crop, turn, policy) ||
           !canPlant(crop, turn) ||
           !(state.seeds[crop] || state.premiumSeeds[crop])
         )
@@ -192,7 +192,7 @@ export const canWork = (state: MicroState, policy: FarmPolicy = {}, turn = 1) =>
       }),
   ) &&
   state.coins <
-    (state.plots.length ? 0 : policyCost(expansionCost(state), policy)) +
+    (state.plots.length ? 0 : policyCost(PLOT_COST, policy)) +
       workThreshold(state, policy, turn);
 
 export type SaleQuote = {

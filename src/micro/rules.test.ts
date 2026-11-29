@@ -12,6 +12,7 @@ function establishedFarm() {
     seeds: {
       radish: 10,
       tomato: 10,
+      goldenTomato: 10,
       pumpkin: 10,
       turnip: 10,
       carrot: 10,
@@ -19,7 +20,7 @@ function establishedFarm() {
     },
     harvests: {
       radish: 0,
-      tomato: 0,
+      tomato: 12,
       pumpkin: 0,
       turnip: 300,
       carrot: 1,
@@ -34,7 +35,7 @@ describe("farming loop", () => {
     (crop) => {
       const start = { ...establishedFarm(), seeds: initialMicroState().seeds };
       const context = {
-        turn: crops[crop].plantingSeasons[0] === "summer" ? 2 : 1,
+        turn: crops[crop].plantingSeasons[0] === "summer" ? 82 : 81,
       };
       let state = actOnFarm(
         actOnFarm(start, { type: "buySeeds", crop, quantity: 1 }, context)
@@ -163,7 +164,7 @@ it.each(Object.keys(crops) as CropId[])(
         actOnFarm(
           establishedFarm(),
           { type: "plant", plot: 0, crop },
-          { turn: index + 1 },
+          { turn: index + 81 },
         );
       if ((crops[crop].plantingSeasons as readonly string[]).includes(season))
         expect(plant().state.plots[0]?.crop).toBe(crop);

@@ -57,6 +57,7 @@ function crisisPreset({ n, key }: CrisisPreset): GameState {
     corn: 4 + 3 * n,
     radish: 0,
     tomato: 2 + n,
+    goldenTomato: 0,
     pumpkin: 2 + n,
   };
   // A shed but no well: a well would ripen corn before a drought could touch it. Before the
@@ -81,6 +82,7 @@ function crisisPreset({ n, key }: CrisisPreset): GameState {
     ...(crisisCrops[id] ? { crop: crisisCrops[id] } : {}),
     shiftFirst: true,
   }));
+  state.opportunities.push("pumpkin");
   state.opportunities = parseState(state).opportunities;
   // Like the other presets, its buildings take today's larger lots.
   return parseState({ ...state, buildingLayout: undefined });
@@ -149,6 +151,7 @@ export function presetState(id: string): GameState {
     state.harvests = {
       radish: 0,
       tomato: 0,
+      goldenTomato: 0,
       pumpkin: 0,
       turnip:
         id === "homestead"
@@ -217,6 +220,7 @@ export function presetState(id: string): GameState {
     state.harvests = {
       radish: 0,
       tomato: 0,
+      goldenTomato: 0,
       pumpkin: 0,
       turnip: 2,
       carrot: 1,

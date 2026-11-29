@@ -100,8 +100,13 @@ describe("council quotes", () => {
     ];
     for (const crop of Object.keys(crops) as CropId[])
       for (const policy of policies) {
-        const turn = crops[crop].plantingSeasons[0] === "summer" ? 2 : 1;
-        const start = { ...establishedFarm(), soilLevel: 2 };
+        const turn = crops[crop].plantingSeasons[0] === "summer" ? 82 : 81;
+        const farm = establishedFarm();
+        const start = {
+          ...farm,
+          soilLevel: 2,
+          harvests: { ...farm.harvests, tomato: 12 },
+        };
         const advertised = previewSaleQuote(start, crop, policy, turn).value;
         let planted = actOnFarm(
           start,

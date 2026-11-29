@@ -4,7 +4,6 @@ import {
   advanceSeason,
   farmContext,
   replaceDomain,
-  type GameState,
 } from "./state";
 import {
   actOnFarm,
@@ -13,14 +12,14 @@ import {
   type FarmAction,
 } from "../micro/rules";
 import {
-  canBuild,
+  buildRequirement,
   totalHarvests,
   upgradeRemaining,
 } from "../micro/progression";
 import {
   canPlant,
   crops,
-  expansionCost,
+  PLOT_COST,
   seedCost,
   growthSeasons,
   soilCost,
@@ -31,8 +30,8 @@ import {
   occupiedCells,
   footprint,
   cellKey,
-  constructionCost,
   upgradeCost,
+  upgradeYear,
   type BuildingKind,
   type Structure,
 } from "../micro/world";
@@ -70,10 +69,7 @@ it("earns the complete farming progression within a lifetime from the bare start
     if (turn < 150) {
       // Keep enough working cash to sow the next season. No grants or state edits.
       const reserve = Math.max(12, state.plots.length * 12);
-      while (
-        state.plots.length < 24 &&
-        state.coins >= expansionCost(state) + reserve
-      ) {
+      while (state.plots.length < 24 && state.coins >= PLOT_COST + reserve) {
         const n = state.plots.length;
         act({
           type: "expand",
@@ -99,8 +95,8 @@ it("earns the complete farming progression within a lifetime from the bare start
       ] as BuildingKind[]) {
         if (
           !state.structures.some((s) => s.kind === kind) &&
-          canBuild(state, kind) &&
-          state.coins >= constructionCost(state, kind) + reserve
+          !buildRequirement(state, kind, turn) &&
+          state.coins >= buildings[kind].cost + reserve
         ) {
           act({ type: "build", kind, cell: site(kind) });
           earned[kind] = turn;
@@ -112,6 +108,7 @@ it("earns the complete farming progression within a lifetime from the bare start
           !b.pendingConstruction &&
           !b.pendingUpgrade &&
           upgradeRemaining(state, b) === 0 &&
+          turn >= (upgradeYear(b.kind, b.level) - 1) * 4 + 1 &&
           state.coins >= upgradeCost(b) + reserve
         )
           act({ type: "upgrade", id: b.id });
@@ -208,40 +205,3 @@ for (const crop of ["turnip", "carrot", "corn"] as CropId[]) {
     },
   );
 }
-
-it("prices repeated facilities against installed and already commissioned capacity", () => {
-  const state: GameState = {
-    ...initialState(),
-    structures: [
-      { id: 1, kind: "well", row: 0, col: 0, level: 1, pendingUpgrade: true },
-    ],
-    nextStructureId: 2,
-  };
-  expect(constructionCost(state, "well")).toBe(540);
-  expect(
-    constructionCost(
-      {
-        ...state,
-        structures: [
-          { ...state.structures[0], pendingUpgrade: undefined, level: 2 },
-        ],
-      },
-      "well",
-    ),
-  ).toBe(540);
-  expect(
-    constructionCost(
-      {
-        ...state,
-        structures: [
-          {
-            ...state.structures[0],
-            pendingUpgrade: undefined,
-            pendingConstruction: true,
-          },
-        ],
-      },
-      "well",
-    ),
-  ).toBe(360);
-});

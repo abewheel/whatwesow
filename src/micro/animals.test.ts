@@ -14,9 +14,13 @@ it.each(Object.keys(animalProducts) as AnimalKind[])(
     let s = {
       ...homesteadMicroState(),
       coins: 10000,
-      harvests: { ...homesteadMicroState().harvests, turnip: 30 },
+      harvests: { ...homesteadMicroState().harvests, turnip: 60 },
     };
-    s = actOnFarm(s, { type: "build", kind, cell: { row: 0, col: 0 } }).state;
+    s = actOnFarm(
+      s,
+      { type: "build", kind, cell: { row: 0, col: 0 } },
+      25,
+    ).state;
     const id = s.structures.at(-1)!.id;
     expect(() => actOnFarm(s, { type: "collectAnimal", id })).toThrow();
     s = completeUpgrades(s);

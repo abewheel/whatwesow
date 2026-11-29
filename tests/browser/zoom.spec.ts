@@ -139,6 +139,8 @@ test("native pinch zoom preserves the farm without activating cells", async ({
     await expect(page.locator("#save-status")).toHaveText(
       "Saved on this browser",
     );
+    await expect(page.locator("#startup")).toBeHidden();
+    await expect(page.locator("main")).toHaveJSProperty("inert", false);
     const cdp = await context.newCDPSession(page);
     const y = Math.round(viewport.height * 0.65);
     const x = Math.round(viewport.width / 2);

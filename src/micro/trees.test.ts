@@ -17,6 +17,7 @@ it.each([
         harvests: {
           radish: 0,
           tomato: 0,
+          goldenTomato: 0,
           pumpkin: 0,
           turnip: 6,
           carrot: 0,

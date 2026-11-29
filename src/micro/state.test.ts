@@ -28,6 +28,7 @@ it("loads old harvest histories and ripe corn saves", () => {
     corn: 4,
     radish: 0,
     tomato: 0,
+    goldenTomato: 0,
     pumpkin: 0,
   });
   expect(loaded.plots[0]).toEqual({ crop: "corn", growth: 2 });

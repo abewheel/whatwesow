@@ -224,7 +224,21 @@ export function crisisRules(state: Farm, turn: number): CrisisRules {
     if (since < span) applyTrigger(rules, add, record.id, crop, find);
     // Land, prices and building counts fixed when the answer was committed.
     if (record.cells?.length) add({ takenCells: record.cells });
-    if (record.prices) add({ fixedPrices: record.prices, priceCeiling: 1 });
+    if (record.prices) {
+      const prices = record.prices;
+      // A saved lock from before golden tomatoes still fixes their price.
+      const fixedPrices =
+        prices.goldenTomato === undefined && prices.tomato !== undefined
+          ? {
+              ...prices,
+              goldenTomato: Math.min(
+                Number.MAX_SAFE_INTEGER,
+                prices.tomato + (crops.goldenTomato.sale - crops.tomato.sale),
+              ),
+            }
+          : prices;
+      add({ fixedPrices, priceCeiling: 1 });
+    }
     if (record.limits) add({ buildingLimits: record.limits });
     const loan = find("loan");
     if (record.loan && loan)
@@ -409,8 +423,9 @@ export function assignedCrop(
   turn: number,
   skip: readonly string[] = [],
 ): CropId | undefined {
+  // Keep the county rotation on its original commodity crops.
   const plantable = cropIds
-    .filter((crop) => canPlant(crop, turn))
+    .filter((crop) => crop !== "goldenTomato" && canPlant(crop, turn))
     .sort((a, b) => crops[a].sale - crops[b].sale);
   // The year's crop, or the next one in order when another rule rules it out.
   const start = Math.floor((turn - 1) / 4) % plantable.length;

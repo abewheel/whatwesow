@@ -132,3 +132,104 @@ test("locked building plans show milestones, benefits and current farming progre
       path: `${process.env.INTERFACE_SCREENSHOTS}/plans.png`,
     });
 });
+
+for (const viewport of [
+  { width: 320, height: 568 },
+  { width: 667, height: 375 },
+]) {
+  test.describe(`next unlocks at ${viewport.width}`, () => {
+    test.use({ viewport, hasTouch: true, isMobile: true });
+
+    test("previews one attainable unlock per menu and updates its remaining requirements", async ({
+      page,
+    }) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      page.on("console", (message) => {
+        if (message.type() === "error") errors.push(message.text());
+      });
+      page.on("requestfailed", (request) =>
+        errors.push(`${request.url()}: ${request.failure()?.errorText}`),
+      );
+      await page.goto("/?instance=validation-next-unlocks");
+      const shop = async () => {
+        await closeActions(page);
+        await page.locator("#open-inventory").tap();
+        await page.locator("#open-seed-shop").tap();
+        await expect(page.locator("#service-title")).toHaveText("Seed shop");
+      };
+      const animals = async () => {
+        await openCell(page, "20,20");
+        await page.locator('[data-category="animals"]').tap();
+      };
+      const corn = page.locator('[data-buy-seed="corn"]');
+      const pumpkin = page.locator('[data-buy-seed="pumpkin"]');
+      const goldenTomato = page.locator('[data-buy-seed="goldenTomato"]');
+      const coop = page.locator('[data-build="coop"]');
+      const dairy = page.locator('[data-build="dairy"]');
+      const sheepfold = page.locator('[data-build="sheepfold"]');
+
+      await shop();
+      await expect(corn).toBeDisabled();
+      await expect(corn.locator(".crop-rule")).toHaveText(
+        "Harvest a turnip and a carrot",
+      );
+      await expect(pumpkin).toHaveCount(0);
+      await animals();
+      await expect(coop).toBeDisabled();
+      await expect(dairy).toHaveCount(0);
+      await expect(sheepfold).toHaveCount(0);
+      await closeActions(page);
+
+      const state = await readFarm(page);
+      state.year = 2;
+      state.harvests.turnip = 3;
+      state.coins = 2500;
+      await setFarm(page, state);
+      await page.evaluate(() => window.scrollTo(0, 0));
+
+      await shop();
+      await expect(corn.locator(".crop-rule")).toHaveText("Harvest a carrot");
+      if (process.env.INTERFACE_SCREENSHOTS && viewport.width === 320) {
+        await corn.evaluate((element) =>
+          element.scrollIntoView({ block: "end" }),
+        );
+        await page.locator("#service-panel").screenshot({
+          path: `${process.env.INTERFACE_SCREENSHOTS}/next-seed.png`,
+        });
+      }
+      await animals();
+      await expect(coop).toBeEnabled();
+      await expect(dairy).toBeDisabled();
+      await expect(dairy.locator(".plan-requirement")).toHaveText(
+        "Reach year 3 · Harvest 21 more crops",
+      );
+      if (process.env.INTERFACE_SCREENSHOTS && viewport.width === 667) {
+        await dairy.evaluate((element) =>
+          element.scrollIntoView({ block: "end" }),
+        );
+        await page.locator("#service-panel").screenshot({
+          path: `${process.env.INTERFACE_SCREENSHOTS}/next-building.png`,
+        });
+      }
+
+      await closeActions(page);
+      state.year = 3;
+      state.harvests.turnip = 23;
+      state.harvests.carrot = 1;
+      await setFarm(page, state);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await shop();
+      await expect(corn).toBeEnabled();
+      await expect(pumpkin).toHaveCount(0);
+      await expect(goldenTomato).toBeDisabled();
+      await expect(goldenTomato.locator(".crop-rule")).toHaveText(
+        "Reach year 11 · Harvest 12 tomatoes",
+      );
+      await animals();
+      await expect(dairy).toBeEnabled();
+      await expect(sheepfold).toBeDisabled();
+      expect(errors).toEqual([]);
+    });
+  });
+}

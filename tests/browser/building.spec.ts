@@ -48,7 +48,7 @@ test("quotes repeated construction costs and disables blocked footprints and pol
   await openCell(page, "22,24");
   await expect(page.locator('[data-build="shed"]')).toHaveAttribute(
     "aria-label",
-    /120 coins/,
+    /60 coins/,
   );
   await expect(page.locator('[data-build="shed"] .plan-benefit')).toBeVisible();
   await expect(page.locator('[data-build="shed"] .plan-benefit')).toHaveText(

@@ -11,6 +11,7 @@ import {
   initialDebris,
   type Debris,
   buildings,
+  cropBuildingBonus,
   structureSize,
   compactBuildingSizes,
   isTree,
@@ -21,6 +22,7 @@ import {
   footprint,
   inBounds,
   initialPlotCells,
+  type BuildingKind,
   type Cell,
   type Structure,
 } from "./world";
@@ -69,6 +71,15 @@ export const crops = {
     plantingSeasons: ["summer"],
     thirsty: true,
     color: 0xd94b38,
+  },
+  goldenTomato: {
+    name: "Golden tomato",
+    seed: 12,
+    sale: 27,
+    steps: 1,
+    plantingSeasons: ["summer"],
+    thirsty: true,
+    color: 0xefbc36,
   },
   pumpkin: {
     name: "Pumpkin",
@@ -129,17 +140,34 @@ export type MicroState = {
   nextPlotId: number;
 };
 export const homesteadMicroState = (): MicroState => ({
-  seeds: { radish: 0, tomato: 0, pumpkin: 0, turnip: 0, carrot: 0, corn: 0 },
+  seeds: {
+    radish: 0,
+    tomato: 0,
+    goldenTomato: 0,
+    pumpkin: 0,
+    turnip: 0,
+    carrot: 0,
+    corn: 0,
+  },
   premiumSeeds: {
     radish: 0,
     tomato: 0,
+    goldenTomato: 0,
     pumpkin: 0,
     turnip: 0,
     carrot: 0,
     corn: 0,
   },
   honeyReady: true,
-  harvests: { radish: 0, tomato: 0, pumpkin: 0, turnip: 0, carrot: 0, corn: 0 },
+  harvests: {
+    radish: 0,
+    tomato: 0,
+    goldenTomato: 0,
+    pumpkin: 0,
+    turnip: 0,
+    carrot: 0,
+    corn: 0,
+  },
   opportunities: [],
   coins: 100,
   plots: Array.from({ length: 9 }, () => null),
@@ -412,15 +440,16 @@ export function parseMicroState(value: unknown): MicroState {
     if (!s.seeds || typeof s.seeds !== "object" || Array.isArray(s.seeds))
       throw new Error("Invalid seed inventory.");
     const inventory = s.seeds as Record<string, unknown>;
-    if (
-      Object.keys(inventory).length !== Object.keys(crops).length ||
-      Object.keys(inventory).some((crop) => !Object.hasOwn(crops, crop))
-    )
+    if (Object.keys(inventory).some((crop) => !Object.hasOwn(crops, crop)))
       throw new Error("Invalid seed inventory crops.");
     for (const crop of Object.keys(crops) as CropId[]) {
-      if (!Number.isSafeInteger(inventory[crop]) || Number(inventory[crop]) < 0)
+      const count =
+        crop === "goldenTomato" && !Object.hasOwn(inventory, crop)
+          ? 0
+          : inventory[crop];
+      if (!Number.isSafeInteger(count) || Number(count) < 0)
         throw new Error("Use nonnegative whole seed counts.");
-      seeds[crop] = inventory[crop] as number;
+      seeds[crop] = count as number;
     }
   }
   const premiumSeeds = { ...homesteadMicroState().premiumSeeds };
@@ -428,12 +457,14 @@ export function parseMicroState(value: unknown): MicroState {
   if (s.premiumSeeds !== undefined) {
     if (
       !isRecord(s.premiumSeeds) ||
-      Object.keys(s.premiumSeeds).length !== Object.keys(crops).length ||
       Object.keys(s.premiumSeeds).some((c) => !Object.hasOwn(crops, c))
     )
       throw new Error("Invalid premium seed inventory.");
     for (const crop of Object.keys(crops) as CropId[]) {
-      const count = s.premiumSeeds[crop];
+      const count =
+        crop === "goldenTomato" && !Object.hasOwn(s.premiumSeeds, crop)
+          ? 0
+          : s.premiumSeeds[crop];
       if (!Number.isSafeInteger(count) || Number(count) < 0)
         throw new Error("Invalid premium seed count.");
       premiumSeeds[crop] = count as number;
@@ -481,6 +512,7 @@ export function parseMicroState(value: unknown): MicroState {
   const harvests = {
     radish: 0,
     tomato: 0,
+    goldenTomato: 0,
     pumpkin: 0,
     turnip: 0,
     carrot: 0,
@@ -496,7 +528,8 @@ export function parseMicroState(value: unknown): MicroState {
     for (const crop of Object.keys(harvests) as CropId[]) {
       const value = (s.harvests as Record<string, unknown>)[crop];
       const n =
-        value === undefined && ["radish", "tomato", "pumpkin"].includes(crop)
+        value === undefined &&
+        ["radish", "tomato", "goldenTomato", "pumpkin"].includes(crop)
           ? 0
           : value;
       if (!Number.isSafeInteger(n) || Number(n) < 0)
@@ -553,6 +586,16 @@ export function parseMicroState(value: unknown): MicroState {
     plotCells,
     structures,
   };
+  // Before timed crop unlocks, players could grow pumpkins as soon as they had a plot.
+  // Keep that access on import without turning a temporary county assignment into an unlock.
+  if (
+    (!s.harvests || !Object.hasOwn(s.harvests, "goldenTomato")) &&
+    (harvests.pumpkin ||
+      seeds.pumpkin ||
+      premiumSeeds.pumpkin ||
+      plots.some((plot) => plot?.crop === "pumpkin"))
+  )
+    result.opportunities.push("pumpkin");
   result.opportunities = earnOpportunities(result);
   return result;
 }
@@ -659,28 +702,32 @@ function parseCouncilFields(
   }
   return fields;
 }
-export const expansionCost = (state: MicroState) =>
-  30 + Math.max(0, state.plots.length - 9) * 5;
+export const PLOT_COST = 30;
 export const soilCost = (state: MicroState) => 80 * (state.soilLevel + 1);
-/** Sealed building kinds add nothing to the sale. */
-export const harvestValue = (
+/** Each crop uses the best completed facility of each kind. */
+export function harvestValue(
   state: MicroState,
   crop: CropId,
   policy: FarmPolicy = {},
-) =>
-  crops[crop].sale +
-  state.soilLevel * 3 +
-  state.structures.reduce(
-    (sum, b) =>
-      sum +
-      (b.pendingConstruction ||
+): number {
+  const levels: Partial<Record<BuildingKind, number>> = {};
+  let value = crops[crop].sale + state.soilLevel * 3;
+  for (const b of state.structures) {
+    if (
+      b.pendingConstruction ||
       b.pendingDemolition ||
       policy.sealedBuildings?.includes(b.kind)
-        ? 0
-        : buildings[b.kind].bonus * b.level),
-    0,
-  ) +
-  (crop === "corn" ? buildingLevel(state, "mill", policy) * 15 : 0);
+    )
+      continue;
+    const previous = levels[b.kind] ?? 0;
+    if (b.level <= previous) continue;
+    levels[b.kind] = b.level;
+    value +=
+      cropBuildingBonus(b.kind, b.level, crop) -
+      cropBuildingBonus(b.kind, previous, crop);
+  }
+  return value;
+}
 export const seedCost = (
   state: MicroState,
   crop: CropId,

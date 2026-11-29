@@ -1,12 +1,11 @@
 import {
-  canBuild,
-  canPlant as cropUnlocked,
+  buildRequirement,
+  cropRequirement,
   hasOpportunity,
   opportunities,
   upgradeHarvests,
   upgradeRemaining,
   upgradeHint,
-  type Opportunity,
 } from "./progression";
 import { WORLD_CELLS, mix } from "../contracts/world";
 import { parseFarmPolicy, type FarmPolicy } from "../contracts/farm-policy";
@@ -14,7 +13,6 @@ import {
   debrisTypes,
   debrisAt,
   buildings,
-  constructionCost,
   isTree,
   isProducer,
   buildingProducts,
@@ -26,6 +24,7 @@ import {
   serviceOptions,
   cellKey,
   upgradeCost,
+  upgradeYear,
   cellAllowed,
   policyCost,
   type Cell,
@@ -34,7 +33,7 @@ import {
 import {
   crops,
   canPlant,
-  expansionCost,
+  PLOT_COST,
   parseMicroState,
   soilCost,
   thirstyPlots,
@@ -99,8 +98,8 @@ export function actOnFarm(
     return actOnFarm(state, { type: "harvestTree", id: action.id }, context);
   if (action.type === "buySeeds") {
     if (!Object.hasOwn(crops, action.crop)) throw new Error("Unknown crop.");
-    if (!cropUnlocked(state, action.crop))
-      throw new Error(opportunities.corn.need);
+    const requirement = cropRequirement(state, action.crop, turn, policy);
+    if (requirement) throw new Error(requirement);
     if (!Number.isSafeInteger(action.quantity) || action.quantity < 1)
       throw new Error("Choose a positive whole seed quantity.");
     if (turn === 160)
@@ -162,8 +161,8 @@ export function actOnFarm(
     const plot = state.plots[action.plot];
     if (action.type === "plant") {
       if (!Object.hasOwn(crops, action.crop)) throw new Error("Unknown crop.");
-      if (!cropUnlocked(state, action.crop))
-        throw new Error(opportunities.corn.need);
+      const requirement = cropRequirement(state, action.crop, turn, policy);
+      if (requirement) throw new Error(requirement);
       if (plot) throw new Error("This plot is already planted.");
       const crop = crops[action.crop];
       if (!canPlant(action.crop, turn))
@@ -295,7 +294,7 @@ export function actOnFarm(
   } else if (action.type === "expand") {
     if (state.plots.length >= (policy.maxPlots ?? WORLD_CELLS))
       throw new Error("The current plot limit has been reached.");
-    const cost = policyCost(expansionCost(state), policy);
+    const cost = policyCost(PLOT_COST, policy);
     if (state.coins < cost) throw new Error("Not enough coins to open a plot.");
     const occupied = occupiedCells(state, serviceOptions(policy));
     const cell =
@@ -327,14 +326,9 @@ export function actOnFarm(
       throw new Error("There is no next season to complete construction.");
     if (policy.blockedBuildings?.includes(action.kind))
       throw new Error("This building is restricted by the current policy.");
-    if (
-      !canBuild(state, action.kind) &&
-      !policy.unlockedBuildings?.includes(action.kind)
-    )
-      throw new Error(
-        opportunities[action.kind as Opportunity]?.need ??
-          "Complete your farmhouse first.",
-      );
+    const requirement = buildRequirement(state, action.kind, turn);
+    if (requirement && !policy.unlockedBuildings?.includes(action.kind))
+      throw new Error(requirement);
     if (
       action.kind === "home" &&
       state.structures.some((s) => s.kind === "home")
@@ -348,7 +342,7 @@ export function actOnFarm(
       throw new Error("The current policy limits this building.");
     if (!canPlace(state, action.cell, item.width, item.height, policy))
       throw new Error("That footprint is occupied or outside the farm.");
-    const cost = policyCost(constructionCost(state, action.kind), policy);
+    const cost = policyCost(item.cost, policy);
     if (state.coins < cost) throw new Error("Not enough coins to build this.");
     state.coins -= cost;
     const id = state.nextStructureId++;
@@ -443,6 +437,9 @@ export function actOnFarm(
         throw new Error("Upgrades are restricted by the current policy.");
       if (upgradeRemaining(state, building) > 0)
         throw new Error(upgradeHint(state, building));
+      const year = upgradeYear(building.kind, building.level);
+      if (turn < (year - 1) * 4 + 1)
+        throw new Error(`This upgrade is available in year ${year}.`);
       const cost = policyCost(upgradeCost(building), policy);
       if (state.coins < cost)
         throw new Error("Not enough coins to upgrade this.");
@@ -514,7 +511,7 @@ export function actOnFarm(
     if (turn === 160)
       throw new Error("There is no next season to complete this improvement.");
     if (state.soilLevel === 3) throw new Error("Soil is fully improved.");
-    const offer = `soil${state.soilLevel + 1}` as Opportunity;
+    const offer = `soil${state.soilLevel + 1}` as "soil1" | "soil2" | "soil3";
     if (!hasOpportunity(state, offer))
       throw new Error(opportunities[offer].need);
     const cost = policyCost(soilCost(state), policy);
@@ -524,18 +521,7 @@ export function actOnFarm(
     state.pendingSoilUpgrade = true;
     message = `Soil improvement started. +3 coins per harvest from next season. −${cost} coins.`;
   }
-  const next = parseMicroState(state);
-  const news = next.opportunities.filter(
-    (id) => !current.opportunities?.includes(id),
-  );
-  return {
-    state: next,
-    message:
-      message +
-      (news.length
-        ? ` Farm news: ${[...new Set(news.map((id) => opportunities[id].story.split(":")[0]))].join("; ")} left offers. Read them in Build.`
-        : ""),
-  };
+  return { state: parseMicroState(state), message };
 }
 
 const readyIn = (wait: number) =>

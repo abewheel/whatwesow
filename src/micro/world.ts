@@ -27,7 +27,6 @@ export const buildings = {
     levels: 1,
     benefit: "Collect honey each season: 15 coins",
     bonus: 0,
-    income: 0,
   },
   coop: {
     name: "Chicken coop",
@@ -38,7 +37,6 @@ export const buildings = {
     levels: 3,
     benefit: "Click to collect eggs each season: 30 coins per level",
     bonus: 0,
-    income: 0,
   },
   dairy: {
     name: "Dairy barn",
@@ -49,7 +47,6 @@ export const buildings = {
     levels: 3,
     benefit: "Click to collect milk each season: 75 coins per level",
     bonus: 0,
-    income: 0,
   },
   sheepfold: {
     name: "Sheepfold",
@@ -60,7 +57,6 @@ export const buildings = {
     levels: 3,
     benefit: "Click to collect wool each season: 120 coins per level",
     bonus: 0,
-    income: 0,
   },
   home: {
     name: "Farmhouse",
@@ -71,7 +67,6 @@ export const buildings = {
     levels: 1,
     benefit: "Your home and farm office",
     bonus: 0,
-    income: 0,
   },
   shed: {
     name: "Seed storehouse",
@@ -82,7 +77,6 @@ export const buildings = {
     levels: 3,
     benefit: "Bulk seed storage: seeds cost 1 less per level",
     bonus: 0,
-    income: 0,
   },
   oak: {
     name: "Oak tree",
@@ -93,7 +87,6 @@ export const buildings = {
     levels: 1,
     benefit: "Matures in 10 years; harvest acorns each fall",
     bonus: 0,
-    income: 0,
   },
   apple: {
     name: "Apple tree",
@@ -104,7 +97,6 @@ export const buildings = {
     levels: 3,
     benefit: "First apples after 3 years; harvest each fall",
     bonus: 0,
-    income: 0,
   },
   well: {
     name: "Irrigation well",
@@ -115,7 +107,6 @@ export const buildings = {
     levels: 3,
     benefit: "1 extra grow step and +1 harvest coin per level",
     bonus: 1,
-    income: 0,
   },
   barn: {
     name: "Harvest barn",
@@ -126,7 +117,6 @@ export const buildings = {
     levels: 3,
     benefit: "+2 coins per harvest per level",
     bonus: 2,
-    income: 0,
   },
   mill: {
     name: "Grain mill",
@@ -137,40 +127,36 @@ export const buildings = {
     levels: 3,
     benefit: "+15 coins per corn harvest per level",
     bonus: 0,
-    income: 0,
   },
   greenhouse: {
     name: "Greenhouse",
-    cost: 2400,
+    cost: 3900,
     width: 5,
     height: 4,
     frame: 0,
     levels: 3,
-    benefit: "+10 coins per harvest per level",
+    benefit: "+10 per crop and +8 extra per pumpkin per level",
     bonus: 10,
-    income: 0,
   },
   market: {
     name: "Farm market",
-    cost: 3000,
+    cost: 5000,
     width: 5,
     height: 5,
     frame: 4,
     levels: 3,
-    benefit: "150 coins per level each new season",
+    benefit: "150 coins each new season",
     bonus: 0,
-    income: 150,
   },
   hall: {
     name: "Legacy hall",
-    cost: 10000,
+    cost: 14000,
     width: 5,
     height: 5,
     frame: 0,
     levels: 3,
     benefit: "+50 coins per harvest per level",
     bonus: 50,
-    income: 0,
   },
 } as const;
 export type BuildingKind = keyof typeof buildings;
@@ -336,15 +322,6 @@ export type Layout = {
   plotCells: Cell[];
   structures: Structure[];
 };
-/** More facilities of the same kind cost more; upgrading saves land. */
-export function constructionCost(layout: Layout, kind: BuildingKind) {
-  const levels = layout.structures
-    .filter((s) => s.kind === kind)
-    .reduce((sum, s) => sum + s.level + (s.pendingUpgrade ? 1 : 0), 0);
-  return (
-    buildings[kind].cost * (isTree(kind) || kind === "home" ? 1 : 1 + levels)
-  );
-}
 /** Keep village lots clear of existing farms when loading an older layout. */
 export function serviceLocations(
   layout: Layout,
@@ -425,8 +402,47 @@ export function serviceLocations(
       };
     });
 }
+const industrialUpgrades: Partial<
+  Record<
+    BuildingKind,
+    [{ year: number; cost: number }, { year: number; cost: number }]
+  >
+> = {
+  mill: [
+    { year: 1, cost: 3600 },
+    { year: 20, cost: 10000 },
+  ],
+  greenhouse: [
+    { year: 20, cost: 8000 },
+    { year: 29, cost: 14000 },
+  ],
+  market: [
+    { year: 17, cost: 13000 },
+    { year: 27, cost: 25000 },
+  ],
+  hall: [
+    { year: 28, cost: 23000 },
+    { year: 34, cost: 26000 },
+  ],
+};
+export const upgradeYear = (kind: BuildingKind, level: number) =>
+  industrialUpgrades[kind]?.[level - 1]?.year ?? 1;
 export const upgradeCost = (structure: Structure) =>
+  industrialUpgrades[structure.kind]?.[structure.level - 1]?.cost ??
   buildings[structure.kind].cost * (structure.level + 1);
+
+const marketIncome = [150, 450, 1000];
+export const buildingIncome = (kind: BuildingKind, level: number) =>
+  kind === "market" ? (marketIncome[level - 1] ?? 0) : 0;
+export const cropBuildingBonus = (
+  kind: BuildingKind,
+  level: number,
+  crop?: string,
+) => {
+  if (kind === "mill") return crop === "corn" ? level * 15 : 0;
+  if (kind === "greenhouse") return level * (crop === "pumpkin" ? 18 : 10);
+  return buildings[kind].bonus * level;
+};
 export function initialPlotCells(count = 9): Cell[] {
   return Array.from({ length: 49 }, (_, i) => ({
     row: Math.floor(i / 7) + 13,
@@ -521,7 +537,7 @@ export const seasonalIncome = (layout: Layout, policy: FarmPolicy = {}) =>
       s.pendingDemolition ||
       policy.sealedBuildings?.includes(s.kind)
         ? 0
-        : buildings[s.kind].income * s.level),
+        : buildingIncome(s.kind, s.level)),
     0,
   );
 

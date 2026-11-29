@@ -42,8 +42,10 @@ async function untilSeason(page: Page, season: string) {
 }
 /** The crops planted in a season, as an empty plot lists them. */
 const sownIn = (season: string) =>
-  cropIds.filter((crop) =>
-    (crops[crop].plantingSeasons as readonly string[]).includes(season),
+  cropIds.filter(
+    (crop) =>
+      crop !== "goldenTomato" &&
+      (crops[crop].plantingSeasons as readonly string[]).includes(season),
   );
 // One check per remaining crisis: each fires from its preset, and each check fails
 // if the answer were ignored, because it looks for what that answer passed.
@@ -59,7 +61,7 @@ for (const { preset, heading, speaker, deal, edit, check } of [
       await expect(page.locator("#service-panel")).toBeVisible();
       await expect(page.locator("#service-title")).toHaveText("Seed shop");
       await page.locator('[data-seed-quality="premium"]').click();
-      await expect(page.locator("[data-buy-premium]")).toHaveCount(6);
+      await expect(page.locator("[data-buy-premium]")).toHaveCount(7);
       await expect(page.locator("#tile-actions")).toContainText(
         "Premium: +30% yield; 1 in 8 may fail.",
       );
@@ -76,7 +78,7 @@ for (const { preset, heading, speaker, deal, edit, check } of [
       await expect(page.locator("#service-panel")).toBeVisible();
       await expect(page.locator("#service-title")).toHaveText("Seed shop");
       await page.locator('[data-seed-quality="premium"]').click();
-      await expect(page.locator("[data-buy-premium]")).toHaveCount(6);
+      await expect(page.locator("[data-buy-premium]")).toHaveCount(7);
     },
   },
   {
@@ -187,7 +189,7 @@ async function pricesWhileWaiting(page: Page, plot: number) {
   await expect(page.locator("#service-title")).toHaveText("Seed shop");
   const regular = page.locator('[data-seed-quality="regular"]');
   if (await regular.count()) await regular.click();
-  await expect(page.locator("[data-buy-seed]")).toHaveCount(6);
+  await expect(page.locator("[data-buy-seed]")).toHaveCount(7);
   const shop: Partial<Record<CropId, number>> = {};
   for (const button of await page.locator("[data-buy-seed]").all()) {
     const crop = (await button.getAttribute("data-buy-seed")) as CropId;

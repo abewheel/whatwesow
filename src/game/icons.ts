@@ -2,6 +2,7 @@
 export type Icon =
   | "radish"
   | "tomato"
+  | "goldenTomato"
   | "pumpkin"
   | "turnip"
   | "carrot"
@@ -35,8 +36,11 @@ export type Icon =
 export function icon(name: Icon, className = ""): string {
   if (name === "harvestValue")
     return `<span class="harvest-value-icon" aria-hidden="true">${icon("harvest")}${icon("coin")}</span>`;
-  const path = ["radish", "tomato", "pumpkin"].includes(name)
-    ? `/art/${name}-icon.png`
-    : `/art/icons/${name}.${["locked", "teardown", "restart", "duration", "water", "dryWater", "drought", "weather", "withered"].includes(name) ? "svg" : "png"}`;
-  return `<span class="pixel-icon ${className}" aria-hidden="true" style="background-image:url('${path}')"></span>`;
+  const path =
+    name === "goldenTomato"
+      ? "/art/tomato-icon.png"
+      : ["radish", "tomato", "pumpkin"].includes(name)
+        ? `/art/${name}-icon.png`
+        : `/art/icons/${name}.${["locked", "teardown", "restart", "duration", "water", "dryWater", "drought", "weather", "withered"].includes(name) ? "svg" : "png"}`;
+  return `<span class="pixel-icon ${className}" aria-hidden="true" style="background-image:url('${path}')${name === "goldenTomato" ? ";filter:hue-rotate(60deg) brightness(1.25)" : ""}"></span>`;
 }

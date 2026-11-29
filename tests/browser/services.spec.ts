@@ -18,7 +18,7 @@ test("seed shop exposes inventory purchases while other old services have no cat
   await closeActions(page);
   await page.locator("#open-inventory").click();
   await page.locator("#open-seed-shop").click();
-  await expect(page.locator("[data-buy-seed]")).toHaveCount(6);
+  await expect(page.locator("[data-buy-seed]")).toHaveCount(5);
   await expect(page.locator("[data-crop]")).toHaveCount(0);
   await expect(
     page.locator(

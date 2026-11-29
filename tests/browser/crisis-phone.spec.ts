@@ -32,7 +32,13 @@ test.describe("touch phone 320x568", () => {
     };
     // Summer, with one turnip planted so turnip sales wait under the sale delay.
     const state = farmAt(6, [], [{ crop: "turnip", growth: 0 }], {
-      harvests: { ...homesteadState().harvests, turnip: 3, carrot: 1 },
+      harvests: {
+        ...homesteadState().harvests,
+        turnip: 3,
+        carrot: 1,
+        pumpkin: 1,
+      },
+      opportunities: ["pumpkin"],
       farmPolicy: policy,
       coins: 300,
     });

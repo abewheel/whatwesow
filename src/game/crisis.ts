@@ -12,7 +12,7 @@ import { credit } from "../micro/money";
 import { withPermit } from "../micro/rules";
 import {
   crops,
-  expansionCost,
+  PLOT_COST,
   harvestValue,
   parseMicroState,
   plantedPlots,
@@ -171,7 +171,7 @@ export function tileWorth(
 ) {
   const plot = state.plots[index];
   return (
-    expansionCost(state) +
+    PLOT_COST +
     (plot && !plot.withered ? harvestValue(state, plot.crop, policy) : 0)
   );
 }

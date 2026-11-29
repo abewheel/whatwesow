@@ -598,7 +598,7 @@ describe("council rules for buildings", () => {
       state = actOnFarm(
         state,
         { type: "build", kind, cell: { row: 0, col: i * 6 } },
-        1,
+        37,
       ).state;
     state = completeUpgrades(state);
     const sealed = { sealedBuildings: ["well", "shed", "market", "mill"] };

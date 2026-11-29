@@ -20,6 +20,7 @@ export const cropStages: Record<CropId, readonly number[]> = {
   corn: [8, 10, 11],
   radish: [0, 3],
   tomato: [1, 4],
+  goldenTomato: [1, 4],
   pumpkin: [2, 5],
 };
 
@@ -32,7 +33,12 @@ export const seasonalCropFrames = [
   { x: 442, y: 403, width: 361, height: 389 },
   { x: 809, y: 420, width: 436, height: 371 },
 ] as const;
-const seasonalCrops = new Set<CropId>(["radish", "tomato", "pumpkin"]);
+const seasonalCrops = new Set<CropId>([
+  "radish",
+  "tomato",
+  "goldenTomato",
+  "pumpkin",
+]);
 /**
  * Drought marks on the crop images: dry crops turn yellow-brown; withered ones dark brown
  * and shrink. A two-tone tint maps the art's light parts to `tint` and its dark parts to
@@ -55,8 +61,21 @@ export function cropArtwork(crop: CropId, growth: number) {
   // Match the original plants' size on a plot, independently of source resolution.
   const width = growth === 0 ? 15 : crop === "pumpkin" ? 34 : 31;
   return {
-    texture: "seasonal-crops",
+    texture: crop === "goldenTomato" ? "golden-tomato" : "seasonal-crops",
     frame,
     scale: width / seasonalCropFrames[frame].width,
   };
+}
+
+/** Recolor the fruit while keeping the tomato plant's leaves and shading. */
+export function colorGoldenTomato(pixels: Uint8ClampedArray) {
+  for (let i = 0; i < pixels.length; i += 4) {
+    const red = pixels[i],
+      green = pixels[i + 1],
+      blue = pixels[i + 2];
+    if (pixels[i + 3] && red > green * 1.15 && red > blue * 1.3) {
+      pixels[i + 1] = Math.max(green, red * 0.76);
+      pixels[i + 2] = Math.min(blue, red * 0.25);
+    }
+  }
 }

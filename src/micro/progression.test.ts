@@ -7,7 +7,13 @@ import {
   type MicroState,
   type CropId,
 } from "./state";
-import { canBuild, canPlant, totalHarvests } from "./progression";
+import {
+  buildRequirement,
+  canBuild,
+  canPlant,
+  totalHarvests,
+} from "./progression";
+import { buildingIncome } from "./world";
 
 function harvest(s: MicroState, crop: CropId = "turnip") {
   let next = actOnFarm(
@@ -31,7 +37,7 @@ it("earns corn and early story offers through real harvests, not money or time",
   ).toThrow(/Harvest 3/);
   s = harvest(s).state;
   const trial = harvest(s, "carrot");
-  expect(trial.message).toContain("Eli, baker");
+  expect(trial.message).not.toContain("Farm news");
   s = trial.state;
   expect(canPlant(s, "corn")).toBe(true);
   s = harvest(s, "corn").state;
@@ -191,4 +197,142 @@ it("checks every later opportunity at its farming boundary", () => {
       "hall",
     ),
   ).toBe(false);
+});
+
+it("gates premium crops and industry by year as well as farming progress", () => {
+  const state = parseMicroState({
+    ...initialMicroState(),
+    coins: 100000,
+    harvests: {
+      ...initialMicroState().harvests,
+      turnip: 300,
+      carrot: 1,
+      corn: 12,
+      tomato: 12,
+    },
+    structures: [
+      ...initialMicroState().structures,
+      { id: 2, kind: "market", row: 24, col: 24, level: 1, harvestsAtLevel: 0 },
+    ],
+    nextStructureId: 3,
+  });
+  const seeds = { type: "buySeeds", crop: "pumpkin", quantity: 1 } as const;
+  expect(() => actOnFarm(state, seeds, 80)).toThrow(/year 21/);
+  expect(() =>
+    actOnFarm(
+      { ...state, harvests: { ...state.harvests, tomato: 11 } },
+      seeds,
+      81,
+    ),
+  ).toThrow(/1 more tomato/);
+  expect(actOnFarm(state, seeds, 81).state.seeds.pumpkin).toBe(1);
+  const legacy = parseMicroState({
+    ...state,
+    seeds: { ...state.seeds, pumpkin: 1 },
+    harvests: Object.fromEntries(
+      Object.entries(state.harvests).filter(
+        ([crop]) => crop !== "goldenTomato",
+      ),
+    ),
+  });
+  expect(actOnFarm(legacy, seeds, 2).state.seeds.pumpkin).toBe(2);
+
+  const hall = {
+    type: "build",
+    kind: "hall",
+    cell: { row: 25, col: 30 },
+  } as const;
+  expect(() => actOnFarm(state, hall, 88)).toThrow(/year 23/);
+  expect(actOnFarm(state, hall, 89).state.coins).toBe(86000);
+  const upgrade = { type: "upgrade", id: 2 } as const;
+  expect(() => actOnFarm(state, upgrade, 64)).toThrow(/year 17/);
+  const paid = actOnFarm(state, upgrade, 65).state;
+  expect(paid.coins).toBe(87000);
+  expect(buildingIncome("market", paid.structures[1].level)).toBe(150);
+  expect(
+    buildingIncome("market", completeUpgrades(paid).structures[1].level),
+  ).toBe(450);
+});
+
+it("spaces out livestock plans and states the remaining milestones", () => {
+  const initial = initialMicroState();
+  const farm = (turnip: number) =>
+    parseMicroState({
+      ...initial,
+      harvests: { ...initial.harvests, turnip },
+    });
+  expect(buildRequirement(farm(0), "coop", 1)).toBe("Harvest 3 crops");
+  expect(buildRequirement(farm(2), "coop", 1)).toBe("Harvest 1 more crop");
+  expect(buildRequirement(farm(20), "dairy", 8)).toBe(
+    "Reach year 3 · Harvest 4 more crops",
+  );
+  expect(buildRequirement(farm(24), "dairy", 8)).toBe("Available in year 3");
+  expect(buildRequirement(farm(24), "dairy", 9)).toBeUndefined();
+  expect(buildRequirement(farm(60), "sheepfold", 24)).toBe(
+    "Available in year 7",
+  );
+  expect(buildRequirement(farm(59), "sheepfold", 25)).toBe(
+    "Harvest 1 more crop",
+  );
+  expect(buildRequirement(farm(60), "sheepfold", 25)).toBeUndefined();
+});
+
+it("unlocks golden tomatoes midway between the starter crops and pumpkins", () => {
+  const farm = initialMicroState();
+  const seed = { type: "buySeeds", crop: "goldenTomato", quantity: 1 } as const;
+  farm.harvests.tomato = 11;
+  expect(() => actOnFarm(farm, seed, 40)).toThrow(
+    /Reach year 11.*1 more tomato/,
+  );
+  expect(() => actOnFarm(farm, seed, 41)).toThrow(/1 more tomato/);
+  farm.harvests.tomato++;
+  expect(() => actOnFarm(farm, seed, 40)).toThrow(/Available in year 11/);
+  const bought = actOnFarm(farm, seed, 41).state;
+  expect(bought.coins).toBe(farm.coins - 12);
+  expect(
+    parseMicroState(JSON.parse(JSON.stringify(bought))).seeds.goldenTomato,
+  ).toBe(1);
+});
+
+it("loads existing seed inventories and harvest history without a golden tomato entry", () => {
+  const save = initialMicroState();
+  const originalCrops = (counts: Record<CropId, number>) =>
+    Object.fromEntries(
+      Object.entries(counts).filter(([crop]) => crop !== "goldenTomato"),
+    );
+  expect(
+    parseMicroState({
+      ...save,
+      seeds: originalCrops(save.seeds),
+      premiumSeeds: originalCrops(save.premiumSeeds),
+      harvests: originalCrops(save.harvests),
+    }),
+  ).toEqual(save);
+});
+
+it("does not keep a permanent pumpkin unlock from a temporary county assignment", () => {
+  const farm = initialMicroState();
+  const order = { type: "buySeeds", crop: "pumpkin", quantity: 1 } as const;
+  const assigned = { turn: 22, policy: { assignedCrops: ["pumpkin"] } };
+  const stocked = actOnFarm(farm, order, assigned).state;
+  const planted = actOnFarm(
+    stocked,
+    { type: "plant", crop: "pumpkin", plot: 0 },
+    assigned,
+  ).state;
+  const harvested = actOnFarm(
+    growCrops(planted),
+    { type: "harvest", plot: 0 },
+    23,
+  ).state;
+  expect(harvested.harvests.pumpkin).toBe(1);
+  expect(() => actOnFarm(harvested, order, 26)).toThrow(/Reach year 21/);
+});
+
+it("keeps the original corn milestone when the county assigns corn", () => {
+  const farm = initialMicroState();
+  const context = { turn: 29, policy: { assignedCrops: ["corn"] } };
+  expect(() =>
+    actOnFarm(farm, { type: "buySeeds", crop: "corn", quantity: 1 }, context),
+  ).toThrow(/turnip and a carrot/);
 });

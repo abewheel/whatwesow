@@ -38,6 +38,7 @@ import {
   cropFrames,
   seasonalCropFrames,
   cropArtwork,
+  colorGoldenTomato,
   cropCondition,
 } from "./crop-sprites";
 import {
@@ -513,6 +514,41 @@ export class FarmScene extends Phaser.Scene {
     const seasonalCrops = this.textures.get("seasonal-crops");
     for (const [index, frame] of seasonalCropFrames.entries())
       seasonalCrops.add(index, 0, frame.x, frame.y, frame.width, frame.height);
+    const tomatoFrames = [1, 4] as const;
+    const cropSheet = seasonalCrops.getSourceImage() as HTMLImageElement;
+    const goldenTomato = this.textures.createCanvas(
+      "golden-tomato",
+      Math.max(...tomatoFrames.map((index) => seasonalCropFrames[index].width)),
+      tomatoFrames.reduce(
+        (height, index) => height + seasonalCropFrames[index].height,
+        0,
+      ),
+    );
+    if (goldenTomato) {
+      const context = goldenTomato.getContext();
+      let top = 0;
+      for (const index of tomatoFrames) {
+        const { x, y, width, height } = seasonalCropFrames[index];
+        context.drawImage(
+          cropSheet,
+          x,
+          y,
+          width,
+          height,
+          0,
+          top,
+          width,
+          height,
+        );
+        goldenTomato.add(index, 0, 0, top, width, height);
+        top += height;
+      }
+      const { width, height } = context.canvas;
+      const image = context.getImageData(0, 0, width, height);
+      colorGoldenTomato(image.data);
+      context.putImageData(image, 0, 0);
+      goldenTomato.refresh();
+    }
     for (const key of [
       "farm-spring",
       "farm-fall",

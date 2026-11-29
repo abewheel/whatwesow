@@ -599,7 +599,12 @@ describe("drought policies", () => {
     expect(advanceSeason(sold).state.plots[0]?.dry).toBe(true);
   });
   it("+80 water reaches only the crops growing when it is bought", () => {
-    const { state } = pass(0, 80, { plots: sown(["tomato", 0]) });
+    const farm = homesteadState();
+    const { state } = pass(0, 80, {
+      plots: sown(["tomato", 0]),
+      seeds: { ...farm.seeds, pumpkin: 1 },
+      opportunities: ["pumpkin"],
+    });
     const bought = act(state, { type: "buyWater" });
     expect(bought.coins).toBe(88);
     expect(bought.water).toEqual({ turn: 6, choice: "bought", plots: [1] });
@@ -1012,6 +1017,18 @@ describe("price crash policies", () => {
     expect(crisisPolicy(state, 30).cropPrices?.corn).toBe(0.9);
     expect(crisisPolicy(state, 32).cropPrices).toBeUndefined();
     expect(crisisPolicy(state, 80).harvestTax).toBe(0.1);
+  });
+  it("keeps golden tomato prices fixed in older council records", () => {
+    const { state } = pass(5, -80, { soilLevel: 1 });
+    delete state.crises![5].prices!.goldenTomato;
+    const upgraded = advanceSeason({
+      ...state,
+      pendingSoilUpgrade: true,
+    }).state;
+    expect(upgraded.soilLevel).toBe(2);
+    const policy = farmContext(upgraded).policy;
+    expect(policy.fixedPrices?.goldenTomato).toBe(30);
+    expect(saleQuote(upgraded, "goldenTomato", policy).value).toBe(30);
   });
   it("−80 freezes pre-crash prices, sells through a varying quota and raises seed prices", () => {
     const { state } = pass(5, -80, { soilLevel: 1 });

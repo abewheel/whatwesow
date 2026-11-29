@@ -57,7 +57,7 @@ describe("estate construction", () => {
       state = actOnFarm(
         state,
         { type: "build", kind, cell: { row: 0, col: 0 } },
-        1,
+        159,
       ).state;
       expect(original.structures).toHaveLength(kind === "oak" ? 1 : 0);
       expect(state.coins).toBe(1000000 - item.cost);
@@ -70,7 +70,7 @@ describe("estate construction", () => {
         );
         state.harvests.turnip += 12 * level;
         state.harvests.corn += 12 * level;
-        state = actOnFarm(state, { type: "upgrade", id }, 1).state;
+        state = actOnFarm(state, { type: "upgrade", id }, 159).state;
         expect(state.structures[0].level).toBe(level);
         expect(state.structures[0].pendingUpgrade).toBe(true);
         state = completeUpgrades(state);

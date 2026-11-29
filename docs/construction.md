@@ -14,34 +14,43 @@ Use **Zoom out** and **Zoom in** for 50%–200% views, or **100%** to reset. Wit
 
 ## Farming opportunities
 
-Definitions live in `src/micro/world.ts`. The first facility costs its base price. Each additional facility of that kind costs base price × (1 + existing levels), including paid work underway. Trees keep their base price so orchards can grow. Upgrades keep their base price × new level and save land compared with another building. Benefits add across buildings and their levels, then macro production policy applies.
+Definitions live in `src/micro/world.ts`. Each new building or tree costs its listed base price before council policy. Upgrades add capacity within the existing footprint. The highest completed well, harvest barn, mill, greenhouse, and legacy hall of each kind contribute their crop price bonuses. Wells still combine for growth, seed storehouses still combine for discounts, and markets and animal buildings earn separately.
 
-| Build           | Milestone                               | Base cost | Footprint | Effect per level                                      |
+| Build           | Milestone                               | Base cost | Footprint | Effect                                                |
 | --------------- | --------------------------------------- | --------- | --------- | ----------------------------------------------------- |
 | Farmhouse       | Available at start                      | 120       | 5 × 4     | Home and calendar                                     |
 | Wooden beehive | Available at the start | 120 | 2 × 2 | Collect 15 coins of honey each season |
 | Chicken coop    | 3 harvests                              | 240       | 4 × 4     | Collect eggs for 30 coins per level each season       |
-| Dairy barn      | 12 harvests                             | 750       | 5 × 5     | Collect milk for 75 coins per level each season       |
-| Sheepfold       | 24 harvests                             | 1,200     | 5 × 5     | Collect wool for 120 coins per level each season      |
+| Dairy barn      | Year 3, 24 harvests                             | 750       | 5 × 5     | Collect milk for 75 coins per level each season       |
+| Sheepfold       | Year 7, 60 harvests                             | 1,200     | 5 × 5     | Collect wool for 120 coins per level each season      |
 | Seed storehouse | 3 harvests                              | 60        | 3 × 3     | Seeds cost 1 less, minimum 1 before policy            |
 | Oak tree        | Available at start                      | 15        | 1 × 1     | Acorns each fall after ten years                      |
 | Apple tree      | 6 harvests                              | 60        | 1 × 1     | 24 coins per level per fall harvest after three years |
 | Irrigation well | 12 harvests and 10 plots                | 180       | 3 × 3     | 1 extra grow step and 1 extra harvest coin            |
 | Harvest barn    | 24 harvests                             | 600       | 5 × 4     | 2 extra harvest coins                                 |
 | Grain mill      | 12 corn harvests                        | 1,800     | 5 × 5     | 15 extra coins per corn harvest                       |
-| Greenhouse      | 80 harvests and soil level 1            | 2,400     | 5 × 4     | 10 extra harvest coins                                |
-| Farm market     | 160 harvests, including all three crops | 3,000     | 5 × 5     | 150 coins on each season transition                   |
-| Legacy hall     | 300 harvests and a farm market          | 10,000    | 5 × 5     | 50 extra harvest coins                                |
+| Greenhouse      | Year 14, 80 harvests and soil level 1   | 3,900     | 5 × 4     | 10 extra coins per crop and 8 more per pumpkin         |
+| Farm market     | Year 10, 160 harvests including turnip, carrot, and corn | 5,000     | 5 × 5     | 150, 450, or 1,000 coins per season at levels 1–3      |
+| Legacy hall     | Year 23, 300 harvests and a farm market | 14,000    | 5 × 5     | 50 extra harvest coins                                |
 
-Turnips and carrots are available at the start. Harvest one of each to receive Eli's corn seed offer. All plans are visible on open land, with locked plans showing the milestones still needed, costs, and benefits. Farming progress appears above the plans; Farm upgrades at home lists next unlocks, including corn and soil improvements. Selected buildings show upgrade requirements. Offers remain available once earned, even after land or building losses. There is no research currency.
+Turnips and carrots are available at the start. Harvest one of each to receive Eli's corn seed offer. Each category on open land shows available plans and the next locked plan, with its remaining requirements, cost, and benefit. The seed shop shows available seeds and the next locked crop. Farm upgrades at home shows the next unlock in each category and the soil improvements. Selected buildings show upgrade requirements. Earned milestones carry forward after land or building losses. New construction still follows the listed years, including on farms that already own those facilities. There is no research currency.
 
-Production buildings other than wooden beehives, and apple trees, have three levels. Wooden beehives have one level. Each individual building earns level 2 after 12 harvests made since construction completes, and level 3 after 24 more harvests since its last upgrade completes. Mills count only corn harvests. An upgrade costs base cost × the new level. Homes and oaks have one level. Soil improvements need 3, 30, and 90 total harvests, in order, and cost 80, 160, and 240 coins.
+Production buildings other than wooden beehives, and apple trees, have three levels. Wooden beehives have one level. Each individual building earns level 2 after 12 harvests made since construction completes, and level 3 after 24 more harvests since its last upgrade completes. Mills count only corn harvests. Most upgrades cost base cost × the new level. Mills, greenhouses, markets, and halls have their own investment schedule. Homes and oaks have one level.
+
+| Facility | Level 2 | Level 3 |
+| --- | --- | --- |
+| Grain mill | 3,600 coins after 12 corn harvests | Year 20, 10,000 coins |
+| Greenhouse | Year 20, 8,000 coins | Year 29, 14,000 coins |
+| Farm market | Year 17, 13,000 coins | Year 27, 25,000 coins |
+| Legacy hall | Year 28, 23,000 coins | Year 34, 26,000 coins |
+
+The harvest requirement still applies to each upgrade. Soil improvements need 3, 30, and 90 total harvests, in order, and cost 80, 160, and 240 coins.
 
 Upgrades and soil improvements cost coins when started and finish at the start of the next turn. Their benefits stay at the current level until then. Each building and the soil can have one upgrade underway; different buildings can upgrade together. Pending work survives saving and reloading. Losing a building also loses its pending upgrade, without a refund. After choosing a plan, the farmer steps beside its future footprint, then construction charges and begins. Closing the menu or choosing another destination before arrival cancels the purchase. Construction finishes next season. Its footprint stays reserved while work is underway, but its benefits remain inactive. Buildings use unfinished timber-and-stone artwork, with a work symbol and grey name while construction or an upgrade is pending. Trees start as saplings and grow over multiple years, with visible sapling, growing, and mature stages. The starting farmhouse and structures in older saves are already complete.
 
 **End turn** advances one season, grows crops using the previous turn's irrigation, completes construction and upgrades, then pays seasonal market income at the completed levels. Under council rules it also waters thirsty crops and charges the council's bills; see [crises](crises.md#end-turn-step-by-step). Mature trees produce in fall; click a ripe tree to harvest it. The tree stays planted and produces again the following fall. Unpicked fruit keeps without stacking, and fruit earns no automatic income. Tap a tree to inspect, or care for it. Seed discounts and harvest bonuses apply to actions in the new turn. Turn 160 is year 40, winter; the calendar stops there, so new construction and upgrades cannot start in that final season. There is no end-of-life narrative in this slice.
 
-Tune milestones in `src/micro/progression.ts`. Calendar advancement never earns farming opportunities. A first market repays its price in 20 season transitions; its upgrades take 40 and 60 transitions. Market plans and inspections show payback against the remaining lifetime, including policy-adjusted prices and income. Late purchases may not repay their cost before the final winter.
+Tune harvest milestones in `src/micro/progression.ts` and industrial upgrades in `src/micro/world.ts`. A first market repays its price in 34 season transitions. Its two upgrades repay their costs in 44 and 46 transitions using the additional income. Late purchases may cost more than they earn before the final winter.
 
 ## Council rules for buildings
 

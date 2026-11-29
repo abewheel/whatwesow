@@ -16,13 +16,13 @@ import { SeasonTransition } from "./game/season-transition";
 import { HarvestFeedback } from "./game/harvest-feedback";
 import { buildingLevel, treeStatus } from "./micro/world";
 import {
-  canBuild,
-  canPlant as cropUnlocked,
+  buildRequirement,
+  cropRequirement,
+  seedUnlockOrder,
   hasOpportunity,
   opportunities,
   upgradeRemaining,
   totalHarvests,
-  type Opportunity,
 } from "./micro/progression";
 import { serviceMenus, isTree, type ServiceId } from "./game/services";
 import { WORLD_CELLS } from "./contracts/world";
@@ -30,7 +30,6 @@ import {
   buildings,
   treeMaturity,
   structureSize,
-  constructionCost,
   isAnimal,
   isProducer,
   buildingProducts,
@@ -40,6 +39,9 @@ import {
   cellKey,
   footprint,
   upgradeCost,
+  upgradeYear,
+  buildingIncome,
+  cropBuildingBonus,
   policyCost,
   seasonalIncome,
   policyProduction,
@@ -94,7 +96,7 @@ import {
 import {
   crops,
   canPlant,
-  expansionCost,
+  PLOT_COST,
   soilCost,
   growthSeasons,
   type CropId,
@@ -215,7 +217,13 @@ function openActions() {
 
 let shopQuantity = "1";
 let shopPremium = false;
-let planCategory = "farm";
+const planTracks = {
+  farm: ["home", "beehive", "shed", "well", "barn"],
+  animals: ["coop", "dairy", "sheepfold"],
+  trade: ["mill", "market", "greenhouse", "hall"],
+  trees: ["oak", "apple"],
+} as const satisfies Record<string, readonly BuildingKind[]>;
+let planCategory: keyof typeof planTracks = "farm";
 let homeUpgrades = false;
 function closeService() {
   homeUpgrades = false;
@@ -765,6 +773,13 @@ function refreshContext() {
     // As in the farmhouse: once no drought can come, no crop can dry again.
     droughtLeft =
       drought || crisisAhead(state.crises, turn, "Drought") !== undefined;
+  const seedRequirement = (crop: CropId) =>
+    cropRequirement(state, crop, turn, policy);
+  const planRequirement = (kind: BuildingKind) =>
+    policy.unlockedBuildings?.includes(kind)
+      ? undefined
+      : buildRequirement(state, kind, turn);
+  const nextSeed = seedUnlockOrder.find((crop) => seedRequirement(crop));
   const blockedMetric = (blocked: boolean) =>
     blocked ? " action-blocker" : "";
   const buildingBenefit = (kind: BuildingKind) =>
@@ -772,9 +787,11 @@ function refreshContext() {
       ? ""
       : isTree(kind)
         ? "Harvest each fall"
-        : buildings[kind].benefit;
-  const accessibleBenefit = (kind: BuildingKind) =>
-    buildings[kind].benefit.replace(/: \d+ coins(?: per level)?/, "");
+        : `${buildings[kind].benefit}${buildings[kind].bonus || kind === "mill" ? " · Highest level of this kind counts" : ""}`;
+  const accessibleBenefit = (kind: BuildingKind, level = 1) =>
+    kind === "market"
+      ? `${buildingIncome(kind, level)} coins each season`
+      : buildings[kind].benefit.replace(/: \d+ coins(?: per level)?/, "");
   const benefitMarkup = (kind: BuildingKind) =>
     `${isTree(kind) ? `<span class="tree-maturity resource" aria-label="First harvest after ${treeMaturity(kind) / 4} years">${icon("sprout")}${treeMaturity(kind) / 4}y</span>` : ""}${buildingBenefit(kind) ? `<small class="plan-benefit">${buildingBenefit(kind)}</small>` : ""}`;
   const harvestPrice = (kind: BuildingKind, level = 1) => {
@@ -821,7 +838,7 @@ function refreshContext() {
       `Soil level ${state.soilLevel}/3 · +${state.soilLevel * 3} coins per harvest on every plot.`,
       "soil-level",
     );
-    const offer = `soil${state.soilLevel + 1}` as Opportunity,
+    const offer = `soil${state.soilLevel + 1}` as "soil1" | "soil2" | "soil3",
       available = state.soilLevel < 3 && hasOpportunity(state, offer),
       soilPrice = policyCost(soilCost(state), policy),
       soilStatus = state.pendingSoilUpgrade
@@ -852,20 +869,18 @@ function refreshContext() {
     upcoming.innerHTML = "<h3>Next unlocks</h3>";
     progressionSummary();
     tileActions.append(upcoming);
-    for (const id of Object.keys(opportunities) as Opportunity[]) {
-      if (hasOpportunity(state, id)) continue;
+    const nextPlans = Object.values(planTracks).flatMap((track) => {
+      const next = track.find((kind) => planRequirement(kind));
+      return next ? [next] : [];
+    });
+    if (nextSeed) {
       const entry = document.createElement("p");
-      const name = id.startsWith("soil")
-        ? `Soil level ${id.slice(-1)}`
-        : id === "corn"
-          ? "Corn seeds"
-          : buildings[id as BuildingKind].name;
-      const benefit = id.startsWith("soil")
-        ? "+3 coins per harvest on every plot"
-        : id === "corn"
-          ? "Grow corn in spring and summer"
-          : benefitMarkup(id as BuildingKind);
-      entry.innerHTML = `<strong>${name}</strong><span class="action-blocker">${icon("locked")}<span>${opportunities[id].need}</span></span><small>${benefit}</small>`;
+      entry.innerHTML = `<strong>${crops[nextSeed].name} seeds</strong><span class="action-blocker">${icon("locked")}<span>${seedRequirement(nextSeed)}</span></span>`;
+      upcoming.append(entry);
+    }
+    for (const kind of nextPlans) {
+      const entry = document.createElement("p");
+      entry.innerHTML = `<strong>${buildings[kind].name}</strong><span class="action-blocker">${icon("locked")}<span>${planRequirement(kind)}</span></span>`;
       upcoming.append(entry);
     }
     if (upcoming.children.length === 1)
@@ -937,6 +952,7 @@ function refreshContext() {
     tileActions.append(grid);
     for (const id of Object.keys(crops) as CropId[]) {
       const premium = shopPremium,
+        requirement = seedRequirement(id),
         unit = seedQuote(state, id, policy, premium),
         sale = previewSaleQuote(
           { ...state, seasonSales: undefined },
@@ -946,6 +962,7 @@ function refreshContext() {
           premium,
         ),
         quote = plantQuote(state, id, policy, turn, premium);
+      if (requirement && id !== nextSeed) continue;
       const rule =
         quote.blocked ??
         (quote.reasons.length
@@ -991,7 +1008,7 @@ function refreshContext() {
         : !droughtLeft
           ? `${earnings(sale)} · Thirsty`
           : `${earnings(sale)} without drought damage, ${earnings(drySale)} dry, at current prices`;
-      button.innerHTML = `${icon(id)}<strong>${premium ? "★ " : ""}${crops[id].name}</strong><span class="shop-price"></span><span class="seed-stock">${icon("seeds")}${premium ? state.premiumSeeds[id] : state.seeds[id]}</span><span class="control-detail"><span class="resource${blockedMetric(final)}">${icon("duration")}${growthSeasons(state, id, policy)}</span> ${crops[id].plantingSeasons.map((season) => icon(season === "summer" ? "sun" : season)).join("")} ${saleRange}${sale.tax ? `<small>−${sale.tax} tax</small>` : ""}${sale.held ? "<small>Next season</small>" : ""}${sale.overQuota ? "<small>Sales limit</small>" : ""}</span>${rule ? `<span class="crop-rule">${rule}</span>` : ""}${!cropUnlocked(state, id) ? `<span class="crop-rule action-blocker">${icon("locked")}${opportunities.corn.need}</span>` : ""}`;
+      button.innerHTML = `${icon(id)}<strong>${premium ? "★ " : ""}${crops[id].name}</strong><span class="shop-price"></span><span class="seed-stock">${icon("seeds")}${premium ? state.premiumSeeds[id] : state.seeds[id]}</span><span class="control-detail"><span class="resource${blockedMetric(final)}">${icon("duration")}${growthSeasons(state, id, policy)}</span> ${crops[id].plantingSeasons.map((season) => icon(season === "summer" ? "sun" : season)).join("")} ${saleRange}${sale.tax ? `<small>−${sale.tax} tax</small>` : ""}${sale.held ? "<small>Next season</small>" : ""}${sale.overQuota ? "<small>Sales limit</small>" : ""}</span>${rule ? `<span class="crop-rule">${rule}</span>` : ""}${requirement ? `<span class="crop-rule action-blocker">${icon("locked")}${requirement}</span>` : ""}`;
       grid.append(button);
     }
     const update = () => {
@@ -1010,13 +1027,10 @@ function refreshContext() {
       for (const button of grid.querySelectorAll<HTMLButtonElement>("button")) {
         const id = (button.dataset.buySeed ??
             button.dataset.buyPremium) as CropId,
-          cost = Number(button.dataset.unitPrice) * count;
+          cost = Number(button.dataset.unitPrice) * count,
+          requirement = seedRequirement(id);
         button.disabled =
-          waiting ||
-          !valid ||
-          !cropUnlocked(state, id) ||
-          final ||
-          state.coins < cost;
+          waiting || !valid || !!requirement || final || state.coins < cost;
         button.querySelector(".shop-price")!.innerHTML =
           `${icon("coin")}${valid ? cost : "?"}`;
         button
@@ -1024,8 +1038,8 @@ function refreshContext() {
           .classList.toggle("action-blocker", valid && state.coins < cost);
         button.setAttribute(
           "aria-label",
-          !cropUnlocked(state, id)
-            ? `${crops[id].name}: ${opportunities.corn.need}`
+          requirement
+            ? `${crops[id].name}: ${requirement}`
             : `Buy ${shopPremium ? "Premium " : ""}${crops[id].name} seeds · ${valid ? cost : "?"} coins · ${valid ? count : "?"} seeds · harvest ${button.dataset.saleDescription}${policy.plantingFee ? ` · planting includes a ${policy.plantingFee}-coin fee paid per plot` : ""}`,
         );
       }
@@ -1046,6 +1060,8 @@ function refreshContext() {
     }
     const item = buildings[building.kind],
       remaining = upgradeRemaining(state, building),
+      year = upgradeYear(building.kind, building.level),
+      yearLocked = turn < (year - 1) * 4 + 1,
       cost = policyCost(upgradeCost(building), policy);
     const pending = !!(
       building.pendingConstruction ||
@@ -1061,10 +1077,10 @@ function refreshContext() {
       note("Sealed by the council: no benefits.");
     const stats = document.createElement("div");
     stats.className = "building-stats";
-    stats.innerHTML = `${icon("improve")}${building.level}/${item.levels} ${pending ? icon("duration") + "1" : ""}${benefitMarkup(building.kind)}${harvestPrice(building.kind, building.level)}`;
+    stats.innerHTML = `${icon("improve")}${building.level}/${item.levels} ${pending ? icon("duration") + "1" : ""}${building.kind === "market" ? `<small class="plan-benefit">${buildingIncome("market", building.level)} coins each season</small>` : benefitMarkup(building.kind)}${harvestPrice(building.kind, building.level)}`;
     stats.setAttribute(
       "aria-label",
-      `${accessibleBenefit(building.kind)} · Level ${building.level}/${item.levels}${building.pendingDemolition ? " · Teardown underway, clears next season" : building.pendingConstruction ? " · Under construction, ready next season" : building.pendingUpgrade ? " · Upgrade underway, ready next season" : ""}`,
+      `${accessibleBenefit(building.kind, building.level)} · Level ${building.level}/${item.levels}${building.pendingDemolition ? " · Teardown underway, clears next season" : building.pendingConstruction ? " · Under construction, ready next season" : building.pendingUpgrade ? " · Upgrade underway, ready next season" : ""}`,
     );
     tileActions.append(stats);
     if (
@@ -1085,6 +1101,20 @@ function refreshContext() {
       tileActions.append(status);
     }
     if (item.levels > 1) {
+      const nextLevel = building.level + 1;
+      const nextBonus = cropBuildingBonus(building.kind, nextLevel, "corn");
+      if (nextLevel <= item.levels) {
+        if (building.kind === "market")
+          note(
+            `${buildingIncome("market", nextLevel)} coins each season at level ${nextLevel}`,
+          );
+        else if (nextBonus && upgradeYear(building.kind, 2) > 1)
+          note(
+            building.kind === "mill"
+              ? `+${nextBonus} coins per corn harvest at level ${nextLevel}`
+              : `At level ${nextLevel}, +${nextBonus} coins per harvest${building.kind === "greenhouse" ? ` and ${cropBuildingBonus("greenhouse", nextLevel, "pumpkin") - nextBonus} extra per pumpkin` : ""}`,
+          );
+      }
       const label = building.pendingDemolition
         ? "Teardown underway · clears next season"
         : building.pendingConstruction
@@ -1093,7 +1123,7 @@ function refreshContext() {
             ? `Upgrade underway · ${readyIn(building.wait)}`
             : building.level === item.levels
               ? "Fully upgraded"
-              : `${isTree(building.kind) ? "Improve tree care" : "Upgrade"} · ${cost} coins${remaining ? ` · Harvest ${remaining} more ${building.kind === "mill" ? "corn crops" : "crops"}` : ""}`;
+              : `${isTree(building.kind) ? "Improve tree care" : "Upgrade"} · ${cost} coins${yearLocked ? ` · Available in year ${year}` : ""}${remaining ? ` · Harvest ${remaining} more ${building.kind === "mill" ? "corn crops" : "crops"}` : ""}`;
       tileButton(
         label,
         () => void act({ type: "upgrade", id: building.id }),
@@ -1101,6 +1131,7 @@ function refreshContext() {
           pending ||
           final ||
           building.level === item.levels ||
+          yearLocked ||
           remaining > 0 ||
           state.coins < cost ||
           policy.frozenUpgrades === true ||
@@ -1109,7 +1140,9 @@ function refreshContext() {
         "improve",
         pending
           ? `<span class="action-blocker">${icon("duration")}1</span>`
-          : `${icon("improve")}<span class="resource${blockedMetric(state.coins < cost)}">${icon("coin")}${cost}</span>${remaining ? `<small class="action-blocker">${icon("locked")}${icon("harvest")}${remaining} ${building.kind === "mill" ? "corn crops" : "crops"}</small>` : ""}${final ? `<small class="action-blocker">${icon("duration")}No next season</small>` : ""}${policy.frozenUpgrades ? `<small class="action-blocker">${icon("locked")}Upgrades frozen</small>` : ""}${policy.blockedBuildings?.includes(building.kind) ? `<small class="action-blocker">${icon("locked")}Not allowed by the council</small>` : ""}`,
+          : building.level === item.levels
+            ? "Fully upgraded"
+            : `${icon("improve")}<span class="resource${blockedMetric(state.coins < cost)}">${icon("coin")}${cost}</span>${yearLocked ? `<small class="action-blocker">${icon("locked")}Year ${year}</small>` : ""}${remaining ? `<small class="action-blocker">${icon("locked")}${icon("harvest")}${remaining} ${building.kind === "mill" ? "corn crops" : "crops"}</small>` : ""}${final ? `<small class="action-blocker">${icon("duration")}No next season</small>` : ""}${policy.frozenUpgrades ? `<small class="action-blocker">${icon("locked")}Upgrades frozen</small>` : ""}${policy.blockedBuildings?.includes(building.kind) ? `<small class="action-blocker">${icon("locked")}Not allowed by the council</small>` : ""}`,
       );
     }
     deleteControl(
@@ -1268,7 +1301,7 @@ function refreshContext() {
         grid.className = "seed-grid inventory-grid";
         tileActions.append(grid);
         for (const id of Object.keys(crops) as CropId[]) {
-          if (!cropUnlocked(state, id) || !canPlant(id, turn)) continue;
+          if (seedRequirement(id) || !canPlant(id, turn)) continue;
           for (const premium of [false, true]) {
             const count = premium ? state.premiumSeeds[id] : state.seeds[id];
             if (premium && !count) continue;
@@ -1390,16 +1423,12 @@ function refreshContext() {
         categories.append(button);
       }
       progressionSummary();
-      note(
-        "Harvest crops to unlock plans. Locked plans show what to work toward.",
-        "progression-help",
-      );
       tileActions.append(categories);
       const grid = document.createElement("div");
       grid.className = "plan-grid";
       tileActions.append(grid);
       if (planCategory === "farm") {
-        const cost = policyCost(expansionCost(state), policy);
+        const cost = policyCost(PLOT_COST, policy);
         const button = tileButton(
           `Prepare crop plot · ${cost} coins`,
           () => void act({ type: "expand", cell }),
@@ -1414,36 +1443,24 @@ function refreshContext() {
         );
         grid.append(button);
       }
-      for (const kind of Object.keys(buildings) as BuildingKind[]) {
+      const plans: readonly BuildingKind[] = planTracks[planCategory];
+      const nextPlan = plans.find((kind) => planRequirement(kind));
+      for (const kind of plans) {
         const item = buildings[kind],
           count = state.structures.filter((s) => s.kind === kind).length,
-          cost = policyCost(constructionCost(state, kind), policy),
+          cost = policyCost(item.cost, policy),
           limit = policy.buildingLimits?.[kind],
           delay = isTree(kind) ? 0 : (policy.buildDelay ?? 0);
-        const available =
-          canBuild(state, kind) ||
-          policy.unlockedBuildings?.includes(kind) === true;
+        const requirement = planRequirement(kind);
+        const available = requirement === undefined;
+        if (!available && kind !== nextPlan) continue;
         if (kind === "home" && count > 0) continue;
-        const requirement =
-          kind === "oak"
-            ? "Finish a farmhouse"
-            : kind === "home" || kind === "beehive"
-              ? "Available now"
-              : opportunities[kind].need;
         // Why the council's rules stop this plan, stated on the plan itself.
         const rule = policy.blockedBuildings?.includes(kind)
           ? " · Not allowed by the council"
           : limit !== undefined && count >= limit
             ? " · No more allowed by the council"
             : "";
-        const category = isTree(kind)
-          ? "trees"
-          : isAnimal(kind)
-            ? "animals"
-            : ["mill", "greenhouse", "market", "hall"].includes(kind)
-              ? "trade"
-              : "farm";
-        if (category !== planCategory) continue;
         const button = tileButton(
           `${item.name} · ${cost} coins · ${accessibleBenefit(kind)} · ${readyIn(delay)}${!available ? ` · Locked: ${requirement}` : ""}${rule}`,
           () => beginPlacement(kind, cell),
