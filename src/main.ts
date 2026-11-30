@@ -1,3 +1,4 @@
+import { councilOfficeFrame, worksiteFrames } from "./game/worksite-artwork";
 import { hiveAnchor, hiveBounds } from "./game/hive-artwork";
 import {
   cellAllowed,
@@ -286,7 +287,26 @@ function positionContext() {
     target?.type === "service"
       ? villageServices().find((s) => s.id === target.id)
       : undefined;
-  if (building && isTree(building.kind)) {
+  const worksite =
+    service?.id === "council"
+      ? councilOfficeFrame
+      : building?.pendingConstruction
+        ? worksiteFrames[building.kind]
+        : undefined;
+  if (worksite !== undefined) {
+    const art = scene.worksiteBounds(
+      building ? { ...building, ...structureSize(building) } : service!,
+      worksite,
+    );
+    const left = bounds.left - card.left + art.x * zoom - viewport.scrollLeft;
+    const top = bounds.top - card.top + art.y * zoom - viewport.scrollTop;
+    anchor = {
+      left,
+      right: left + art.width * zoom,
+      top,
+      bottom: top + art.height * zoom,
+    };
+  } else if (building && isTree(building.kind)) {
     anchor = {
       left: x - 35 * zoom,
       right: x + 35 * zoom,
@@ -2308,17 +2328,21 @@ viewport.addEventListener(
         ? scene.hitsHive({ x, y }, s)
         : s.tent
           ? scene.hitsTent({ x, y }, s)
-          : s.id !== "council" &&
-            scene.hitsBuilding(
-              { x, y },
-              s,
-              s.frame,
-              false,
-              distinctServices[s.id as keyof typeof distinctServices],
-            ),
+          : s.id === "council"
+            ? scene.hitsWorksite({ x, y }, s, councilOfficeFrame)
+            : scene.hitsBuilding(
+                { x, y },
+                s,
+                s.frame,
+                false,
+                distinctServices[s.id as keyof typeof distinctServices],
+              ),
     );
     const structures = state.structures.filter((s) => {
       const item = { ...buildings[s.kind], ...structureSize(s) };
+      const worksite = worksiteFrames[s.kind];
+      if (s.pendingConstruction && worksite !== undefined)
+        return scene.hitsWorksite({ x, y }, { ...s, ...item }, worksite);
       if (s.kind === "beehive")
         return scene.hitsHive(
           { x, y },

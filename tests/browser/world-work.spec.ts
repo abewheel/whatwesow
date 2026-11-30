@@ -29,7 +29,7 @@ async function observeRemoval(page: Page, name: string) {
   }, name);
 }
 
-test("construction markers cover hives, pens, trees and distinct buildings", async ({
+test("construction visuals cover hives, pens, trees and distinct buildings", async ({
   page,
 }) => {
   await page.goto("/?instance=validation-construction-markers");
@@ -37,9 +37,21 @@ test("construction markers cover hives, pens, trees and distinct buildings", asy
     "Saved on this browser",
   );
   const farm = await readFarm(page);
-  for (const kind of ["beehive", "coop", "apple", "mill"]) {
+  for (const [frame, kind] of [
+    "mill",
+    "greenhouse",
+    "market",
+    "hall",
+    "coop",
+    "dairy",
+    "sheepfold",
+    "beehive",
+    "apple",
+  ].entries()) {
+    const winter = frame % 2 === 1;
     await setFarm(page, {
       ...farm,
+      season: winter ? "winter" : "spring",
       plotIds: [],
       nextPlotId: 1,
       plotCells: [],
@@ -63,6 +75,14 @@ test("construction markers cover hives, pens, trees and distinct buildings", asy
     await expect(page.locator("canvas")).toHaveAttribute(
       "data-scene-construction",
       "1",
+    );
+    await expect(page.locator("canvas")).toHaveAttribute(
+      "data-scene-worksites",
+      JSON.stringify(
+        kind === "apple"
+          ? []
+          : [`worksites${winter ? "-winter" : ""}:${frame}`],
+      ),
     );
   }
 });

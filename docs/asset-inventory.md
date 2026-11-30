@@ -103,12 +103,10 @@ The proposed upgrade count and new plant stages are production assumptions. If a
 
 ## Existing coverage and gaps
 
-- The three existing atlases contain six maintained, base/adult sprite cells each: farmhouse, barn, apple tree, well, garden shed, flowering tree. This is 18 authored cells. Spring artwork is reused with a tint for summer; there is no dedicated summer atlas.
-- The orchard tree now has ripe and picked visuals, and a sapling visual while growing. The state atlas also supplies four construction silhouettes used by the current building families. These variants are not yet a complete seasonal or upgrade art family.
-- All six playable crops have authored growth sprites. Radish, tomato, and pumpkin have distinct seedlings, ripe plants, and produce icons in the seasonal crop sheet. Additional seasonal and disrepair appearances remain future art work.
-- The old grid preview includes a procedural flower garden; it is not yet a placeable construction item. It needs distinct seasonal and condition artwork.
-- Building ownership and upgrade levels are now persisted. The atlas still lacks distinct upgrade art, tree maturity, decaying, and dilapidated families. Condition mechanics are not implemented.
-- Reference-only buildings and plants, plus the implemented mill, greenhouse, market, legacy hall, and oak, need their own first distinct artwork as well as their state families.
+- Farmhouse, harvest barn, irrigation well, and seed storehouse use the original construction atlas. The grain mill, greenhouse, farm market, legacy hall, chicken coop, dairy barn, sheepfold, and wooden hive now have dedicated worksite art. Those eight worksites and the council office have snowy variants.
+- The mill, greenhouse, market, and hall have distinct finished sprites. Finished upgrade tiers still share their building's base sprite. The original construction atlas and the finished distinct-building atlas each use one sheet year-round.
+- Apple and oak have separate growth artwork, with fruit or acorn overlays when ready. All six playable crops have authored growth sprites. Dry and withered crop states use tint and scale changes.
+- The procedural flower garden and reference-only entries above remain art planning. Decaying and dilapidated building states have no gameplay mechanics. See [farm artwork](art-assets.md) for the assets currently drawn in the game.
 
 ## Asset handoff and review
 

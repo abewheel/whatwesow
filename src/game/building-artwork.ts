@@ -6,7 +6,7 @@ export const distinctStructures: Partial<Record<BuildingKind, number>> = {
   market: 2,
   hall: 3,
 };
-// The farmhouse uses the farm atlas; the council office is a drawn placeholder.
+// The farmhouse uses the farm atlas and the council office has its own sprite.
 export const distinctServices = {
   hive: undefined,
   seeds: 4,

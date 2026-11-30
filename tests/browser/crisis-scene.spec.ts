@@ -266,9 +266,37 @@ test("a sealed well fades to grey and the council office stands while permits ar
     "data-cell",
     "7,9",
   );
+  await expect(canvas).toHaveAttribute(
+    "data-scene-worksites",
+    '["worksites:8"]',
+  );
+  // The sprite rises above its clickable ground tiles.
+  const anchor = (await page
+    .locator('[data-service="council"]')
+    .boundingBox())!;
+  const point = {
+    x: anchor.x + anchor.width / 2,
+    y: anchor.y + anchor.height / 2 - 43,
+  };
+  expect(
+    await page.evaluate(
+      ({ x, y }) =>
+        Boolean(
+          document.elementFromPoint(x, y)?.closest('[data-service="council"]'),
+        ),
+      point,
+    ),
+  ).toBe(false);
+  await page.mouse.click(point.x, point.y);
+  await expect(page.locator("#service-title")).toHaveText("Council office");
+  await page.keyboard.press("Escape");
   await capture(page, "council", office);
   await applyGame(page, state("winter", true));
   await expect(canvas).toHaveAttribute("data-scene-council", "7,9");
+  await expect(canvas).toHaveAttribute(
+    "data-scene-worksites",
+    '["worksites-winter:8"]',
+  );
   await capture(page, "council-winter", office);
   expect(errors).toEqual([]);
 });

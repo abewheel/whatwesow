@@ -1,3 +1,12 @@
+import {
+  councilOfficeFrame,
+  worksiteAtlas,
+  worksiteFrames,
+  worksiteGeometry,
+  worksiteAtlases,
+  winterWorksiteAtlas,
+  winterWorksiteGeometry,
+} from "./worksite-artwork";
 import { prepareSeizedArtwork, drawSeizedLand } from "./seized-artwork";
 import { drawHarvestCue } from "./harvest-artwork";
 import { gridFrames } from "./atlas-isolation";
@@ -151,6 +160,108 @@ export class FarmScene extends Phaser.Scene {
       )
         this.draw(false);
     }
+  }
+  private get worksiteAtlas() {
+    return this.season === "winter" ? winterWorksiteAtlas : worksiteAtlas;
+  }
+  worksiteBounds(lot: Cell & { width: number; height: number }, frame: number) {
+    const [, , width, height, minRow, minCol, maxRow, maxCol] =
+      worksiteAtlases[this.worksiteAtlas][frame];
+    // Keep the same scale in both atlases while allowing snow to widen the base.
+    const scale = Math.min(
+      ...[worksiteGeometry[frame], winterWorksiteGeometry[frame]].map(
+        ([, , w, , r0, c0, r1, c1]) =>
+          Math.min(
+            ((lot.height - 0.2) * 64) / (r1 - r0),
+            ((lot.width - 0.2) * 64) / (c1 - c0),
+            ((lot.width + lot.height) * 29) / w,
+          ),
+      ),
+    );
+    const top = projectCell({
+      row: lot.row + (lot.height - 1) / 2 - ((minRow + maxRow) * scale) / 128,
+      col: lot.col + (lot.width - 1) / 2 - ((minCol + maxCol) * scale) / 128,
+    });
+    return { ...top, width: width * scale, height: height * scale };
+  }
+  hitsWorksite(
+    point: { x: number; y: number },
+    lot: Cell & { width: number; height: number },
+    frame: number,
+  ) {
+    const art = this.worksiteBounds(lot, frame);
+    const x = (point.x - art.x) / art.width;
+    const y = (point.y - art.y) / art.height;
+    if (
+      x < 0 ||
+      x >= 1 ||
+      y < 0 ||
+      y >= 1 ||
+      !withinAnimalFront(point, projectCell(lot), lot.width, lot.height)
+    )
+      return false;
+    const source = this.textures.getFrame(this.worksiteAtlas, frame);
+    return (
+      this.textures.getPixelAlpha(
+        Math.floor(x * source.cutWidth),
+        Math.floor(y * source.cutHeight),
+        this.worksiteAtlas,
+        frame,
+      ) > 32
+    );
+  }
+  private drawWorksite(
+    lot: Cell & { width: number; height: number },
+    frame: number,
+    front: { x: number; y: number },
+    sealed = false,
+  ) {
+    const art = this.worksiteBounds(lot, frame);
+    this.drawSpriteShadow(
+      art.x,
+      art.y,
+      art.width,
+      art.height,
+      this.worksiteAtlas,
+      frame,
+      0.96,
+    );
+    const sprite = this.add
+      .image(art.x, art.y, this.worksiteAtlas, frame)
+      .setOrigin(0)
+      .setDisplaySize(art.width, art.height)
+      .setDepth(front.y);
+    if (frame !== councilOfficeFrame) sprite.setName("construction");
+    if (this.season === "fall") sprite.setTint(0xffe2bc);
+    if (this.season === "summer") sprite.setTint(0xfff2d8);
+    this.scenery!.add(sprite);
+    if (sealed) {
+      sprite.setTint(sealedLook.tint).setAlpha(sealedLook.alpha);
+      this.drawSeal(lot, art.width, front.y);
+    }
+    this.buildingOccluders.push({ ...art, size: art.width, front });
+  }
+  /** Crossed planks show the seal without relying on color. */
+  private drawSeal(
+    lot: Cell & { width: number; height: number },
+    size: number,
+    depth: number,
+  ) {
+    const center = projectCell(hiveAnchor(lot));
+    const x = center.x,
+      y = center.y - size * 0.2;
+    const w = size * 0.2,
+      h = size * 0.1;
+    const planks = this.add.graphics().setDepth(depth + 1);
+    for (const [width, color] of [
+      [7, 0x493621],
+      [4, 0x9b6a3c],
+    ])
+      planks
+        .lineStyle(width, color)
+        .lineBetween(x - w, y - h, x + w, y + h)
+        .lineBetween(x - w, y + h, x + w, y - h);
+    this.scenery!.add(planks);
   }
   hitsBuilding(
     point: { x: number; y: number },
@@ -401,6 +512,8 @@ export class FarmScene extends Phaser.Scene {
       ["farm-fall", "farm-atlas-fall.png", 3, 2],
       ["farm-winter", "farm-atlas-winter.png", 3, 2],
       ["farm-states", "farm-states.png", 3, 2],
+      [worksiteAtlas, "worksites.png", 3, 3],
+      [winterWorksiteAtlas, "worksites-winter.png", 3, 3],
       ["animal-buildings", "animal-buildings-seasons.png", 3, 4],
       ["woodland", "woodland-seasons.png", 2, 2],
       ["woodland-variation", "woodland-variation-seasons.png", 2, 2],
@@ -504,6 +617,11 @@ export class FarmScene extends Phaser.Scene {
     for (let i = 0; i < distinctBuildingRects.length; i++) {
       const frame = distinctBuildingRect(i, source.width, source.height);
       distinct.add(i, 0, frame.x, frame.y, frame.width, frame.height);
+    }
+    for (const [key, geometry] of Object.entries(worksiteAtlases)) {
+      const texture = this.textures.get(key);
+      for (const [frame, [x, y, width, height]] of geometry.entries())
+        texture.add(frame, 0, x, y, width, height);
     }
     this.harvestEffects = this.add.container().setDepth(100000);
 
@@ -638,9 +756,11 @@ export class FarmScene extends Phaser.Scene {
     const lot = { ...cell, ...buildings[kind], kind };
     let texture: string, frame: number | undefined;
     let bounds: { x: number; y: number; width: number; height: number };
-    if (kind === "beehive") {
-      texture = woodenHiveTexture(this.season);
-      bounds = hiveBounds(projectCell(hiveAnchor(lot)));
+    const worksite = worksiteFrames[kind];
+    if (worksite !== undefined) {
+      texture = this.worksiteAtlas;
+      frame = worksite;
+      bounds = this.worksiteBounds(lot, frame);
     } else if (isTree(kind)) {
       texture = `tree-${kind}`;
       frame =
@@ -654,18 +774,9 @@ export class FarmScene extends Phaser.Scene {
         height: source.cutHeight * 0.13,
       };
     } else {
-      const distinct = distinctStructures[kind];
-      const art = isAnimal(kind)
-        ? animalArtwork({ ...lot, kind })
-        : buildingArtwork(lot, distinct ?? lot.frame, distinct !== undefined);
-      texture = isAnimal(kind)
-        ? "animal-buildings"
-        : distinct !== undefined
-          ? "distinct-buildings"
-          : "farm-states";
-      frame = isAnimal(kind)
-        ? animalFrame(kind, this.season)
-        : (distinct ?? lot.frame);
+      const art = buildingArtwork(lot, lot.frame);
+      texture = "farm-states";
+      frame = lot.frame;
       bounds = { ...projectCell(art), width: art.size, height: art.height };
     }
     const key = `${texture}:${frame}`;
@@ -992,6 +1103,22 @@ export class FarmScene extends Phaser.Scene {
         // Sealed kinds give no benefits.
         const sealed = !!this.policy?.sealedBuildings?.includes(s.kind);
         if (sealed) marks.sealed++;
+        const worksite = worksiteFrames[s.kind];
+        if (s.pendingConstruction && worksite !== undefined) {
+          const lot = { ...s, width: item.width, height: item.height };
+          const front =
+            s.kind === "beehive"
+              ? {
+                  x: projectCell(hiveAnchor(lot)).x,
+                  y: hiveBounds(projectCell(hiveAnchor(lot))).bottom,
+                }
+              : projectCell({
+                  row: s.row + item.height - 0.5,
+                  col: s.col + item.width - 0.5,
+                });
+          this.drawWorksite(lot, worksite, front, sealed);
+          continue;
+        }
         if (s.kind === "beehive") {
           this.drawHive(
             { ...s, width: item.width, height: item.height },
@@ -1149,25 +1276,11 @@ export class FarmScene extends Phaser.Scene {
         scenery.add(building);
         if (sealed) {
           building.setTint(sealedLook.tint);
-          // Crossed planks show the seal without relying on colour.
-          const middle = projectCell({
-            row: s.row + (item.height - 1) / 2,
-            col: s.col + (item.width - 1) / 2,
-          });
-          const x = middle.x,
-            y = middle.y - art.size * 0.2,
-            w = art.size * 0.2,
-            h = art.size * 0.1;
-          const planks = this.add.graphics().setDepth(front.y + 1);
-          for (const [width, color] of [
-            [7, 0x493621],
-            [4, 0x9b6a3c],
-          ])
-            planks
-              .lineStyle(width, color)
-              .lineBetween(x - w, y - h, x + w, y + h)
-              .lineBetween(x - w, y + h, x + w, y - h);
-          scenery.add(planks);
+          this.drawSeal(
+            { ...s, width: item.width, height: item.height },
+            art.size,
+            front.y,
+          );
         }
         if (working && distinctFrame !== undefined)
           this.drawConstruction(
@@ -1196,7 +1309,14 @@ export class FarmScene extends Phaser.Scene {
         if (!visible(point.x, point.y)) continue;
         if (service.id === "council") {
           marks.council = cellKey(service);
-          this.drawCouncilOffice(service, point);
+          this.drawWorksite(
+            service,
+            councilOfficeFrame,
+            projectCell({
+              row: service.row + service.height - 0.5,
+              col: service.col + service.width - 0.5,
+            }),
+          );
           continue;
         }
         if (service.id === "hive") {
@@ -1272,6 +1392,12 @@ export class FarmScene extends Phaser.Scene {
       data.sceneConstruction = String(
         scenery.list.filter((object) => object.name === "construction").length,
       );
+      data.sceneWorksites = JSON.stringify(
+        scenery.list
+          .filter((object) => object instanceof Phaser.GameObjects.Image)
+          .filter((image) => Object.hasOwn(worksiteAtlases, image.texture.key))
+          .map((image) => `${image.texture.key}:${image.frame.name}`),
+      );
       const harvestCues: string[] = [];
       const inspect = (objects: Phaser.GameObjects.GameObject[]) => {
         for (const object of objects) {
@@ -1325,75 +1451,5 @@ export class FarmScene extends Phaser.Scene {
       data.sceneCouncil = marks.council;
     }
     if (publishLayout) this.onLayout?.(targets);
-  }
-  /** Placeholder civic office with its own silhouette: hipped slate roof, flag and notice board. */
-  private drawCouncilOffice(
-    lot: Cell & { width: number },
-    point: { x: number; y: number },
-  ) {
-    const scenery = this.scenery!;
-    // Drawn for a 2 × 2 lot and scaled to the square lot it stands on.
-    const k = lot.width / 2;
-    // Centre of the lot; the front corner sets depth like other services.
-    const cx = point.x,
-      cy = point.y + 16 * (lot.width - 1),
-      front = projectCell({
-        row: lot.row + lot.width - 0.5,
-        col: lot.col + lot.width - 0.5,
-      });
-    // Flat x, y lists relative to the lot centre.
-    const points = (flat: number[]) =>
-      Array.from(
-        { length: flat.length / 2 },
-        (_, i) =>
-          new Phaser.Math.Vector2(
-            cx + flat[i * 2] * k,
-            cy + flat[i * 2 + 1] * k,
-          ),
-      );
-    const shadow = this.add.graphics().setDepth(-1);
-    shadow
-      .fillStyle(0x3b3424, this.season === "winter" ? 0.24 : 0.2)
-      .fillPoints(points([-30, 4, 10, -16, 52, 4, 12, 24]), true);
-    scenery.add(shadow);
-    const office = this.add.graphics().setDepth(front.y);
-    const shape = (color: number, ...flat: number[]) =>
-      office
-        .fillStyle(color)
-        .fillPoints(points(flat), true)
-        .lineStyle(2 * k, 0x493621)
-        .strokePoints(points(flat), true);
-    const snow = this.season === "winter";
-    // Cream walls on a darker stone plinth; the lit face looks down-left.
-    shape(0xf1dfb3, -34, 0, 0, 17, 0, -11, -34, -28);
-    shape(0xcfb68a, 0, 17, 34, 0, 34, -28, 0, -11);
-    shape(0xa59a83, -34, 0, 0, 17, 0, 13, -34, -4);
-    shape(0x8c826e, 0, 17, 34, 0, 34, -4, 0, 13);
-    // Green door under a small pediment, and two windows on the shaded face.
-    shape(0x4e8547, -22, 6, -12, 11, -12, -5, -22, -10);
-    shape(0xfff0ca, -25, -11, -9, -3, -17, -15);
-    shape(0x68aeb9, 6, 4, 14, 0, 14, -9, 6, -5);
-    shape(0x68aeb9, 20, -3, 28, -7, 28, -16, 20, -12);
-    // A low hipped roof in slate, unlike the farm's terracotta.
-    shape(snow ? 0xe9f0ec : 0x7f939b, -39, -28, 0, -8, 0, -52);
-    shape(snow ? 0xc4d2cf : 0x5d6f78, 0, -8, 39, -28, 0, -52);
-    // A flag on the ridge and a notice board beside the front-left corner.
-    office
-      .lineStyle(3 * k, 0x5c4630)
-      .lineBetween(cx, cy - 52 * k, cx, cy - 82 * k);
-    shape(0xc6653c, 1, -81, 19, -78, 19, -68, 1, -71);
-    office.lineStyle(3 * k, 0x68472c);
-    for (const x of [-44, -32])
-      office.lineBetween(cx + x * k, cy + 10 * k, cx + x * k, cy - 6 * k);
-    shape(0x805331, -48, -16, -28, -16, -28, -2, -48, -2);
-    shape(0xfff0ca, -45, -13, -39, -13, -39, -5, -45, -5);
-    shape(0xfff0ca, -37, -13, -31, -13, -31, -6, -37, -6);
-    scenery.add(office);
-    this.buildingOccluders.push({
-      x: cx - 48 * k,
-      y: cy - 84 * k,
-      size: 100 * k,
-      front,
-    });
   }
 }
