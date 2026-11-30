@@ -11,7 +11,7 @@ for (const device of [
       viewport: { width: device.width, height: device.height },
       hasTouch: device.name !== "desktop",
     });
-    test("feedback wraps without resizing the calendar and crop HUD", async ({
+    test("feedback wraps without resizing the calendar and balance HUD", async ({
       page,
     }) => {
       const errors: string[] = [];
@@ -51,8 +51,7 @@ for (const device of [
           };
           return {
             season: bounds("#season"),
-            counts: bounds("#farm-status"),
-            overview: bounds(".farm-overview"),
+            balance: bounds(".coin-balance"),
             note: bounds(".field-note"),
           };
         });
@@ -69,9 +68,8 @@ for (const device of [
         );
       const long = await measure();
       expect(long.season).toEqual(short.season);
-      expect(long.counts).toEqual(short.counts);
-      expect(long.overview.width).toBe(short.overview.width);
-      expect(long.note.width).toBeCloseTo(long.overview.width, 0);
+      expect(long.balance).toEqual(short.balance);
+      expect(long.note.width).toBeCloseTo(long.season.width, 0);
       expect(long.note.height).toBeGreaterThan(short.note.height);
       expect(long.note.right).toBeLessThanOrEqual(device.width);
       if (process.env.HUD_SCREENSHOTS_DIR)

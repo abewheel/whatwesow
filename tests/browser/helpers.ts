@@ -24,6 +24,17 @@ export async function openFarmUpgrades(page: Page) {
   await page.locator("#farm-upgrades").click();
   await expect(page.locator("#service-title")).toHaveText("Farm upgrades");
 }
+export async function revealFarmShortcuts(page: Page) {
+  await expect(page.locator("main")).toHaveJSProperty("inert", false);
+  const toggle = page.getByRole("button", { name: "Farm shortcuts" });
+  if (
+    (await toggle.isVisible()) &&
+    (await toggle.getAttribute("aria-expanded")) === "false"
+  ) {
+    await toggle.click();
+  }
+}
+
 export async function clickCamera(page: Page, selector: string) {
   await openCamera(page);
   await page.locator(selector).click();
@@ -58,8 +69,10 @@ async function openCamera(page: Page) {
     !(await page
       .locator("#camera-controls")
       .evaluate((el: HTMLDetailsElement) => el.open))
-  )
+  ) {
+    await revealFarmShortcuts(page);
     await page.locator("#camera-controls summary").click();
+  }
 }
 
 export async function endTurn(page: Page) {
@@ -101,6 +114,7 @@ export async function buySeeds(
 ) {
   const close = page.locator("#close-service");
   if (await close.isVisible()) await close.click();
+  await revealFarmShortcuts(page);
   await page.locator("#open-inventory").click();
   await page.locator("#open-seed-shop").click();
   await expect(page.locator("#service-panel")).toBeVisible();

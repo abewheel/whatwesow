@@ -95,8 +95,10 @@ for (const viewport of [
       const tree = page.locator('[data-structure="2"]');
       await expect(tree).toBeInViewport();
       const base = (await tree.boundingBox())!;
+      const zoom =
+        parseFloat((await page.locator("#zoom-level").textContent())!) / 100;
       const x = base.x + base.width / 2;
-      const y = base.y + base.height / 2 - 80;
+      const y = base.y + base.height / 2 - 80 * zoom;
       if (viewport.width < 1000) await page.touchscreen.tap(x, y);
       else await page.mouse.click(x, y);
       await expect(page.locator("#service-title")).toHaveText("Apple tree");
@@ -117,8 +119,8 @@ for (const viewport of [
       await expect(tree).toHaveAttribute("aria-label", /ready to harvest/);
       const winterBase = (await tree.boundingBox())!;
       // This apple sits in a gap in the bare winter branches.
-      const fruitX = winterBase.x + winterBase.width / 2 - 7;
-      const fruitY = winterBase.y + winterBase.height / 2 - 93;
+      const fruitX = winterBase.x + winterBase.width / 2 - 7 * zoom;
+      const fruitY = winterBase.y + winterBase.height / 2 - 93 * zoom;
       if (viewport.width < 1000) await page.touchscreen.tap(fruitX, fruitY);
       else await page.mouse.click(fruitX, fruitY);
       await expect(tree).not.toHaveAttribute("aria-label", /ready to harvest/);

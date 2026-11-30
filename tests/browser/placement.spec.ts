@@ -1,3 +1,4 @@
+import { revealFarmShortcuts } from "./helpers";
 import { test, expect } from "./fixtures";
 import {
   loadPreset,
@@ -102,8 +103,10 @@ test("E and Actions reopen selected buildings and services", async ({
     await page.keyboard.press("e");
     await expect(page.locator("#service-title")).toHaveText(title);
     await expect(page.locator("#service-panel")).toBeVisible();
+    await revealFarmShortcuts(page);
     await page.locator("#open-actions").tap();
     await expect(page.locator("#service-panel")).toBeHidden();
+    await revealFarmShortcuts(page);
     await page.locator("#open-actions").tap();
     await expect(page.locator("#service-title")).toHaveText(title);
     await expect(page.locator("#service-panel")).toBeVisible();

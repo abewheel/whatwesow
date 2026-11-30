@@ -48,7 +48,7 @@ Observe action completion before reading state. For feedback that must appear im
 
 ## Mobile checks
 
-On short landscape screens at least 600px wide, crop counts sit beside the calendar so the farm keeps more room. Inventory, saves, and view controls retain their touch target sizes.
+The top bar shows the calendar and coin balance, with farm feedback below. On phones, tap the bar to reveal View, Menu, Inventory, and Actions inside the HUD frame. The drawer closes when you choose a shortcut or tap outside the HUD. In landscape, the bar sizes to its readouts. The farm opens at 75% zoom on phones, and Reset returns to 100%. The four shortcut buttons have 44px touch targets. Desktop keeps the shortcuts visible beside the bar.
 
 `pnpm exec playwright test tests/browser/mobile.spec.ts` checks touch play at 320 × 568, 390 × 844, and 667 × 375, including construction, farming, camera controls, on-screen keyboard resizing, zoom, panning, and save import/export. To check the same forms and menus in the iPhone browser engine, install WebKit with `pnpm exec playwright install webkit`, then run `pnpm exec playwright test tests/browser/mobile.spec.ts --browser=webkit --grep-invert "touch panning"`. The native gesture test uses Chromium’s touch protocol.
 

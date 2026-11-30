@@ -205,15 +205,17 @@ for (const viewport of [
     const target = await page.locator('[data-service="home"]').boundingBox();
     expect(target).not.toBeNull();
     // Tap opaque canvas above the service's ground tile, away from the HUD.
-    const x = target!.x + target!.width / 2 + 10;
-    const y = target!.y + target!.height / 2 - 20;
+    const zoom =
+      parseFloat((await page.locator("#zoom-level").textContent())!) / 100;
+    const x = target!.x + target!.width / 2 + 10 * zoom;
+    const y = target!.y + target!.height / 2 - 20 * zoom;
     expect(x).toBeGreaterThan(80);
     expect(x).toBeLessThan(viewport.width - 70);
     expect(y).toBeGreaterThan(90);
-    const hud = await page.locator("#farm-status").boundingBox();
+    const hud = await page.locator("#season").boundingBox();
     // The entire 160 × 106⅔ tent, anchored 48px below its service, clears the HUD.
     expect(
-      target!.y + target!.height / 2 - (160 * (2 / 3) - 48),
+      target!.y + target!.height / 2 - (160 * (2 / 3) - 48) * zoom,
     ).toBeGreaterThan(hud!.y + hud!.height);
     await page.touchscreen.tap(x, y);
     await expect(page.locator("#service-panel")).toBeVisible();

@@ -1,7 +1,7 @@
 import { test, expect } from "./fixtures";
 import { closeActions, openCell, readFarm } from "./context-helpers";
 import { applyState, farmAt, records } from "./crisis-helpers";
-import { endTurn, visitBuilding } from "./helpers";
+import { revealFarmShortcuts, endTurn, visitBuilding } from "./helpers";
 import type { GameState } from "../../src/game/state";
 import type { Plot } from "../../src/micro/state";
 
@@ -39,6 +39,7 @@ for (const device of [
       await expect(page.locator("#save-status")).toHaveText(
         "Saved on this browser",
       );
+      await revealFarmShortcuts(page);
       await page.locator("#open-inventory").click();
       await page.locator("#open-seed-shop").click();
       await expect(page.locator("#weather-status")).toHaveAttribute(
@@ -253,6 +254,7 @@ test("after the last drought the shop shows one price, and every premium plantin
   // The diseased planting shows the same premium harvest as the healthy one.
   expect(forecasts[1]).toBe(forecasts[0]);
   await closeActions(page);
+  await revealFarmShortcuts(page);
   await page.locator("#open-inventory").click();
   await page.locator("#open-seed-shop").click();
   await expect(page.locator("#service-title")).toHaveText("Seed shop");

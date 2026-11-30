@@ -3,7 +3,12 @@ import { openCell } from "./context-helpers";
 import { test as farmTest } from "./fixtures";
 import { homesteadState } from "../../src/game/state";
 import { footprint, cellKey, structureSize } from "../../src/micro/world";
-import { buySeeds, endTurn, setCameraCell } from "./helpers";
+import {
+  revealFarmShortcuts,
+  buySeeds,
+  endTurn,
+  setCameraCell,
+} from "./helpers";
 import { test, expect, type Page } from "@playwright/test";
 
 async function begin(page: Page, instance: string) {
@@ -55,8 +60,9 @@ for (const viewport of [
         e.textContent = "100,000";
       });
       const balance = (await page.locator(".coin-balance").boundingBox())!;
-      const menu = (await page.locator("#open-menu").boundingBox())!;
-      expect(balance.x + balance.width).toBeLessThanOrEqual(menu.x);
+      const bar = (await page.locator("#season").boundingBox())!;
+      expect(balance.x + balance.width).toBeLessThanOrEqual(bar.x + bar.width);
+      await revealFarmShortcuts(page);
 
       const view = (await page
         .locator("#camera-controls > summary")
@@ -64,6 +70,7 @@ for (const viewport of [
       const shop = (await page.locator("#open-actions").boundingBox())!;
       expect(shop.y + shop.height - view.y).toBeLessThan(120);
       await fits(page, ".field-note");
+      await revealFarmShortcuts(page);
       await page.locator("#open-inventory").tap();
       await page.locator("#open-seed-shop").tap();
       await expect(page.locator("#tile-actions")).toContainText(
@@ -126,6 +133,7 @@ for (const viewport of [
       await expect(
         page.locator("#seed-selection,#end-turn,#build-shop"),
       ).toHaveCount(0);
+      await revealFarmShortcuts(page);
       await page.locator("#camera-controls summary").tap();
       await fits(page, "#close-camera");
       await page.locator("#close-camera").tap();
@@ -168,6 +176,7 @@ test.describe("phone forms and gestures", () => {
     page,
   }) => {
     await begin(page, "validation-mobile-camera");
+    await revealFarmShortcuts(page);
     await page.getByLabel("View controls", { exact: true }).tap();
     await fits(page, ".camera-panel");
     await expect(page.locator("#view-row, #view-col, #go-to-cell")).toHaveCount(
@@ -183,7 +192,7 @@ test.describe("phone forms and gestures", () => {
     expect((await position())[1]).toBeGreaterThan(before[1]);
     await page.getByRole("button", { name: "Pan up", exact: true }).tap();
     expect(await position()).toEqual(before);
-    await page.locator("#zoom-out").tap();
+    await expect(page.locator("#zoom-level")).toHaveText("75%");
     await page.locator("#zoom-out").tap();
     await expect(page.locator("#zoom-level")).toHaveText("50%");
     await expect(page.locator("#zoom-out")).toBeDisabled();
@@ -223,9 +232,10 @@ test.describe("phone forms and gestures", () => {
     await expect
       .poll(async () => Number(await canvas.getAttribute("data-farm-draws")))
       .toBeGreaterThan(before);
+    await revealFarmShortcuts(page);
     await page.getByLabel("View controls", { exact: true }).tap();
     await page.locator("#zoom-in").tap();
-    await expect(page.locator("#zoom-level")).toHaveText("125%");
+    await expect(page.locator("#zoom-level")).toHaveText("100%");
     await expect
       .poll(async () => Number(await canvas.getAttribute("data-farm-draws")))
       .toBeGreaterThan(before + 1);
@@ -371,6 +381,7 @@ test.describe("phone forms and gestures", () => {
     page,
   }) => {
     await begin(page, "validation-mobile-save-form");
+    await revealFarmShortcuts(page);
     await page.getByRole("button", { name: "Open farm menu" }).tap();
     await fits(page, "#farm-menu");
     let picker = page.waitForEvent("filechooser");
@@ -447,7 +458,7 @@ farmTest.describe("immediate touch selection", () => {
         await page.keyboard.press("Escape");
         await setCameraCell(page, "row", String(cell.row));
         await setCameraCell(page, "column", String(cell.col));
-        await page.locator("#camera-controls summary").tap();
+        await page.locator("#close-camera").tap();
         // Observe synchronously after the application's click handlers. An eventual
         // locator assertion could pass after arrival and miss delayed feedback.
         await page.evaluate((selector) => {

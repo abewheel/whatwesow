@@ -86,20 +86,29 @@ test.describe("touch phone 320x568", () => {
       const owed = page.locator("#owed");
       await expect(owed).toHaveText(`Owed ${i % 2 ? "45" : "1,234"}`);
       await expect(page.locator("#season")).toContainText(season);
-      const bar = (await page.locator("#season").boundingBox())!,
-        debt = (await owed.boundingBox())!;
-      // Inside the bar's 8px frame, and without making the bar scroll.
-      expect(debt.x + debt.width).toBeLessThanOrEqual(bar.x + bar.width - 8);
+      const seasonBar = page.locator("#season");
+      const bar = (await seasonBar.boundingBox())!;
+      const debt = (await owed.boundingBox())!;
+      const frame = await seasonBar.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return {
+          right: parseFloat(style.borderRightWidth),
+          bottom: parseFloat(style.borderBottomWidth),
+        };
+      });
+      expect(debt.x + debt.width).toBeLessThanOrEqual(
+        bar.x + bar.width - frame.right,
+      );
       expect(debt.y + debt.height).toBeLessThanOrEqual(
-        bar.y + bar.height - 8 + 0.5,
+        bar.y + bar.height - frame.bottom + 0.5,
       );
       expect(
         await page
           .locator("#season")
           .evaluate((el) => el.scrollWidth <= el.clientWidth),
       ).toBe(true);
-      const menu = (await page.locator("#open-menu").boundingBox())!;
-      expect(bar.x + bar.width).toBeLessThanOrEqual(menu.x);
+      const calendar = (await page.locator(".calendar").boundingBox())!;
+      expect(debt.x).toBeGreaterThanOrEqual(calendar.x + calendar.width);
       await shot(page, `ui-owed-${season}-320x568`);
     }
     expect(errors).toEqual([]);

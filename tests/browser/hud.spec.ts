@@ -1,3 +1,4 @@
+import { revealFarmShortcuts } from "./helpers";
 import { test as startupTest } from "@playwright/test";
 import { test, expect } from "./fixtures";
 import { openCell, fits, closeActions } from "./context-helpers";
@@ -25,9 +26,13 @@ for (const viewport of [
     await fits(page);
     await fits(page, "#close-service");
     await closeActions(page);
+    await revealFarmShortcuts(page);
     await page.locator("#open-menu").click();
     await page.keyboard.press("Escape");
-    await expect(page.locator("#open-menu")).toBeFocused();
+    const toggle = page.locator("#hud-toggle");
+    await expect(
+      (await toggle.isVisible()) ? toggle : page.locator("#open-menu"),
+    ).toBeFocused();
   });
 // Storage failure must reach startup without a fixture trying to seed a save.
 startupTest(
@@ -45,35 +50,59 @@ startupTest(
   },
 );
 
-test("short landscape keeps counts beside the calendar and leaves farm space below", async ({
+test("the mobile landscape bar fits its calendar and balance", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 667, height: 375 });
   await page.goto("/?instance=validation-landscape-hud");
   await expect(page.locator("main")).toHaveJSProperty("inert", false);
-  const calendar = (await page.locator("#season").boundingBox())!;
-  const counts = (await page.locator("#farm-status").boundingBox())!;
-  const feedback = (await page.locator(".field-note").boundingBox())!;
-  expect(counts.x).toBeGreaterThanOrEqual(calendar.x + calendar.width);
-  expect(Math.abs(counts.y - calendar.y)).toBeLessThanOrEqual(1);
-  expect(feedback.y + feedback.height).toBeLessThan(125);
-  const trial = (await page.locator("#crisis-test").boundingBox())!;
-  expect(
-    await page
-      .locator("#crisis-test")
-      .evaluate((el) => el.scrollWidth <= el.clientWidth),
-  ).toBe(true);
-  expect(feedback.x + feedback.width).toBeLessThanOrEqual(trial.x);
-  for (const selector of [
-    "#open-inventory",
-    "#open-menu",
-    "#camera-controls summary",
-  ]) {
-    const bounds = (await page.locator(selector).boundingBox())!;
-    expect(bounds.width).toBeGreaterThanOrEqual(44);
-    expect(bounds.height).toBeGreaterThanOrEqual(44);
-  }
+  await expect(page.locator("#farm-status")).toHaveCount(0);
+  await expect(page.locator("#season-summary")).toHaveRole("status");
+  const [bar, calendar, balance, feedback] = await Promise.all(
+    ["#season", ".calendar", ".coin-balance", ".field-note"].map((selector) =>
+      page.locator(selector).boundingBox(),
+    ),
+  );
+  expect(bar!.width).toBeLessThan(page.viewportSize()!.width / 2);
+  expect(balance!.x).toBeGreaterThan(calendar!.x + calendar!.width);
+  expect(feedback!.x).toBe(bar!.x);
+  expect(feedback!.width).toBe(bar!.width);
+  expect(feedback!.y).toBeGreaterThanOrEqual(bar!.y + bar!.height);
+  await revealFarmShortcuts(page);
+  expect((await page.locator("#season").boundingBox())!.width).toBe(bar!.width);
+  await page.keyboard.press("Escape");
   await openCell(page, "16,16");
   await fits(page);
   await fits(page, "#close-service");
+});
+
+test("large balances and debt fit beside the calendar on mobile", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/?instance=validation-end-game-hud");
+  await expect(page.locator("main")).toHaveJSProperty("inert", false);
+  await page.evaluate(() => {
+    const balance = document.querySelector("#coin-count")!;
+    balance.textContent = Number.MAX_SAFE_INTEGER.toLocaleString();
+    const owed = document.createElement("span");
+    owed.id = "owed";
+    owed.textContent = `Owed ${Number.MAX_SAFE_INTEGER.toLocaleString()}`;
+    balance.after(owed);
+  });
+  for (const viewport of [
+    { width: 320, height: 568 },
+    { width: 667, height: 375 },
+  ]) {
+    await page.setViewportSize(viewport);
+    const [bar, calendar, balance] = await Promise.all(
+      ["#season", ".calendar", ".coin-balance"].map((selector) =>
+        page.locator(selector).boundingBox(),
+      ),
+    );
+    expect(calendar!.x + calendar!.width).toBeLessThan(balance!.x);
+    expect(balance!.x + balance!.width).toBeLessThan(bar!.x + bar!.width);
+    await fits(page, "#coin-count");
+    await fits(page, "#owed");
+  }
 });

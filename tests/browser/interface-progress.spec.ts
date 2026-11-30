@@ -1,3 +1,4 @@
+import { revealFarmShortcuts } from "./helpers";
 import { test, expect } from "./fixtures";
 import {
   closeActions,
@@ -29,6 +30,7 @@ for (const viewport of [
       await expect(page.locator("#save-status")).toHaveText(
         "Saved on this browser",
       );
+      await revealFarmShortcuts(page);
       await page.locator("#open-inventory").tap();
       await expect(page.locator("#inventory-empty")).toBeVisible();
       await expect(page.locator("[data-inventory-crop]")).toHaveCount(0);
@@ -41,6 +43,7 @@ for (const viewport of [
       state.seeds.carrot = 2;
       await setFarm(page, state);
       await closeActions(page);
+      await revealFarmShortcuts(page);
       await page.locator("#open-inventory").tap();
       await expect(page.locator("[data-inventory-crop]")).toHaveCount(1);
       await expect(
@@ -186,6 +189,7 @@ for (const viewport of [
       await page.goto("/?instance=validation-next-unlocks");
       const shop = async () => {
         await closeActions(page);
+        await revealFarmShortcuts(page);
         await page.locator("#open-inventory").tap();
         await page.locator("#open-seed-shop").tap();
         await expect(page.locator("#service-title")).toHaveText("Seed shop");

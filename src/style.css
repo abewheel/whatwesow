@@ -124,7 +124,6 @@ small {
 }
 .farm-title,
 #season,
-#farm-status,
 .farm-tools,
 .field-note,
 dialog,
@@ -359,61 +358,6 @@ dialog,
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
-}
-#farm-status {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
-  right: 0;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: center;
-  gap: 8px;
-  min-height: 56px;
-  padding: 8px;
-  pointer-events: none;
-}
-#empty-plots,
-#growing-plots,
-#harvest-ready {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 18px;
-  white-space: nowrap;
-}
-#empty-plots .pixel-icon,
-#growing-plots .pixel-icon,
-#harvest-ready .pixel-icon {
-  width: 24px;
-  height: 24px;
-}
-#empty-plots {
-  justify-self: start;
-}
-#growing-plots {
-  justify-self: center;
-}
-#harvest-ready {
-  justify-self: end;
-}
-#farm-status > span > span:last-child {
-  min-width: 3ch;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-@media (max-width: 600px) {
-  #farm-status {
-    gap: 4px;
-  }
-  #farm-status > span {
-    gap: 3px;
-    font-size: 14px;
-  }
-  #farm-status .pixel-icon {
-    width: 18px;
-    height: 18px;
-  }
 }
 .farm-tools {
   max-width: 100%;
@@ -1394,10 +1338,6 @@ button.crisis-card {
   color: #6b2a17;
 }
 @media (max-width: 700px), (max-height: 500px) {
-  /* The farm status bar spans the HUD's edge here: wait below it. */
-  #council-meeting {
-    top: calc(100% + 72px);
-  }
   /* An open popup leads with "Answer the council" instead. */
   .farm-card:has(#service-panel:not([hidden])) #council-meeting {
     display: none;
@@ -1740,13 +1680,6 @@ button.crisis-card {
   overflow: visible;
   overflow-wrap: anywhere;
 }
-@media (max-width: 700px), (max-height: 500px) {
-  .hud-right {
-    flex: 1;
-    min-width: 0;
-    gap: 6px;
-  }
-}
 @media (max-width: 420px) {
   .calendar {
     gap: 4px;
@@ -1771,12 +1704,7 @@ button.crisis-card {
   align-items: stretch;
   gap: 6px;
 }
-@media (max-width: 700px), (max-height: 500px) {
-  .hud-right:has(+ #council-meeting:not([hidden])) .field-note {
-    top: calc(100% + 128px);
-  }
-}
-/* A coin tucked into the basket distinguishes harvest proceeds from crop counts. */
+/* A coin tucked into the basket marks harvest proceeds. */
 .harvest-value-icon {
   display: inline-block;
   position: relative;
@@ -1796,13 +1724,6 @@ button.crisis-card {
   right: -2px;
   top: 0;
   filter: drop-shadow(0 1px 1px #3a281b);
-}
-#farm-status > span > span:last-child {
-  text-align: center;
-  min-width: 2ch;
-}
-#farm-status > span {
-  justify-self: center;
 }
 #tile-actions .seed-grid,
 #tile-actions .plan-grid {
@@ -2120,10 +2041,6 @@ button.crisis-card {
   .hud-top:has(#open-inventory) .farm-overview {
     min-width: 0;
   }
-  .hud-top:has(#open-inventory) #season {
-    flex-wrap: wrap;
-    gap: 2px 4px;
-  }
 }
 .stock-grid {
   display: grid;
@@ -2257,17 +2174,6 @@ button.crisis-card {
   width: 32px;
   height: 32px;
 }
-@media (max-width: 600px), (max-height: 500px) {
-  .corner-controls {
-    grid-template-columns: repeat(2, 44px);
-  }
-  .hud-top:has(#open-inventory) .corner-controls > button:not(#crisis-test),
-  .hud-top:has(#open-inventory) .corner-controls #camera-controls > summary {
-    width: 44px;
-    height: 44px;
-  }
-}
-
 .corner-controls #crisis-test {
   width: 100%;
   max-width: none;
@@ -2276,47 +2182,6 @@ button.crisis-card {
 .corner-controls #camera-controls .camera-panel {
   max-height: calc(var(--viewport-height, 100dvh) - 140px);
   overflow-y: auto;
-}
-
-/* Short landscape screens keep counts and feedback beside the corner controls. */
-@media (min-width: 600px) and (max-height: 500px) {
-  .hud-right {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 92px;
-    gap: 4px 6px;
-  }
-  .corner-controls {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-  }
-  .farm-overview {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 170px;
-    gap: 6px;
-  }
-  #farm-status {
-    position: static;
-    min-height: 54px;
-    padding: 3px;
-    gap: 2px;
-  }
-  #farm-status > span {
-    gap: 3px;
-    font-size: 14px;
-  }
-  #farm-status .pixel-icon {
-    width: 18px;
-    height: 18px;
-  }
-  .hud-right .field-note {
-    position: static;
-    grid-column: 1;
-    width: auto;
-    padding: 3px 6px;
-  }
-  #council-meeting {
-    top: calc(100% + 4px);
-  }
 }
 
 /* Keep plan prices and build times together below the title. */
@@ -2393,31 +2258,6 @@ button.crisis-card {
   width: 32px;
   height: 32px;
 }
-#season {
-  min-height: 56px;
-}
-@media (max-width: 600px), (max-height: 500px) {
-  .corner-controls {
-    grid-template-columns: repeat(2, 48px);
-    grid-template-rows: 48px 48px;
-    gap: 8px 4px;
-  }
-  .hud-top:has(#open-inventory) .corner-controls > button:not(#crisis-test),
-  .hud-top:has(#open-inventory) .corner-controls #camera-controls > summary {
-    width: 48px;
-    height: 48px;
-  }
-  .corner-controls #open-menu .pixel-icon,
-  .corner-controls #camera-controls > summary .pixel-icon,
-  .corner-controls .pixel-icon {
-    width: 26px;
-    height: 26px;
-  }
-  #season,
-  #farm-status {
-    min-height: 48px;
-  }
-}
 #tile-actions .control-detail {
   flex-wrap: wrap;
 }
@@ -2429,39 +2269,6 @@ button.crisis-card {
 }
 #tile-actions .seed-grid .crop-rule {
   grid-column: 1 / -1;
-}
-@media (max-width: 600px), (max-height: 500px) {
-  #season,
-  #farm-status {
-    height: 48px;
-    padding-block: 2px;
-  }
-}
-
-/* Keep debt below the balance without wrapping the whole balance below the date. */
-@media (max-width: 420px) {
-  #season {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    padding-block: 1px;
-  }
-  #season .coin-balance:has(#owed) {
-    display: grid;
-    grid-template-columns: 16px minmax(0, 1fr);
-    grid-template-rows: 16px auto;
-    gap: 0 3px;
-    justify-items: end;
-    font-size: 14px;
-    line-height: 1;
-  }
-  #season .coin-balance:has(#owed) > .pixel-icon {
-    width: 16px;
-    height: 16px;
-  }
-  #owed {
-    grid-column: 1 / -1;
-    justify-self: end;
-  }
 }
 
 /* Plot tools share the same frame height and border despite different widths. */
@@ -2549,7 +2356,6 @@ button.crisis-card {
 }
 
 /* Keep feedback in the overview stack with the same gap as the other boxes. */
-.farm-overview #farm-status,
 .hud-right .farm-overview .field-note {
   position: static;
   width: auto;
@@ -2559,11 +2365,6 @@ button.crisis-card {
   grid-column: 1 / -1;
   grid-row: 3;
   order: 0;
-}
-@media (min-width: 600px) and (max-height: 500px) {
-  .farm-overview .field-note {
-    grid-column: 1 / -1;
-  }
 }
 
 #placement-ghost {
@@ -2728,11 +2529,6 @@ button.crisis-card {
   height: 22px;
 }
 @media (max-width: 420px) {
-  #season {
-    grid-template-columns: minmax(0, 1fr) max-content;
-    gap: 3px;
-    padding-inline: 4px;
-  }
   #weather-status {
     flex-basis: 22px;
     width: 22px;
@@ -2763,25 +2559,246 @@ button.crisis-card {
   }
 }
 
-/* Feedback wraps within the calendar rail instead of sizing the whole HUD. */
+/* Keep the calendar and balance at opposite ends of the frame. */
 .hud-right .farm-overview {
-  width: 300px;
+  width: 330px;
   min-width: 0;
-  flex: 0 1 300px;
+  flex: 0 1 330px;
 }
+
+#season {
+  position: relative;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+  padding: 3px 12px;
+}
+
+#season .coin-balance {
+  justify-self: end;
+  max-width: 100%;
+  text-align: right;
+}
+
+#season .coin-balance:has(#owed) {
+  display: grid;
+  grid-template-columns: max-content minmax(0, max-content);
+  justify-items: end;
+}
+
+#season #owed {
+  grid-column: 1 / -1;
+  margin: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .hud-right .farm-overview .field-note {
   min-width: 0;
   max-width: 100%;
+  padding-inline: 12px;
 }
-@media (max-width: 700px), (max-height: 500px) {
+
+#hud-toggle {
+  display: none;
+}
+
+@media (max-width: 700px), (max-width: 1000px) and (max-height: 500px) {
+  .hud-right {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
   .hud-right .farm-overview {
-    width: 0;
-    flex: 1 1 0;
+    display: contents;
+  }
+
+  .hud-right .farm-overview .field-note {
+    order: 1;
+    padding-inline: 10px;
+    pointer-events: auto;
+  }
+
+  #season,
+  .hud-right .field-note {
+    border-width: 4px;
+    border-image-width: 4px;
+    padding: 2px 10px;
+  }
+
+  .hud-right #season {
+    grid-area: 1 / 1;
+    z-index: 1;
+    min-height: 44px;
+    gap: 10px;
+    border-image-source: none;
+    box-shadow: none;
+    padding-inline: 10px 24px;
+  }
+
+  #season .calendar {
+    gap: 5px;
+  }
+
+  #season .calendar > span {
+    font-size: 12px;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  #season .calendar small {
+    font-size: 10px;
+  }
+
+  #season .calendar .pixel-icon,
+  #season .coin-balance .pixel-icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  #season #weather-status {
+    flex-basis: 16px;
+    width: 16px;
+    height: 20px;
+  }
+
+  #season .coin-balance {
+    font-size: 13px;
+    gap: 4px;
+  }
+
+  #season .coin-balance:has(#owed) {
+    grid-template-columns: 16px minmax(0, max-content);
+  }
+
+  #season #owed {
+    font-size: 10px;
+    line-height: 1.1;
+  }
+
+  #farm-message {
+    font-size: 12px;
+    line-height: 1.25;
+  }
+
+  #hud-toggle {
+    position: absolute;
+    inset: -4px 0;
+    display: block;
+    width: 100%;
+    height: calc(100% + 8px);
+    border: 0;
+    padding: 0;
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #hud-toggle::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 9px;
+    width: 7px;
+    height: 7px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-70%) rotate(45deg);
+  }
+
+  #hud-toggle[aria-expanded="true"]::after {
+    transform: translateY(-25%) rotate(225deg);
+  }
+
+  /* One frame follows the bottom of the drawer in either state. */
+  .hud-right::before {
+    content: "";
+    grid-area: 1 / 1;
+    align-self: stretch;
+    border: 4px solid transparent;
+    border-image: url("/art/hud-frame-detailed.png") 150 fill / 4px / 0 stretch;
+    box-shadow: 1px 3px 2px #30251740;
+    pointer-events: auto;
+  }
+
+  .hud-right:has(#hud-toggle[aria-expanded="true"])::before {
+    grid-row-end: 3;
+  }
+
+  .hud-right:not(:has(#hud-toggle[aria-expanded="true"])) .corner-controls {
+    display: none;
+  }
+
+  /* Keep View's panel available after its shortcut row closes. */
+  .hud-right:not(:has(#hud-toggle[aria-expanded="true"]))
+    .corner-controls:has(#camera-controls[open]) {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: block;
+    grid-area: auto;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .corner-controls {
+    grid-area: 2 / 1;
+    z-index: 1;
+    grid-template-columns: repeat(4, minmax(44px, 1fr));
+    grid-template-rows: 44px;
+    justify-items: center;
+    padding: 0 10px 6px;
+    gap: 4px 6px;
+  }
+
+  .corner-controls #camera-controls[open] .camera-panel {
+    top: calc(100% + 4px);
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .corner-controls #crisis-test {
+    grid-row: 2;
+    justify-self: end;
+    width: auto;
+  }
+
+  .corner-controls
+    :is(
+      #open-menu,
+      #open-inventory,
+      #open-actions,
+      #camera-controls > summary
+    ) {
+    width: 44px;
+    height: 44px;
+    border: 4px solid transparent;
+    border-image: url("/art/hud-frame-detailed.png") 150 fill / 4px / 0 stretch;
+  }
+
+  .corner-controls
+    :is(#open-menu, #open-inventory, #open-actions, #camera-controls > summary)
+    .pixel-icon {
+    width: 26px;
+    height: 26px;
   }
 }
-@media (min-width: 600px) and (max-height: 500px) {
-  .hud-right .farm-overview {
-    width: auto;
+
+@media (orientation: landscape) and (max-width: 1000px) and (max-height: 500px) {
+  .hud-right {
+    flex: 0 1 auto;
+    width: max-content;
+    /* Reserve room for four 44px touch targets, their gaps, and the frame inset. */
+    min-width: 214px;
+  }
+
+  /* Let the readouts set the width, even when feedback is long. */
+  .hud-right .field-note {
+    contain: inline-size;
   }
 }
 

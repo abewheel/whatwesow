@@ -143,7 +143,7 @@ const councilWaiting = "The council is waiting for your answer.";
 const app = document.querySelector<HTMLDivElement>("#app")!;
 app.innerHTML = `<main><section class="farm-card" aria-label="Farm overview">
 <div id="farm" tabindex="0" aria-label="Farm. Drag to pan, scroll to zoom. WASD or arrow keys move the farmer; E or Space interacts ahead."><div id="farm-world"><div id="farm-renderer"></div><div id="farm-targets"><div id="farm-target-layer"></div></div></div></div>
-<header class="hud-top"><div class="farm-title"><h1>What We Sow</h1></div><div class="hud-right"><div class="farm-overview"><output id="season"></output><section id="farm-status" aria-label="Farm status"><span id="empty-plots" role="img"></span><span id="growing-plots" role="img"></span><span id="harvest-ready" role="img"></span></section><div class="field-note"><strong id="farm-message" role="status">Tap a target, or use WASD/arrows then E/Space.</strong><span id="farm-summary" class="sr-only"></span></div></div><div class="corner-controls" role="group" aria-label="Farm controls"><button id="open-menu" aria-haspopup="dialog" aria-label="Open farm menu">${icon("menu")}<span class="sr-only">Menu</span></button><button id="open-actions" aria-label="Open action menu" aria-keyshortcuts="E Space" title="Interact ahead (E / Space)">${icon("build")}</button></div></div><button id="council-meeting" aria-haspopup="dialog" hidden>Council meeting</button></header>
+<header class="hud-top"><div class="farm-title"><h1>What We Sow</h1></div><div class="hud-right"><div class="farm-overview"><div id="season"><span id="season-summary" class="sr-only" role="status"></span><span class="calendar"></span><span class="coin-balance" aria-hidden="true"></span><button id="hud-toggle" aria-label="Farm shortcuts" aria-controls="farm-shortcuts" aria-expanded="false"></button></div><div class="field-note"><strong id="farm-message" role="status">Tap a target, or use WASD/arrows then E/Space.</strong><span id="farm-summary" class="sr-only"></span></div></div><div id="farm-shortcuts" class="corner-controls" role="group" aria-label="Farm controls"><button id="open-menu" aria-haspopup="dialog" aria-label="Open farm menu">${icon("menu")}<span class="sr-only">Menu</span></button><button id="open-actions" aria-label="Open action menu" aria-keyshortcuts="E Space" title="Interact ahead (E / Space)">${icon("build")}</button></div></div><button id="council-meeting" aria-haspopup="dialog" hidden>Council meeting</button></header>
 <div class="hud-bottom">
 <section class="farm-tools" aria-label="Farming tools"><div class="work-tools mode-bar"><button id="farm-mode" hidden>Cancel placement</button><button id="confirm-placement" hidden disabled>Place</button><p id="placement-hint" hidden></p></div></section></div>
 <div id="service-controls" hidden><button id="home-view">Center farm</button><span class="zoom-controls" role="group" aria-label="Farm zoom"><button id="zoom-out" aria-label="Zoom out">−</button><output id="zoom-level">100%</output><button id="zoom-in" aria-label="Zoom in">+</button><button id="zoom-reset" aria-label="Reset zoom to 100 percent">Reset</button></span></div>
@@ -154,7 +154,9 @@ const menu = document.querySelector<HTMLDialogElement>("#farm-menu")!;
 const menuButton = document.querySelector<HTMLButtonElement>("#open-menu")!;
 menuButton.addEventListener("click", () => {
   // Safari does not focus buttons on click; dialogs restore their prior focus.
-  menuButton.focus({ preventScroll: true });
+  (mobileHudVisible() ? hudToggle : menuButton).focus({
+    preventScroll: true,
+  });
   menu.showModal();
 });
 document
@@ -183,16 +185,73 @@ cameraControls.addEventListener("toggle", () => {
   if (cameraControls.open) {
     releaseMovement();
     closeService();
+    if (mobileHudVisible()) {
+      cameraControls.querySelector<HTMLElement>("#close-camera")!.focus({
+        preventScroll: true,
+      });
+    }
   }
 });
 cameraControls.innerHTML = `<summary aria-label="View controls">${icon("view")}</summary><div class="camera-panel"><div class="camera-heading"><h3>View controls</h3><button id="close-camera" aria-label="Close view controls">×</button></div><div class="pan-controls" role="group" aria-label="Pan farm"><button id="pan-up" aria-label="Pan up">↑</button><button id="pan-left" aria-label="Pan left">←</button><button id="pan-down" aria-label="Pan down">↓</button><button id="pan-right" aria-label="Pan right">→</button></div></div>`;
 cameraControls.querySelector("#close-camera")!.addEventListener("click", () => {
   cameraControls.open = false;
-  cameraControls
-    .querySelector<HTMLElement>("summary")!
-    .focus({ preventScroll: true });
+  (mobileHudVisible()
+    ? hudToggle
+    : cameraControls.querySelector<HTMLElement>("summary")!
+  ).focus({ preventScroll: true });
 });
 document.querySelector(".corner-controls")!.prepend(cameraControls);
+const hudToggle = document.querySelector<HTMLButtonElement>("#hud-toggle")!;
+const hud = document.querySelector<HTMLElement>(".hud-top")!;
+// Safari before 17.4 lacks Element.checkVisibility().
+const mobileHudVisible = () => hudToggle.getClientRects().length > 0;
+const compactLandscapeHud = matchMedia(
+  "(orientation: landscape) and (max-width: 1000px) and (max-height: 500px)",
+);
+const shortcuts = document.querySelector<HTMLElement>("#farm-shortcuts")!;
+const shortcutsOpen = () =>
+  hudToggle.getAttribute("aria-expanded") === "true" && mobileHudVisible();
+function closeShortcuts() {
+  hudToggle.setAttribute("aria-expanded", "false");
+  positionContext();
+}
+hudToggle.addEventListener("click", () => {
+  if (shortcutsOpen()) closeShortcuts();
+  else {
+    cameraControls.open = false;
+    hudToggle.setAttribute("aria-expanded", "true");
+    positionContext();
+  }
+});
+document.addEventListener(
+  "click",
+  (event) => {
+    if (
+      shortcutsOpen() &&
+      event.target instanceof Node &&
+      !hud.contains(event.target)
+    )
+      closeShortcuts();
+  },
+  { capture: true },
+);
+shortcuts.addEventListener(
+  "click",
+  (event) => {
+    if (!shortcutsOpen() || !(event.target instanceof Element)) return;
+    const shortcut = event.target.closest(
+      "#camera-controls > summary, #open-menu, #open-inventory, #open-actions",
+    );
+    if (!shortcut) return;
+    closeShortcuts();
+    hudToggle.focus({ preventScroll: true });
+    if (shortcut.matches("summary")) {
+      event.preventDefault();
+      cameraControls.open = true;
+    }
+  },
+  { capture: true },
+);
 document.querySelector("#open-actions")!.addEventListener("click", openActions);
 moveControls(".camera-panel", ["#home-view", ".zoom-controls"]);
 document.querySelector("#farm-mode")!.textContent = "Cancel placement";
@@ -402,13 +461,19 @@ function positionContext() {
       card.top -
       margin,
   );
-  const controlsBottom =
-    document.querySelector(".corner-controls")!.getBoundingClientRect().bottom -
+  const hudBottom =
+    document.querySelector(".hud-right")!.getBoundingClientRect().bottom -
     card.top +
     margin;
-  // Keep shortcuts reachable while leaving room for forms above a phone keyboard.
-  if (bottomEdge - controlsBottom >= 200)
-    topEdge = Math.max(topEdge, controlsBottom);
+  // When a short viewport cannot fit both, keep the active panel open.
+  const roomBelowHud = bottomEdge - hudBottom;
+  if (shortcutsOpen() && roomBelowHud < 100) {
+    const restoreFocus = shortcuts.contains(document.activeElement);
+    hudToggle.setAttribute("aria-expanded", "false");
+    if (restoreFocus) hudToggle.focus({ preventScroll: true });
+  } else if (shortcutsOpen() || roomBelowHud >= 200) {
+    topEdge = Math.max(topEdge, hudBottom);
+  }
   if (bottomEdge - topEdge < 100 || rightEdge - leftEdge < 100) {
     // Focusing a form during keyboard resize can scroll the document before
     // the farm finishes shrinking. Keep that form open and restore its room.
@@ -1813,7 +1878,7 @@ document.addEventListener("keydown", (event) => {
     if (
       event.code === "Space" &&
       event.target instanceof Element &&
-      event.target.closest("button:not(.plot-hit), #service-panel")
+      event.target.closest("button:not(.plot-hit), summary, #service-panel")
     )
       return;
     event.preventDefault();
@@ -1857,6 +1922,15 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && !document.querySelector("#crisis[open]")) {
     releaseMovement();
     navigationVersion++;
+    if (
+      mobileHudVisible() &&
+      (shortcutsOpen() || cameraControls.open) &&
+      !document.querySelector("dialog[open]")
+    ) {
+      const restoreFocus = hud.contains(document.activeElement);
+      closeShortcuts();
+      if (restoreFocus) hudToggle.focus({ preventScroll: true });
+    }
     cameraControls.open = false;
     closeService();
     clearBuild();
@@ -1969,7 +2043,11 @@ let loadFailed = false;
 let navigationVersion = 0;
 let centered = false;
 const zoomLevels = [0.5, 0.75, 1, 1.25, 1.5, 2];
-let zoom = 1;
+let zoom =
+  coarsePointer.matches &&
+  (matchMedia("(max-width: 700px)").matches || compactLandscapeHud.matches)
+    ? 0.75
+    : 1;
 const viewport = document.querySelector<HTMLElement>("#farm")!;
 const inventoryControls = mountInventoryControls({
   open: openInventory,
@@ -2002,8 +2080,8 @@ fitScreen();
 window.visualViewport?.addEventListener("resize", fitScreen);
 window.addEventListener("resize", fitScreen);
 const world = document.querySelector<HTMLElement>("#farm-world")!;
-world.style.width = `${WORLD_WIDTH}px`;
-world.style.height = `${WORLD_HEIGHT}px`;
+const targetLayer = document.querySelector<HTMLElement>("#farm-target-layer")!;
+applyZoom();
 const renderer = document.querySelector<HTMLElement>("#farm-renderer")!;
 let viewportFrame = 0;
 function updateViewport() {
@@ -2027,8 +2105,19 @@ viewport.addEventListener("scroll", () => {
   if (!viewportFrame) viewportFrame = requestAnimationFrame(updateViewport);
 });
 new ResizeObserver(updateViewport).observe(viewport);
-const targetLayer = document.querySelector<HTMLElement>("#farm-target-layer")!;
 const cellButtons = new Map<string, HTMLButtonElement>();
+function applyZoom() {
+  world.style.width = `${WORLD_WIDTH * zoom}px`;
+  world.style.height = `${WORLD_HEIGHT * zoom}px`;
+  // Keep tile geometry in world coordinates. A pinch updates one transform,
+  // rather than rewriting four styles on each of the estate's 4,096 targets.
+  targetLayer.style.transform = `scale(${zoom})`;
+  document.querySelector("#zoom-level")!.textContent =
+    `${Math.round(zoom * 100)}%`;
+  document.querySelector<HTMLButtonElement>("#zoom-out")!.disabled =
+    zoom === 0.5;
+  document.querySelector<HTMLButtonElement>("#zoom-in")!.disabled = zoom === 2;
+}
 function setZoom(
   value: number,
   anchor = { x: viewport.clientWidth / 2, y: viewport.clientHeight / 2 },
@@ -2041,22 +2130,13 @@ function setZoom(
     y: (viewport.scrollTop + anchor.y) / zoom,
   };
   zoom = next;
-  world.style.width = `${WORLD_WIDTH * zoom}px`;
-  world.style.height = `${WORLD_HEIGHT * zoom}px`;
-  // Keep tile geometry in world coordinates. A pinch updates one transform,
-  // rather than rewriting four styles on each of the estate's 4,096 targets.
-  targetLayer.style.transform = `scale(${zoom})`;
+  applyZoom();
   viewport.scrollLeft = center.x * zoom - anchor.x;
   viewport.scrollTop = center.y * zoom - anchor.y;
   if (drag) {
     drag.left += viewport.scrollLeft - previousScroll.x;
     drag.top += viewport.scrollTop - previousScroll.y;
   }
-  document.querySelector("#zoom-level")!.textContent =
-    `${Math.round(zoom * 100)}%`;
-  document.querySelector<HTMLButtonElement>("#zoom-out")!.disabled =
-    zoom === 0.5;
-  document.querySelector<HTMLButtonElement>("#zoom-in")!.disabled = zoom === 2;
   if (hoveredCell) showPreview(hoveredCell);
   updateViewport();
 }
@@ -2156,12 +2236,7 @@ function centerFarm() {
   let centerY = viewport.clientHeight / 2;
   if (tent) {
     const viewportTop = viewport.getBoundingClientRect().top;
-    const top = Math.max(
-      ...[".hud-top", "#farm-status"].map(
-        (selector) =>
-          document.querySelector(selector)!.getBoundingClientRect().bottom,
-      ),
-    );
+    const top = hud.getBoundingClientRect().bottom;
     const bottom = document
       .querySelector(".hud-bottom")!
       .getBoundingClientRect().top;
@@ -2539,7 +2614,7 @@ function beginPlacement(kind: BuildingKind, cell: Cell) {
   const art = scene.placementArtwork(kind, cell);
   const view = viewport.getBoundingClientRect();
   const top =
-    document.querySelector(".farm-overview")!.getBoundingClientRect().bottom -
+    document.querySelector(".field-note")!.getBoundingClientRect().bottom -
     view.top +
     12;
   const bottom =
@@ -2929,8 +3004,12 @@ function render() {
   inventoryControls?.render();
   const owed = state.owed ?? 0,
     drought = rules().drought;
-  document.querySelector("#season")!.innerHTML =
-    `<span class="sr-only">Year ${state.year}/40 · ${state.season} · ${state.coins.toLocaleString()} coins${owed ? ` · ${owed.toLocaleString()} coins owed` : ""}</span><span class="calendar"><span aria-hidden="true">${icon(state.season === "summer" ? "sun" : state.season)}</span><span aria-hidden="true"><small>Year ${state.year}/40</small>${state.season}</span><span id="weather-status" data-weather="${drought ? "drought" : "normal"}" role="img" aria-label="${drought ? `Drought this ${state.season}.${state.season === "fall" ? " Winter clears field crops when this season ends." : " Unwatered growing crops lose yield when this season ends; ripe crops are safe."}` : `No drought this ${state.season}.`}">${icon(drought ? "dryWater" : "water")}</span></span><span class="coin-balance" aria-hidden="true">${icon("coin")}<span id="coin-count">${harvestFeedback.balance(state.coins).toLocaleString()}</span>${owed ? `<span id="owed">Owed ${owed.toLocaleString()}</span>` : ""}</span>`;
+  document.querySelector("#season-summary")!.textContent =
+    `Year ${state.year}/40 · ${state.season} · ${state.coins.toLocaleString()} coins${owed ? ` · ${owed.toLocaleString()} coins owed` : ""}`;
+  document.querySelector("#season .calendar")!.innerHTML =
+    `<span aria-hidden="true">${icon(state.season === "summer" ? "sun" : state.season)}</span><span aria-hidden="true"><small>Year ${state.year}/40</small>${state.season}</span><span id="weather-status" data-weather="${drought ? "drought" : "normal"}" role="img" aria-label="${drought ? `Drought this ${state.season}.${state.season === "fall" ? " Winter clears field crops when this season ends." : " Unwatered growing crops lose yield when this season ends; ripe crops are safe."}` : `No drought this ${state.season}.`}">${icon(drought ? "dryWater" : "water")}</span>`;
+  document.querySelector("#season .coin-balance")!.innerHTML =
+    `${icon("coin")}<span id="coin-count">${harvestFeedback.balance(state.coins).toLocaleString()}</span>${owed ? `<span id="owed">Owed ${owed.toLocaleString()}</span>` : ""}`;
   // The scene draws the farm under the rules in force, the council's included.
   if (state !== renderedFarmState) {
     scene.setState({ ...state, farmPolicy: rules().policy });
@@ -2942,25 +3021,8 @@ function render() {
   document.querySelector<HTMLElement>(".farm-tools")!.hidden = !placing;
   document.querySelector<HTMLButtonElement>("#farm-mode")!.hidden = !placing;
   document.querySelector<HTMLElement>("#placement-hint")!.hidden = !placing;
-  const ready = state.plots.filter(
-    (p) => p && !p.withered && p.growth >= crops[p.crop].steps,
-  ).length;
-  const withered = state.plots.filter((p) => p?.withered).length;
   document.querySelector("#farm-summary")!.textContent =
-    `${state.plots.length} plots · ${ready} ready to harvest${withered ? ` · ${withered} withered` : ""} · Soil level ${state.soilLevel}/3`;
-  const emptyPlots = document.querySelector("#empty-plots")!;
-  const empty = state.plots.filter((plot) => plot === null).length;
-  emptyPlots.setAttribute("aria-label", `${empty} empty plots`);
-  emptyPlots.innerHTML = `${icon("expand")}<span aria-hidden="true">${empty}</span>`;
-  const growing = state.plots.filter(
-    (plot) => plot && !plot.withered && plot.growth < crops[plot.crop].steps,
-  ).length;
-  const growingPlots = document.querySelector("#growing-plots")!;
-  growingPlots.setAttribute("aria-label", `${growing} growing crops`);
-  growingPlots.innerHTML = `${icon("sprout")}<span aria-hidden="true">${growing}</span>`;
-  const harvestReady = document.querySelector("#harvest-ready")!;
-  harvestReady.setAttribute("aria-label", `${ready} plots ready to harvest`);
-  harvestReady.innerHTML = `${icon("harvest")}<span aria-hidden="true">${ready}</span>`;
+    `Soil level ${state.soilLevel}/3`;
 }
 async function apply(
   next: typeof state,

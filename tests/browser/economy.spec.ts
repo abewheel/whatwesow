@@ -1,7 +1,7 @@
 import type { Locator } from "@playwright/test";
 import type { Structure } from "../../src/micro/world";
 import { test, expect } from "./fixtures";
-import { endTurn, openFarmUpgrades } from "./helpers";
+import { revealFarmShortcuts, endTurn, openFarmUpgrades } from "./helpers";
 import { openPlot } from "./crisis-helpers";
 import { closeActions, openCell, readFarm, setFarm } from "./context-helpers";
 import { join } from "node:path";
@@ -141,6 +141,7 @@ for (const viewport of [
       };
       const shop = async () => {
         await closeActions(page);
+        await revealFarmShortcuts(page);
         await page.locator("#open-inventory").tap();
         await page.locator("#open-seed-shop").tap();
         await expect(page.locator("#service-title")).toHaveText("Seed shop");
@@ -268,6 +269,7 @@ for (const viewport of [
       await page.goto("/?instance=validation-golden-tomato");
       const shop = async () => {
         await closeActions(page);
+        await revealFarmShortcuts(page);
         await page.locator("#open-inventory").tap();
         await page.locator("#open-seed-shop").tap();
         await expect(page.locator("#service-title")).toHaveText("Seed shop");

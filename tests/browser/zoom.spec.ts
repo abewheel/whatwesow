@@ -164,7 +164,7 @@ test("native pinch zoom preserves the farm without activating cells", async ({
       type: "touchEnd",
       touchPoints: [],
     });
-    await expect(page.locator("#zoom-level")).toHaveText("180%");
+    await expect(page.locator("#zoom-level")).toHaveText("135%");
     await expect(page.locator("#season")).toContainText("300 coins");
     expect(await page.evaluate(() => visualViewport!.scale)).toBe(1);
     await context.close();

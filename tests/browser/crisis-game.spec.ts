@@ -257,7 +257,7 @@ test("a deal waits through a reload, and taking it sells land to the county", as
 }) => {
   test.setTimeout(90000);
   const errors = await begin(page, "deal", "crisis-3");
-  await expect(page.locator("#farm-summary")).toContainText("9 plots");
+  await expect(page.locator("[data-plot]")).toHaveCount(9);
   const dialog = await callCouncil(page);
   await expect(dialog.locator("h2")).toHaveText(
     "Crisis 3 of 8: Land for a dam",
@@ -288,7 +288,7 @@ test("a deal waits through a reload, and taking it sells land to the county", as
   await shot(page, "ui-deal-desktop");
   await back.click();
   await expect(dialog).toBeHidden();
-  await expect(page.locator("#farm-summary")).toContainText("5 plots");
+  await expect(page.locator("[data-plot]")).toHaveCount(5);
   await expect(page.locator("canvas")).toHaveAttribute("data-scene-taken", "4");
   await visitBuilding(page, "home");
   await expect(page.locator("#next-season")).toBeEnabled();

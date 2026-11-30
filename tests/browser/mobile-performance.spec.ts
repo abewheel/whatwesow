@@ -12,6 +12,12 @@ for (const viewport of [
     }) => {
       await page.goto(`/?instance=validation-zoom-cost-${viewport.width}`);
       await page.locator("#begin-farm").tap();
+      await expect(page.locator("#zoom-level")).toHaveText("75%");
+      const initialTile = (await page
+        .locator('[data-cell="16,16"]')
+        .boundingBox())!;
+      expect(initialTile.width).toBeCloseTo(48);
+      expect(initialTile.height).toBeCloseTo(24);
       const result = await page.locator("#farm").evaluate(async (farm) => {
         let writes = 0;
         const observer = new MutationObserver((entries) => {

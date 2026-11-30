@@ -1,7 +1,7 @@
 import content from "../../crisis-layer/content.json" with { type: "json" };
 import { expect, type Page } from "./fixtures";
 import { closeActions } from "./context-helpers";
-import { buySeeds, visitBuilding } from "./helpers";
+import { revealFarmShortcuts, buySeeds, visitBuilding } from "./helpers";
 import { homesteadState, type GameState } from "../../src/game/state";
 import { seasons, type CrisisRecord } from "../../src/macro/state";
 import { crops, type CropId, type Plot } from "../../src/micro/state";
@@ -143,6 +143,7 @@ export async function seedPrices(page: Page, plot: number) {
     );
   }
   await closeActions(page);
+  await revealFarmShortcuts(page);
   await page.locator("#open-inventory").click();
   await page.locator("#open-seed-shop").click();
   await expect(page.locator("#service-panel")).toBeVisible();

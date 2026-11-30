@@ -118,7 +118,7 @@ for (const { preset, heading, speaker, deal, edit, check } of [
     deal: true,
     check: async (page: Page) => {
       // The county bought four edge plots, now under its reservoir.
-      await expect(page.locator("#farm-summary")).toContainText("5 plots");
+      await expect(page.locator("[data-plot]")).toHaveCount(5);
       await expect(page.locator("canvas")).toHaveAttribute(
         "data-scene-taken",
         "4",

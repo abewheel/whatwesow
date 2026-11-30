@@ -198,7 +198,7 @@ test("the county's set price brings the council office, its permits and the coun
     /^Passed: Take the land, pay half price\. The county took 6 plots: \+\d+ coins\.$/,
     "eminent-domain-40",
   );
-  await expect(page.locator("#farm-summary")).toContainText("3 plots");
+  await expect(page.locator("[data-plot]")).toHaveCount(3);
   await expect(canvas).toHaveAttribute("data-scene-taken", "6");
   // Permits: the council office stands on the farm, with this season's permit granted.
   await expect(office).toHaveCount(1);
