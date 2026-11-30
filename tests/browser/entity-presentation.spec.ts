@@ -72,5 +72,78 @@ for (const viewport of [
       }
       expect(errors).toEqual([]);
     });
+    test("canopies and fruit are selectable while covered ground targets keep their actions", async ({
+      page,
+    }) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      page.on("requestfailed", (request) => errors.push(request.url()));
+      await page.goto("/?instance=validation-tree-crown");
+      const state = await readFarm(page);
+      state.structures.push({
+        id: 2,
+        kind: "apple",
+        row: 19,
+        col: 16,
+        level: 1,
+        age: 12,
+      });
+      state.nextStructureId = 3;
+      await setFarm(page, state);
+      await page.getByText("Playtest tools", { exact: true }).click();
+      await page.evaluate(() => window.scrollTo(0, 0));
+      const tree = page.locator('[data-structure="2"]');
+      await expect(tree).toBeInViewport();
+      const base = (await tree.boundingBox())!;
+      const x = base.x + base.width / 2;
+      const y = base.y + base.height / 2 - 80;
+      if (viewport.width < 1000) await page.touchscreen.tap(x, y);
+      else await page.mouse.click(x, y);
+      await expect(page.locator("#service-title")).toHaveText("Apple tree");
+      await page.locator("#close-service").click();
+      const plot = page.locator('[data-plot="6"]');
+      if (viewport.width < 1000) await plot.tap();
+      else await plot.click();
+      await expect(page.locator("#service-title")).toHaveText(
+        "Plant this plot",
+      );
+      await page.locator("#close-service").click();
+      await page.getByText("Playtest tools", { exact: true }).click();
+      state.season = "winter";
+      state.structures[1].product = true;
+      await setFarm(page, state);
+      await page.getByText("Playtest tools", { exact: true }).click();
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await expect(tree).toHaveAttribute("aria-label", /ready to harvest/);
+      const winterBase = (await tree.boundingBox())!;
+      // This apple sits in a gap in the bare winter branches.
+      const fruitX = winterBase.x + winterBase.width / 2 - 7;
+      const fruitY = winterBase.y + winterBase.height / 2 - 93;
+      if (viewport.width < 1000) await page.touchscreen.tap(fruitX, fruitY);
+      else await page.mouse.click(fruitX, fruitY);
+      await expect(tree).not.toHaveAttribute("aria-label", /ready to harvest/);
+      await page.getByText("Playtest tools", { exact: true }).click();
+      state.season = "spring";
+      state.structures[1].product = false;
+      state.structures.push({
+        id: 3,
+        kind: "shed",
+        row: 15,
+        col: 12,
+        level: 1,
+      });
+      state.nextStructureId = 4;
+      await setFarm(page, state);
+      await page.getByText("Playtest tools", { exact: true }).click();
+      await page.evaluate(() => window.scrollTo(0, 0));
+      const shedTile = page.locator('[data-cell="16,13"]');
+      await expect(shedTile).toHaveAttribute("aria-label", /Seed storehouse/);
+      if (viewport.width < 1000) await shedTile.tap();
+      else await shedTile.click();
+      await expect(page.locator("#service-title")).toHaveText(
+        "Seed storehouse",
+      );
+      expect(errors).toEqual([]);
+    });
   });
 }

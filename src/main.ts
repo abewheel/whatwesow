@@ -2374,12 +2374,10 @@ viewport.addEventListener(
           !!(s.pendingConstruction || s.pendingUpgrade || s.pendingDemolition),
           distinctStructures[s.kind],
         );
-      const point = projectCell(s),
-        size = 64 * 1.08;
+      // A tree canopy can cover ground controls inside a neighboring footprint.
       return (
-        Math.abs(x - point.x) < size * 0.32 &&
-        y > point.y + 14 - size * 0.8 &&
-        y < point.y + 14
+        !groundButton?.hasAttribute("data-building") &&
+        scene.hitsTree({ x, y }, s.id)
       );
     });
     // Phaser paints larger depths last. Services are added after structures

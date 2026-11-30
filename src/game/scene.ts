@@ -39,7 +39,9 @@ import {
 import {
   treeFrames,
   productFrames,
-  productPositions,
+  treeProductPositions,
+  treeScales,
+  treeWidthRatio,
   treeFrame,
   treeStage,
 } from "./tree-sprites";
@@ -292,6 +294,27 @@ export class FarmScene extends Phaser.Scene {
         selectedFrame,
       ) > 32
     );
+  }
+  hitsTree(point: { x: number; y: number }, id: number) {
+    const view = this.treeViews.get(id);
+    if (!view) return false;
+    return view.list.some((sprite) => {
+      if (!(sprite instanceof Phaser.GameObjects.Image)) return false;
+      const source = sprite.frame;
+      const x =
+        (point.x - view.x - sprite.x) / sprite.displayWidth + sprite.originX;
+      const y =
+        (point.y - view.y - sprite.y) / sprite.displayHeight + sprite.originY;
+      if (x < 0 || x >= 1 || y < 0 || y >= 1) return false;
+      return (
+        this.textures.getPixelAlpha(
+          Math.floor(x * source.cutWidth),
+          Math.floor(y * source.cutHeight),
+          sprite.texture.key,
+          source.name,
+        ) > 32
+      );
+    });
   }
   hitsHive(
     point: { x: number; y: number },
@@ -767,12 +790,10 @@ export class FarmScene extends Phaser.Scene {
         (this.season === "winter" ? 2 : this.season === "fall" ? 1 : 0) * 3;
       const source = this.textures.getFrame(texture, frame);
       const point = projectCell(cell);
-      bounds = {
-        x: point.x - (source.cutWidth * 0.13) / 2,
-        y: point.y - source.cutHeight * 0.13,
-        width: source.cutWidth * 0.13,
-        height: source.cutHeight * 0.13,
-      };
+      const scale = treeScales[kind][0];
+      const width = source.cutWidth * scale * treeWidthRatio;
+      const height = source.cutHeight * scale;
+      bounds = { x: point.x - width / 2, y: point.y - height, width, height };
     } else {
       const art = buildingArtwork(lot, lot.frame);
       texture = "farm-states";
@@ -848,14 +869,14 @@ export class FarmScene extends Phaser.Scene {
       });
     const { x, y } = projectCell(tree);
     const kind = tree.kind as "apple" | "oak";
-    for (const [i, [dx, dy]] of productPositions[kind].entries()) {
+    for (const [i, [dx, dy]] of treeProductPositions[kind].entries()) {
       const fruit = this.add
-        .image(x + dx, y + dy, "tree-products", kind)
+        .image(x + dx * treeWidthRatio, y + dy, "tree-products", kind)
         .setDisplaySize(kind === "apple" ? 11 : 9, 13);
       this.harvestEffects?.add(fruit);
       this.tweens.add({
         targets: fruit,
-        x: x + dx * 1.5,
+        x: x + dx * treeWidthRatio * 1.5,
         y: y + 8,
         angle: i % 2 ? 75 : -75,
         duration: 380,
@@ -1181,8 +1202,8 @@ export class FarmScene extends Phaser.Scene {
         }
         if (isTree(s.kind)) {
           const { x, y } = location;
-          const kind = s.kind as "apple" | "oak";
-          const stage = treeStage(s);
+          const kind = s.kind;
+          const scale = treeScales[kind][treeStage(s)];
           const tree = this.add
             .container(x, y)
             .setDepth(y)
@@ -1190,7 +1211,7 @@ export class FarmScene extends Phaser.Scene {
           const crown = this.add
             .image(0, 0, `tree-${kind}`, treeFrame(s, this.season))
             .setOrigin(0.5, 1)
-            .setScale([0.13, 0.17, 0.18][stage]);
+            .setScale(scale * treeWidthRatio, scale);
           if (sealed) crown.setTint(sealedLook.tint);
           this.drawSpriteShadow(
             x - crown.displayWidth / 2,
@@ -1202,10 +1223,10 @@ export class FarmScene extends Phaser.Scene {
           );
           tree.add(crown);
           if (s.product)
-            for (const [dx, dy] of productPositions[kind])
+            for (const [dx, dy] of treeProductPositions[kind])
               tree.add(
                 this.add
-                  .image(dx, dy, "tree-products", kind)
+                  .image(dx * treeWidthRatio, dy, "tree-products", kind)
                   .setDisplaySize(kind === "apple" ? 11 : 9, 13),
               );
           this.treeViews.set(s.id, tree);

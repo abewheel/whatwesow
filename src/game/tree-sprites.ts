@@ -31,22 +31,29 @@ export const productFrames = {
   apple: [182, 179, 553, 670],
   oak: [905, 172, 501, 684],
 } as const;
-export const productPositions = {
+export const treeWidthRatio = 0.8;
+export const treeScales = {
+  apple: [0.15, 0.22, 0.27],
+  oak: [0.15, 0.24, 0.31],
+} as const;
+
+// Product offsets are relative to the base of the mature tree.
+export const treeProductPositions = {
   apple: [
-    [-22, -49],
-    [-6, -62],
-    [13, -50],
-    [24, -35],
-    [-13, -30],
-    [5, -39],
+    [-33, -74],
+    [-9, -93],
+    [20, -75],
+    [36, -53],
+    [-20, -45],
+    [8, -59],
   ],
   oak: [
-    [-25, -45],
-    [-10, -56],
-    [12, -48],
-    [27, -34],
-    [-9, -31],
-    [7, -37],
+    [-43, -78],
+    [-17, -96],
+    [21, -83],
+    [47, -59],
+    [-16, -53],
+    [12, -64],
   ],
 } as const;
 export function treeStage(tree: Structure) {
