@@ -118,8 +118,15 @@ for (const viewport of [
           `Soil level ${"soilLevel" in patch ? patch.soilLevel : initial.soilLevel}/3`,
         );
         const button = page.locator("#improve");
-        await expect(button.locator("strong")).toHaveText("Improve soil");
-        await expect(button).toContainText("+3 coins / harvest on all plots");
+        if (Object.keys(patch).length) {
+          await expect(button.locator("strong")).toHaveText("Improve soil");
+          await expect(button).toContainText("+3 coins / harvest on all plots");
+        } else {
+          await expect(button.locator(".soil-price, strong")).toHaveCount(0);
+          await expect(button).not.toContainText(
+            "+3 coins / harvest on all plots",
+          );
+        }
         const status = button.locator(".soil-status");
         if ("pendingSoilUpgrade" in patch)
           await expect(status).toHaveText("Underway · ready next season");

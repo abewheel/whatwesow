@@ -23,7 +23,6 @@ import {
   hasOpportunity,
   opportunities,
   upgradeRemaining,
-  totalHarvests,
 } from "./micro/progression";
 import { WORLD_CELLS } from "./contracts/world";
 import {
@@ -237,7 +236,6 @@ function openActions() {
   if (cell && inBounds(cell)) openContext(tileContext(cell));
 }
 
-let shopQuantity = "1";
 let shopPremium = false;
 const planTracks = {
   farm: ["home", "beehive", "shed", "well", "barn"],
@@ -428,7 +426,14 @@ function positionContext() {
     closeService();
     return;
   }
-  const width = Math.min(300, rightEdge - leftEdge);
+  const width = Math.min(
+    tileActions.querySelector(".shop-grid")
+      ? 360
+      : tileActions.querySelector(".plan-grid")
+        ? 320
+        : 300,
+    rightEdge - leftEdge,
+  );
   servicePanel.style.width = `${width}px`;
   const panelLimit = tileActions.querySelector(".seed-grid")
     ? bottomEdge - topEdge
@@ -477,6 +482,9 @@ window.addEventListener("resize", positionContext);
 window.addEventListener("scroll", positionContext, { passive: true });
 window.visualViewport?.addEventListener("scroll", positionContext);
 window.visualViewport?.addEventListener("resize", positionContext);
+const tileHeading = (art: Icon, title: string, trailing = "") =>
+  `<span class="tile-heading">${icon(art)}<strong>${title}</strong>${trailing}</span>`;
+
 function tileButton(
   label: string,
   action: () => void,
@@ -562,12 +570,6 @@ function deleteControl(
   );
   button.className = "delete-control";
   document.querySelector("#destructive-slot")!.append(button);
-}
-function progressionSummary() {
-  note(
-    `${totalHarvests(state)} crops harvested · ${state.harvests.corn} corn · ${state.plots.length} plots · Soil ${state.soilLevel}/3`,
-    "progression-counts",
-  );
 }
 function workPlot(cell: Cell, crop?: CropId, premiumSeed = false) {
   closeService();
@@ -893,7 +895,7 @@ function refreshContext() {
       false,
       "back-home",
       "home",
-      "Back to home",
+      tileHeading("home", "Back to home"),
     );
     note(
       `Soil level ${state.soilLevel}/3 · +${state.soilLevel * 3} coins per harvest on every plot.`,
@@ -902,6 +904,11 @@ function refreshContext() {
     const offer = `soil${state.soilLevel + 1}` as "soil1" | "soil2" | "soil3",
       available = state.soilLevel < 3 && hasOpportunity(state, offer),
       soilPrice = policyCost(soilCost(state), policy),
+      soilLocked =
+        !available &&
+        !state.pendingSoilUpgrade &&
+        state.soilLevel < 3 &&
+        !final,
       soilStatus = state.pendingSoilUpgrade
         ? "Underway · ready next season"
         : state.soilLevel === 3
@@ -914,7 +921,9 @@ function refreshContext() {
                 ? `Need ${soilPrice - state.coins} more coins`
                 : "Ready next season";
     tileButton(
-      `Improve soil · +3 coins per harvest on all plots · ${soilStatus}${!state.pendingSoilUpgrade && state.soilLevel < 3 ? ` · ${soilPrice} coins` : ""}`,
+      soilLocked
+        ? `Improve soil · Locked: ${soilStatus}`
+        : `Improve soil · +3 coins per harvest on all plots · ${soilStatus}${!state.pendingSoilUpgrade && state.soilLevel < 3 ? ` · ${soilPrice} coins` : ""}`,
       () => void act({ type: "improve" }),
       waiting ||
         !!state.pendingSoilUpgrade ||
@@ -923,12 +932,13 @@ function refreshContext() {
         state.coins < soilPrice,
       "improve",
       "improve",
-      `${icon("improve")}<strong>Improve soil</strong>${!state.pendingSoilUpgrade && state.soilLevel < 3 ? `<span class="resource soil-price${blockedMetric(state.coins < soilPrice)}">${icon("coin")}${soilPrice}</span>` : ""}<small>+3 coins / harvest on all plots</small><small class="soil-status${blockedMetric((!available && state.soilLevel < 3) || final || !!state.pendingSoilUpgrade || state.coins < soilPrice)}">${!available && state.soilLevel < 3 ? icon("locked") : final || state.pendingSoilUpgrade ? icon("duration") : ""}${soilStatus}</small>`,
+      soilLocked
+        ? `<small class="soil-status upgrade-requirement action-blocker">${icon("locked")}<span>${soilStatus}</span></small>`
+        : `${tileHeading("improve", "Improve soil")}${!state.pendingSoilUpgrade && state.soilLevel < 3 ? `<span class="resource soil-price${blockedMetric(state.coins < soilPrice)}">${icon("coin")}${soilPrice}</span>` : ""}<small>+3 coins / harvest on all plots</small><small class="soil-status${blockedMetric(final || !!state.pendingSoilUpgrade || state.coins < soilPrice)}">${final || state.pendingSoilUpgrade ? icon("duration") : ""}${soilStatus}</small>`,
     );
     const upcoming = document.createElement("section");
     upcoming.className = "upcoming-unlocks";
     upcoming.innerHTML = "<h3>Next unlocks</h3>";
-    progressionSummary();
     tileActions.append(upcoming);
     const nextPlans = Object.values(planTracks).flatMap((track) => {
       const next = track.find((kind) => planRequirement(kind));
@@ -980,10 +990,6 @@ function refreshContext() {
     if (state.owed)
       note(`Sales first repay ${state.owed} coins owed.`, "sale-debt-note");
     if (!policy.premiumSeed) shopPremium = false;
-    const controls = document.createElement("div");
-    controls.className = "shop-controls";
-    controls.innerHTML = `<label class="quantity-control"><span aria-hidden="true">${icon("seeds")} ×</span><input id="seed-quantity" type="number" min="1" max="999" step="1" inputmode="numeric" aria-label="Seed quantity" value="${shopQuantity}" /></label><span id="quantity-error" role="alert"></span>`;
-    tileActions.append(controls);
     if (policy.premiumSeed) {
       const qualities = document.createElement("div");
       qualities.className = "seed-qualities";
@@ -1009,46 +1015,43 @@ function refreshContext() {
         `Planting fee: ${policy.plantingFee} coins per plot, paid when planted.`,
       );
     const grid = document.createElement("div");
-    grid.className = "seed-grid";
+    grid.className = "seed-grid shop-grid";
     tileActions.append(grid);
     for (const id of Object.keys(crops) as CropId[]) {
-      const premium = shopPremium,
-        requirement = seedRequirement(id),
-        unit = seedQuote(state, id, policy, premium),
-        sale = previewSaleQuote(
-          { ...state, seasonSales: undefined },
-          id,
-          policy,
-          turn,
-          premium,
-        ),
-        quote = plantQuote(state, id, policy, turn, premium);
+      const premium = shopPremium;
+      const requirement = seedRequirement(id);
       if (requirement && id !== nextSeed) continue;
+      const unit = seedQuote(state, id, policy, premium);
+      const buttonId = `buy-${premium ? "premium-" : ""}${id}`;
+      const dataKey = premium ? "buyPremium" : "buySeed";
+      const name = `${premium ? "★ " : ""}${crops[id].name}`;
+      if (requirement) {
+        const button = tileButton(
+          `${name} · Locked: ${requirement}`,
+          () => {},
+          true,
+          buttonId,
+          "seeds",
+          `${tileHeading(id, name)}<span class="crop-rule shop-requirement action-blocker">${icon("locked")}<span>${requirement}</span></span>`,
+        );
+        button.dataset[dataKey] = id;
+        button.dataset.unitPrice = String(unit);
+        grid.append(button);
+        continue;
+      }
+      const sale = previewSaleQuote(
+        { ...state, seasonSales: undefined },
+        id,
+        policy,
+        turn,
+        premium,
+      );
+      const quote = plantQuote(state, id, policy, turn, premium);
       const rule =
         quote.blocked ??
         (quote.reasons.length
           ? `${quote.reasons.map(sentence).join(" ")}${quote.fine ? ` Planting anyway costs a ${quote.fine}-coin fine.` : ""}`
           : "");
-      const button = tileButton(
-        `Buy ${premium ? "Premium " : ""}${crops[id].name} seeds`,
-        () => {
-          const quantity = Number(shopQuantity);
-          if (!Number.isInteger(quantity) || quantity < 1 || quantity > 999)
-            return;
-          void act({
-            type: "buySeeds",
-            crop: id,
-            quantity,
-            ...(premium ? { premium: true as const } : {}),
-          });
-        },
-        false,
-        `buy-${premium ? "premium-" : ""}${id}`,
-        "seeds",
-      );
-      if (premium) button.dataset.buyPremium = id;
-      else button.dataset.buySeed = id;
-      button.dataset.unitPrice = String(unit);
       const drySale = previewSaleQuote(
         { ...state, seasonSales: undefined },
         id,
@@ -1063,56 +1066,32 @@ function refreshContext() {
         ? `<span class="resource">${icon("harvestValue")}${sale.value}</span>`
         : !droughtLeft
           ? `<span class="resource">${icon("harvestValue")}${icon("water")}${sale.value}</span>`
-          : `<span class="seed-sale-range" data-dry="${drySale.value}" data-wet="${sale.value}" role="img" aria-label="Harvest at current prices: ${earnings(drySale)} if dried during growth; ${earnings(sale)} without drought damage"><span>${icon("dryWater")}${drySale.value}</span><span aria-hidden="true">–</span><span>${icon("water")}${sale.value}</span>${icon("coin")}</span>`;
-      button.dataset.saleDescription = !crops[id].thirsty
+          : `<span class="seed-sale-range" data-dry="${drySale.value}" data-wet="${sale.value}" role="img" aria-label="Harvest at current prices: ${earnings(drySale)} if dried during growth; ${earnings(sale)} without drought damage"><span>${icon("dryWater")}${drySale.value}</span><span aria-hidden="true">–</span><span>${icon("water")}${sale.value}</span>${icon("harvestValue")}</span>`;
+      const saleDescription = !crops[id].thirsty
         ? earnings(sale)
         : !droughtLeft
           ? `${earnings(sale)} · Thirsty`
           : `${earnings(sale)} without drought damage, ${earnings(drySale)} dry, at current prices`;
-      button.innerHTML = `${icon(id)}<strong>${premium ? "★ " : ""}${crops[id].name}</strong><span class="shop-price"></span><span class="seed-stock">${icon("seeds")}${premium ? state.premiumSeeds[id] : state.seeds[id]}</span><span class="control-detail"><span class="resource${blockedMetric(final)}">${icon("duration")}${growthSeasons(state, id, policy)}</span> ${crops[id].plantingSeasons.map((season) => icon(season === "summer" ? "sun" : season)).join("")} ${saleRange}${sale.tax ? `<small>−${sale.tax} tax</small>` : ""}${sale.held ? "<small>Next season</small>" : ""}${sale.overQuota ? "<small>Sales limit</small>" : ""}</span>${rule ? `<span class="crop-rule">${rule}</span>` : ""}${requirement ? `<span class="crop-rule action-blocker">${icon("locked")}${requirement}</span>` : ""}`;
+      const held = premium ? state.premiumSeeds[id] : state.seeds[id];
+      const label = `Buy ${premium ? "Premium " : ""}${crops[id].name} seeds · ${unit} coins · 1 seed · ${held} held · harvest ${saleDescription}${policy.plantingFee ? ` · planting includes a ${policy.plantingFee}-coin fee paid per plot` : ""}`;
+      const button = tileButton(
+        label,
+        () =>
+          void act({
+            type: "buySeeds",
+            crop: id,
+            quantity: 1,
+            ...(premium ? { premium: true as const } : {}),
+          }),
+        waiting || final || state.coins < unit,
+        buttonId,
+        "seeds",
+        `${tileHeading(id, name, `<span class="shop-held${held > 9999 ? " shop-held-wide" : ""}">(${held})</span>`)}<span class="shop-prices"><span class="shop-price resource${blockedMetric(state.coins < unit)}">${icon("coin")}${unit}</span>${saleRange}</span><span class="shop-timing"><span class="resource${blockedMetric(final)}">${icon("duration")}${growthSeasons(state, id, policy)}</span><span class="shop-seasons">${crops[id].plantingSeasons.map((season) => icon(season === "summer" ? "sun" : season)).join("")}</span></span>${sale.tax || sale.held || sale.overQuota ? `<span class="shop-sale-notes">${sale.tax ? `<small>−${sale.tax} tax</small>` : ""}${sale.held ? "<small>Next season</small>" : ""}${sale.overQuota ? "<small>Sales limit</small>" : ""}</span>` : ""}${rule ? `<span class="crop-rule">${rule}</span>` : ""}`,
+      );
+      button.dataset[dataKey] = id;
+      button.dataset.unitPrice = String(unit);
       grid.append(button);
     }
-    const update = () => {
-      const count = Number(shopQuantity),
-        valid =
-          shopQuantity.trim() !== "" &&
-          Number.isInteger(count) &&
-          count >= 1 &&
-          count <= 999;
-      controls
-        .querySelector<HTMLInputElement>("input")!
-        .setAttribute("aria-invalid", String(!valid));
-      controls.querySelector("#quantity-error")!.textContent = valid
-        ? ""
-        : "Use 1–999 seeds.";
-      for (const button of grid.querySelectorAll<HTMLButtonElement>("button")) {
-        const id = (button.dataset.buySeed ??
-            button.dataset.buyPremium) as CropId,
-          cost = Number(button.dataset.unitPrice) * count,
-          requirement = seedRequirement(id);
-        button.disabled =
-          waiting || !valid || !!requirement || final || state.coins < cost;
-        button.querySelector(".shop-price")!.innerHTML =
-          `${icon("coin")}${valid ? cost : "?"}`;
-        button
-          .querySelector(".shop-price")!
-          .classList.toggle("action-blocker", valid && state.coins < cost);
-        button.setAttribute(
-          "aria-label",
-          requirement
-            ? `${crops[id].name}: ${requirement}`
-            : `Buy ${shopPremium ? "Premium " : ""}${crops[id].name} seeds · ${valid ? cost : "?"} coins · ${valid ? count : "?"} seeds · harvest ${button.dataset.saleDescription}${policy.plantingFee ? ` · planting includes a ${policy.plantingFee}-coin fee paid per plot` : ""}`,
-        );
-      }
-    };
-    controls
-      .querySelector<HTMLInputElement>("input")!
-      .addEventListener("input", (event) => {
-        shopQuantity = (event.target as HTMLInputElement).value;
-        update();
-        positionContext();
-      });
-    update();
   } else if (target.type === "building") {
     if (!building) {
       closeService();
@@ -1166,8 +1145,26 @@ function refreshContext() {
     }
     if (item.levels > 1) {
       const nextLevel = building.level + 1;
+      const fullyUpgraded = building.level === item.levels;
+      const lockReasons = [
+        yearLocked ? `Available in year ${year}` : "",
+        remaining
+          ? `Harvest ${remaining} more ${building.kind === "mill" ? "corn crops" : "crops"}`
+          : "",
+        policy.frozenUpgrades ? "Upgrades frozen by the council" : "",
+        policy.blockedBuildings?.includes(building.kind)
+          ? "Not allowed by the council"
+          : "",
+      ]
+        .filter(Boolean)
+        .join(" · ");
       const nextBonus = cropBuildingBonus(building.kind, nextLevel, "corn");
-      if (nextLevel <= item.levels) {
+      if (
+        !buildingInactive &&
+        !final &&
+        !lockReasons &&
+        nextLevel <= item.levels
+      ) {
         if (building.kind === "market")
           note(
             `${buildingIncome("market", nextLevel)} coins each season at level ${nextLevel}`,
@@ -1185,30 +1182,38 @@ function refreshContext() {
           ? `Under construction · ${readyIn(building.wait)}`
           : building.pendingUpgrade
             ? `Upgrade underway · ${readyIn(building.wait)}`
-            : building.level === item.levels
+            : fullyUpgraded
               ? "Fully upgraded"
-              : `${isTree(building.kind) ? "Improve tree care" : "Upgrade"} · ${cost} coins${yearLocked ? ` · Available in year ${year}` : ""}${remaining ? ` · Harvest ${remaining} more ${building.kind === "mill" ? "corn crops" : "crops"}` : ""}`;
+              : final
+                ? "Upgrade · No next season"
+                : lockReasons
+                  ? `Upgrade · Locked: ${lockReasons}`
+                  : `${isTree(building.kind) ? "Improve tree care" : "Upgrade"} · ${cost} coins`;
       tileButton(
         label,
         () => void act({ type: "upgrade", id: building.id }),
         waiting ||
           pending ||
           final ||
-          building.level === item.levels ||
-          yearLocked ||
-          remaining > 0 ||
-          state.coins < cost ||
-          policy.frozenUpgrades === true ||
-          policy.blockedBuildings?.includes(building.kind) === true,
+          fullyUpgraded ||
+          !!lockReasons ||
+          state.coins < cost,
         "upgrade-building",
         "improve",
         buildingInactive
-          ? `${icon("improve")}${isTree(building.kind) ? "Improve tree care" : "Upgrade"}`
+          ? tileHeading(
+              "improve",
+              isTree(building.kind) ? "Improve tree care" : "Upgrade",
+            )
           : building.pendingUpgrade
             ? `<span class="action-blocker">${icon("duration")}1</span>`
-            : building.level === item.levels
+            : fullyUpgraded
               ? "Fully upgraded"
-              : `${icon("improve")}<span class="resource${blockedMetric(state.coins < cost)}">${icon("coin")}${cost}</span>${yearLocked ? `<small class="action-blocker">${icon("locked")}Year ${year}</small>` : ""}${remaining ? `<small class="action-blocker">${icon("locked")}${icon("harvest")}${remaining} ${building.kind === "mill" ? "corn crops" : "crops"}</small>` : ""}${final ? `<small class="action-blocker">${icon("duration")}No next season</small>` : ""}${policy.frozenUpgrades ? `<small class="action-blocker">${icon("locked")}Upgrades frozen</small>` : ""}${policy.blockedBuildings?.includes(building.kind) ? `<small class="action-blocker">${icon("locked")}Not allowed by the council</small>` : ""}`,
+              : final
+                ? `<small class="upgrade-requirement action-blocker">${icon("duration")}<span>No next season</span></small>`
+                : lockReasons
+                  ? `<small class="upgrade-requirement action-blocker">${icon("locked")}<span>${lockReasons}</span></small>`
+                  : `${icon("improve")}<span class="resource${blockedMetric(state.coins < cost)}">${icon("coin")}${cost}</span>`,
       );
     }
     deleteControl(
@@ -1489,7 +1494,7 @@ function refreshContext() {
       if (planCategory === "farm") {
         const cost = policyCost(PLOT_COST, policy);
         const button = tileButton(
-          `Prepare crop plot · ${cost} coins`,
+          `Prepare crop plot · ${cost} coins · Ready immediately`,
           () => void act({ type: "expand", cell }),
           waiting ||
             final ||
@@ -1498,7 +1503,7 @@ function refreshContext() {
             !canPlace(state, cell, 1, 1, policy),
           "expand",
           "expand",
-          `${icon("expand")}<strong>Crop plot</strong><span class="plan-cost${blockedMetric(state.coins < cost)}">${icon("coin")}${cost}</span><span class="plan-duration${blockedMetric(final)}">${final ? icon("duration") : ""}Ready now</span>`,
+          `${tileHeading("expand", "Crop plot")}<span class="plan-cost${blockedMetric(state.coins < cost)}">${icon("coin")}${cost}</span><span class="plan-duration${blockedMetric(final)}">${icon("duration")}0</span>`,
         );
         grid.append(button);
       }
@@ -1521,7 +1526,9 @@ function refreshContext() {
             ? " · No more allowed by the council"
             : "";
         const button = tileButton(
-          `${item.name} · ${cost} coins · ${accessibleBenefit(kind)} · ${readyIn(delay)}${!available ? ` · Locked: ${requirement}` : ""}${rule}`,
+          available
+            ? `${item.name} · ${cost} coins · ${accessibleBenefit(kind)} · ${readyIn(delay)}${rule}`
+            : `${item.name} · Locked: ${requirement}`,
           () => beginPlacement(kind, cell),
           !available ||
             waiting ||
@@ -1534,7 +1541,15 @@ function refreshContext() {
         );
         button.dataset.build = kind;
         button.dataset.locked = String(!available);
-        button.innerHTML = `${icon(isTree(kind) ? "sprout" : isAnimal(kind) ? "harvest" : "build")}<strong>${item.name}</strong><span class="plan-cost${blockedMetric(state.coins < cost)}">${icon("coin")}${cost}</span><span class="plan-duration${blockedMetric(final)}">${icon("duration")}${delay + 1}</span>${benefitMarkup(kind)}${harvestPrice(kind)}${!available ? `<small class="plan-requirement action-blocker">${icon("locked")}<span>${requirement}</span></small>` : ""}${rule ? `<small class="plan-rule action-blocker">${icon("locked")}<span>${rule.slice(3)}</span></small>` : ""}`;
+        const details = available
+          ? `<span class="plan-cost${blockedMetric(state.coins < cost)}">${icon("coin")}${cost}</span>${harvestPrice(kind)}<span class="plan-duration${blockedMetric(final)}">${icon("duration")}${delay + 1}</span>${benefitMarkup(kind)}${rule ? `<small class="plan-rule action-blocker">${icon("locked")}<span>${rule.slice(3)}</span></small>` : ""}`
+          : `<small class="plan-requirement action-blocker">${icon("locked")}<span>${requirement}</span></small>`;
+        const art = isTree(kind)
+          ? "sprout"
+          : isAnimal(kind)
+            ? "harvest"
+            : "build";
+        button.innerHTML = `${tileHeading(art, item.name)}${details}`;
         grid.append(button);
       }
     }
@@ -1551,7 +1566,7 @@ function refreshContext() {
         false,
         "farm-upgrades",
         "improve",
-        `${icon("improve")}Farm upgrades`,
+        tileHeading("improve", "Farm upgrades"),
       );
       tileButton(
         "Order seeds",
@@ -1559,7 +1574,7 @@ function refreshContext() {
         false,
         undefined,
         "seeds",
-        "Order seeds",
+        tileHeading("seeds", "Order seeds"),
       );
     }
     const button = tileButton(
@@ -1587,7 +1602,10 @@ function refreshContext() {
       waiting || final || buildingInactive,
       "next-season",
       "duration",
-      `${icon("duration")}<span>${final ? "Final season" : "End turn"} · ${rules().turn}/160</span>`,
+      tileHeading(
+        "duration",
+        `${final ? "Final season" : "End turn"} · ${rules().turn}/160`,
+      ),
     );
     const waterFee = water.atCost && !water.sold ? water.thirsty : 0;
     if (!final && (water.drying || water.withering || waterFee)) {

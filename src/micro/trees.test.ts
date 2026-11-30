@@ -7,7 +7,7 @@ import { completeUpgrades, actOnFarm } from "./rules";
 import { seasonTrees } from "./world";
 it.each([
   ["apple", 12, 24],
-  ["oak", 40, 8],
+  ["oak", 20, 16],
 ] as const)(
   "grows %s by seasons and harvests once each fall",
   (kind, maturity, value) => {

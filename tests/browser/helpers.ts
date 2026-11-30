@@ -109,9 +109,14 @@ export async function buySeeds(
     `[data-seed-quality="${premium ? "premium" : "regular"}"]`,
   );
   if (premium || (await quality.count())) await quality.click();
-  await page.locator("#seed-quantity").fill(String(quantity));
-  await page
-    .locator(`[data-buy-${premium ? "premium" : "seed"}="${crop}"]`)
-    .click();
+  const tile = page.locator(
+    `[data-buy-${premium ? "premium" : "seed"}="${crop}"]`,
+  );
+  const held = tile.locator(".shop-held");
+  const before = Number((await held.innerText()).slice(1, -1));
+  for (let count = 1; count <= quantity; count++) {
+    await tile.click();
+    await expect(held).toHaveText(`(${before + count})`);
+  }
   await page.locator("#close-service").click();
 }

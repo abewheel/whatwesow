@@ -294,7 +294,7 @@ export function fruitQuote(
   policy: FarmPolicy = {},
   turn = 1,
 ): SaleQuote {
-  const base = (tree.kind === "apple" ? 24 : 8) * tree.level;
+  const base = (tree.kind === "apple" ? 24 : 16) * tree.level;
   return { ...priceSale(state, tree.kind, base, policy, turn), held: false };
 }
 /** Eggs, milk, wool and wooden-hive honey sell through the same chain as fruit. */

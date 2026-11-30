@@ -1522,6 +1522,9 @@ button.crisis-card {
   gap: 10px;
   padding: 24px;
 }
+.season-transition-covered .season-transition-emblem > .pixel-icon {
+  opacity: 0;
+}
 .season-transition-card .pixel-icon {
   width: 48px;
   height: 48px;
@@ -1632,6 +1635,10 @@ button.crisis-card {
   }
 }
 
+#tile-actions {
+  --tile-title-size: 14px;
+  --tile-title-gap: 7px;
+}
 #tile-actions button {
   display: block;
   width: 100%;
@@ -1820,8 +1827,7 @@ button.crisis-card {
   font-size: 13px;
   font-weight: 500;
 }
-#tile-actions .seed-grid button > .pixel-icon,
-#tile-actions .plan-grid button > .pixel-icon {
+#tile-actions .seed-grid button > .pixel-icon {
   width: 26px;
   height: 26px;
 }
@@ -1851,40 +1857,6 @@ button.crisis-card {
   width: 12px;
   height: 12px;
 }
-.shop-price,
-.seed-stock {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-}
-.seed-stock {
-  font-size: 12px;
-}
-.seed-stock .pixel-icon,
-.shop-price .pixel-icon {
-  width: 18px;
-  height: 18px;
-}
-.quantity-control {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-  margin-bottom: 6px;
-}
-.quantity-control > span:first-child {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-#seed-quantity {
-  width: 80px;
-  min-height: 44px;
-}
-#quantity-error {
-  font-size: 12px;
-  color: #923d28;
-}
 .plan-categories {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1895,14 +1867,18 @@ button.crisis-card {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   text-align: center;
-  font-size: 10px;
-  padding: 3px;
-  gap: 2px;
+  font-size: var(--tile-title-size);
+  font-weight: 500;
+  line-height: 1.2;
+  min-width: 0;
+  padding: 6px 1px;
+  gap: var(--tile-title-gap);
 }
 .plan-categories .pixel-icon {
-  width: 22px;
-  height: 22px;
+  width: 23px;
+  height: 23px;
 }
 .plan-categories [aria-pressed="true"] {
   outline: 2px solid #42643a;
@@ -1956,9 +1932,6 @@ button.crisis-card {
   #tile-actions .seed-grid strong {
     font-size: 11px;
   }
-  .seed-stock {
-    display: none;
-  }
 }
 #tile-actions .seed-grid button {
   display: grid;
@@ -1982,13 +1955,82 @@ button.crisis-card {
   grid-column: 1/-1;
   grid-row: 3;
 }
-#tile-actions .seed-grid .shop-price {
-  grid-column: 1;
-  grid-row: 2;
+#tile-actions .shop-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
 }
-#tile-actions .seed-grid .seed-stock {
-  grid-column: 2;
+#tile-actions .shop-grid button {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  justify-items: stretch;
+  gap: 6px;
+  padding: 8px 6px;
+}
+#tile-actions .tile-heading {
+  display: grid;
+  grid-template-columns: 23px minmax(0, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
+  align-items: center;
+  gap: var(--tile-title-gap);
+  min-height: 30px;
+  text-align: left;
+}
+#tile-actions button .tile-heading strong {
+  font-size: var(--tile-title-size);
+  font-weight: 500;
+  line-height: 1.2;
+}
+.tile-heading > .pixel-icon {
+  width: 23px;
+  height: 23px;
+}
+.shop-grid .tile-heading strong {
+  overflow-wrap: anywhere;
+}
+.shop-held {
+  grid-column: 3;
+  grid-row: 1;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.shop-held-wide {
+  grid-column: 1 / -1;
   grid-row: 2;
+  justify-self: end;
+  overflow-wrap: anywhere;
+}
+#tile-actions .shop-prices,
+#tile-actions .shop-timing {
+  display: grid;
+  grid-template-columns: clamp(34px, 28%, 46px) minmax(0, 1fr);
+  column-gap: 2px;
+  justify-items: start;
+  align-items: center;
+  width: 100%;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+#tile-actions
+  .shop-grid
+  button:not(:has(.seed-sale-range))
+  :is(.shop-prices, .shop-timing) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-items: center;
+}
+.shop-seasons,
+.shop-sale-notes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.shop-sale-notes {
+  justify-content: center;
+}
+.shop-timing .pixel-icon {
+  width: 16px;
+  height: 16px;
 }
 @media (max-height: 500px) {
   #tile-actions .seed-grid strong {
@@ -2027,18 +2069,10 @@ button.crisis-card {
 /* Soil improvement explains its benefit and every locked state above the footer. */
 #tile-actions > #improve {
   display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   width: 100%;
-  gap: 4px 6px;
+  gap: 4px var(--tile-title-gap);
   padding: 8px;
-}
-#tile-actions > #improve > .pixel-icon {
-  width: 24px;
-  height: 24px;
-}
-#tile-actions > #improve strong {
-  font-size: 14px;
-  font-weight: 500;
 }
 #tile-actions > #improve small {
   grid-column: 1 / -1;
@@ -2137,12 +2171,6 @@ button.crisis-card {
 .seed-qualities [aria-pressed="true"] {
   outline: 2px solid #42643a;
   outline-offset: -4px;
-}
-.shop-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 5px;
 }
 #tile-actions .crop-rule {
   grid-column: 1/-1;
@@ -2291,24 +2319,26 @@ button.crisis-card {
   }
 }
 
-/* Plans use fixed rows so prices and build times stay together at every width. */
+/* Keep plan prices and build times together below the title. */
 #tile-actions .plan-grid button {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: 28px minmax(32px, auto) 24px 1fr;
+  grid-template-rows: minmax(30px, auto);
+  grid-auto-rows: min-content;
+  align-content: start;
   align-items: center;
   justify-items: center;
-  gap: 3px;
+  gap: 6px;
+  padding: 8px 4px;
 }
-#tile-actions .plan-grid button > .pixel-icon,
-#tile-actions .plan-grid strong,
+#tile-actions .plan-grid .tile-heading,
 #tile-actions .plan-grid .plan-benefit,
 #tile-actions .plan-grid .plan-rule {
   grid-column: 1 / -1;
 }
-#tile-actions .plan-grid strong {
-  align-self: center;
-  line-height: 1.15;
+#tile-actions .plan-grid .tile-heading {
+  justify-self: stretch;
+  overflow-wrap: anywhere;
 }
 .plan-cost,
 .plan-duration {
@@ -2606,9 +2636,6 @@ button.crisis-card {
 .upcoming-unlocks small {
   color: #5d6541;
 }
-#progression-counts {
-  font-size: 12px;
-}
 
 /* Water condition stays beside its season or harvest value, without a prose key. */
 #weather-status {
@@ -2639,15 +2666,38 @@ button.crisis-card {
   justify-content: center;
   gap: 3px;
 }
-#tile-actions .seed-sale-range {
-  flex-basis: 100%;
-  padding-top: 3px;
-  border-top: 1px solid #c9b68b;
-  font-variant-numeric: tabular-nums;
+#tile-actions .seed-sale-range,
+.seed-sale-range > span {
+  gap: 2px;
+  font-size: 11px;
 }
-#tile-actions .seed-sale-range > .pixel-icon {
-  width: 14px;
-  height: 14px;
+#tile-actions .seed-sale-range > span > .pixel-icon {
+  width: 13px;
+  height: 13px;
+}
+#tile-actions .shop-prices .pixel-icon {
+  width: 16px;
+  height: 16px;
+}
+#tile-actions .shop-prices .harvest-value-icon {
+  width: 16px;
+  height: 16px;
+  flex-basis: 16px;
+}
+#tile-actions .shop-prices .harvest-value-icon > .pixel-icon:last-child {
+  width: 9px;
+  height: 9px;
+}
+@media (max-width: 380px) {
+  #tile-actions .seed-sale-range,
+  .seed-sale-range > span {
+    gap: 1px;
+    font-size: 10px;
+  }
+  #tile-actions .seed-sale-range > span > .pixel-icon {
+    width: 11px;
+    height: 11px;
+  }
 }
 .crop-water-status,
 #water-transition {
@@ -2691,10 +2741,6 @@ button.crisis-card {
   #weather-status .pixel-icon {
     width: 22px;
     height: 22px;
-  }
-  #tile-actions .seed-sale-range {
-    gap: 2px;
-    font-size: 11px;
   }
 }
 
@@ -2766,11 +2812,8 @@ button.crisis-card {
 #tile-actions button:disabled:has(.action-blocker) {
   filter: none;
 }
-#tile-actions .plan-grid .plan-requirement,
-#tile-actions .plan-grid .harvest-price {
-  grid-column: 1 / -1;
-}
 #tile-actions .plan-grid .plan-requirement {
+  grid-column: 1 / -1;
   justify-self: stretch;
   text-align: left;
 }
@@ -2778,6 +2821,8 @@ button.crisis-card {
 /* Keep lock artwork separate from a naturally wrapping requirement. */
 #tile-actions .plan-grid .plan-requirement,
 #tile-actions .plan-grid .plan-rule,
+#tile-actions .shop-grid .shop-requirement,
+#tile-actions .upgrade-requirement,
 .upcoming-unlocks .action-blocker {
   display: grid;
   grid-template-columns: 24px minmax(0, 1fr);
@@ -2786,8 +2831,22 @@ button.crisis-card {
   text-align: left;
   line-height: 1.3;
 }
+#tile-actions .plan-grid .harvest-price,
 #tile-actions .plan-grid .tree-maturity {
-  grid-column: 1 / -1;
+  font-size: 12px;
+}
+#tile-actions .plan-grid .harvest-value-icon {
+  width: 20px;
+  height: 20px;
+  flex-basis: 20px;
+}
+#tile-actions .plan-grid .harvest-value-icon > .pixel-icon:first-child {
+  width: 20px;
+  height: 20px;
+}
+#tile-actions .plan-grid .harvest-value-icon > .pixel-icon:last-child {
+  width: 10px;
+  height: 10px;
 }
 .tree-maturity {
   display: inline-flex;

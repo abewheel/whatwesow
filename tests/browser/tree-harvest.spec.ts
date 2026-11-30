@@ -65,14 +65,14 @@ test("harvest rewards animate from the tile, count up, and stay correct across r
     /ready to harvest/,
   );
   await page.locator('[data-plot="0"]').click();
-  await expect(page.locator("#season .sr-only")).toContainText("141 coins");
+  await expect(page.locator("#season .sr-only")).toContainText("149 coins");
   await buySeeds(page, "turnip");
   await page.locator('[data-plot="0"]').click();
   await choosePlotWork(page);
-  await expect(page.locator("#coin-count")).toHaveText("137");
+  await expect(page.locator("#coin-count")).toHaveText("145");
   await expect(page.locator(".harvest-feedback")).toHaveCount(0);
   await page.reload();
-  await expect(page.locator("#coin-count")).toHaveText("137");
+  await expect(page.locator("#coin-count")).toHaveText("145");
   for (const id of [2, 3])
     await expect(page.locator(`[data-structure="${id}"]`)).not.toHaveAttribute(
       "aria-label",

@@ -53,7 +53,7 @@ test("shop can stock out-of-season seeds while plots only allow seasonal plantin
   expect((await readFarm(page)).seeds.tomato).toBe(0);
 });
 
-test("shop disables unaffordable seed purchases and rejects invalid quantities visibly", async ({
+test("shop disables unaffordable seed purchases and shows the held count", async ({
   page,
 }) => {
   await page.goto("/?instance=validation-seed-invalid");
@@ -66,18 +66,22 @@ test("shop disables unaffordable seed purchases and rejects invalid quantities v
   await closeActions(page);
   await page.locator("#open-inventory").click();
   await page.locator("#open-seed-shop").click();
-  await expect(page.locator('[data-buy-seed="corn"] .crop-rule')).toHaveText(
+  const corn = page.locator('[data-buy-seed="corn"]');
+  await expect(corn.locator(".shop-requirement")).toHaveText(
     "Harvest a turnip and a carrot",
   );
-  await expect(page.locator('[data-buy-seed="corn"] .crop-rule')).toBeVisible();
-  await expect(page.locator('[data-buy-seed="turnip"]')).toBeDisabled();
-  await page.locator("#seed-quantity").fill("0");
-  await expect(page.locator('[data-buy-seed="turnip"]')).toBeDisabled();
-  await expect(page.locator("#seed-quantity")).toHaveAttribute(
-    "aria-invalid",
-    "true",
+  await expect(corn.locator(".shop-requirement .pixel-icon")).toHaveCSS(
+    "background-image",
+    /locked.svg/,
   );
-  await expect(page.locator("#quantity-error")).toContainText("1–999");
+  await expect(
+    corn.locator(".shop-held, .shop-prices, .shop-timing"),
+  ).toHaveCount(0);
+  await expect(page.locator('[data-buy-seed="turnip"]')).toBeDisabled();
+  await expect(page.locator('[data-buy-seed="turnip"] .shop-held')).toHaveText(
+    "(0)",
+  );
+  await expect(page.locator("#tile-actions input")).toHaveCount(0);
   expect((await readFarm(page)).seeds.turnip).toBe(0);
 });
 
@@ -139,11 +143,6 @@ test("I toggles inventory while form inputs keep their keystrokes", async ({
   await expect(page.locator("#service-panel")).toBeHidden();
   await page.keyboard.press("i");
   await expect(page.locator("#service-title")).toHaveText("Inventory");
-  await page.locator("#open-seed-shop").click();
-  const quantity = page.locator("#seed-quantity");
-  await quantity.focus();
-  await page.keyboard.press("e");
-  await expect(page.locator("#seed-quantity")).toBeVisible();
   await page.locator("#close-service").click();
   await page.getByLabel("Game state JSON").focus();
   await page.keyboard.press("i");

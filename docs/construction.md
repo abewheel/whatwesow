@@ -24,7 +24,7 @@ Definitions live in `src/micro/world.ts`. Each new building or tree costs its li
 | Dairy barn      | Year 3, 24 harvests                             | 750       | 5 × 5     | Collect milk for 75 coins per level each season       |
 | Sheepfold       | Year 7, 60 harvests                             | 1,200     | 5 × 5     | Collect wool for 120 coins per level each season      |
 | Seed storehouse | 3 harvests                              | 60        | 3 × 3     | Seeds cost 1 less, minimum 1 before policy            |
-| Oak tree        | Available at start                      | 15        | 1 × 1     | Acorns each fall after ten years                      |
+| Oak tree        | Available at start                      | 15        | 1 × 1     | Acorns each fall after five years                     |
 | Apple tree      | 6 harvests                              | 60        | 1 × 1     | 24 coins per level per fall harvest after three years |
 | Irrigation well | 12 harvests and 10 plots                | 180       | 3 × 3     | 1 extra grow step and 1 extra harvest coin            |
 | Harvest barn    | 24 harvests                             | 600       | 5 × 4     | 2 extra harvest coins                                 |
@@ -95,7 +95,7 @@ Whole-game presets cover **Building · turn 1**, **Community · turn 25**, **Ind
 
 Run `pnpm test:micro` for construction, repeated effects, losses, relocation, and policies; `pnpm test:integration` for migration and macro consequences; `pnpm test:browser` for placement, panning, repeated builds, upgrades, and persistence. Finish with `pnpm validate`.
 
-Trees start as saplings and grow only when the calendar advances. Apples first bear after 12 seasons (three years); oaks bear acorns after 40 seasons (ten years). Mature trees produce each fall. Click a tree with visible product to harvest apples for 24 coins per level or acorns for 8 coins. Trees and unpicked product persist through winter. Older completed trees without ages load as mature, preserving any saved fruit readiness. Newly planted trees start at age zero.
+Trees start as saplings and grow only when the calendar advances. Apples first bear after 12 seasons (three years); oaks bear acorns after 20 seasons (five years). Mature trees produce each fall. Click a tree with visible product to harvest apples for 24 coins per level or acorns for 16 coins. Trees and unpicked product persist through winter. Older completed trees without ages load as mature, preserving any saved fruit readiness. Newly planted trees start at age zero.
 
 ## Animals
 
@@ -109,6 +109,6 @@ Click or tap open land to walk beside it and open plot and building plans on arr
 
 ## Seed inventory
 
-The square seed-bag button at the top right opens inventory; I toggles it. Hotkeys ignore text fields and modal dialogs. Inventory shows only items you hold and an empty message when there are none. Open the shop from inventory or **Order seeds** at home. Buy 1–999 regular or premium seeds at the current council-adjusted price, then plant from saved stock. Normal and premium quantities remain separate, and premium stock keeps its purchased yield and failure terms after an offer expires. Older saves start with empty seed inventory.
+The square seed-bag button at the top right opens inventory; I toggles it. Hotkeys ignore text fields and modal dialogs. Inventory shows only items you hold and an empty message when there are none. Open the shop from inventory or **Order seeds** at home. Each tap buys one regular or premium seed at the current council-adjusted price. The number in the corner shows how many you have for planting. Normal and premium quantities remain separate, and premium stock keeps its purchased yield and failure terms after an offer expires. Older saves start with empty seed inventory.
 
 The basket with a small coin shows sale proceeds under the current council rules, including tax, price locks and quotas. Shop cards show total seed prices and harvest previews; premium offers show yield and failure risk. Planting fees appear in the shop and on the chosen plot. Plot-specific restrictions and fines stay active at planting. Seeds are charged only when bought. Restart in Your farm requires confirmation and saves the replacement farm before closing.

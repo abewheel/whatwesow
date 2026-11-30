@@ -30,7 +30,7 @@ test("loads behind a cover, starts bare, builds fields and completes a home next
   await expect(page.locator("#tile-actions")).toContainText(
     "Build a farmhouse to buy seeds.",
   );
-  await expect(page.locator("#seed-quantity")).toHaveCount(0);
+  await expect(page.locator(".shop-grid")).toHaveCount(0);
   await page.locator("#close-service").click();
   await expect(page.locator("[data-plot]")).toHaveCount(0);
   await expect(page.locator("[data-structure]")).toHaveCount(0);

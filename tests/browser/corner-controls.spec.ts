@@ -91,15 +91,30 @@ for (const viewport of [
     await page.locator("#open-inventory").click();
     await expect(page.locator("#service-title")).toHaveText("Inventory");
     await page.locator("#open-seed-shop").click();
-    await expect(page.locator("#seed-quantity")).toBeVisible();
-    await page.locator('[data-buy-seed="turnip"]').click();
+    const turnip = page.locator('[data-buy-seed="turnip"]');
+    const title = turnip.locator(".tile-heading strong");
+    const held = turnip.locator(".shop-held");
+    await expect(held).toBeVisible();
+    await expect(title).toHaveCSS("font-size", "14px");
+    await expect(turnip.locator(".tile-heading")).toHaveCSS(
+      "column-gap",
+      "7px",
+    );
+    const titleBox = (await title.boundingBox())!;
+    const heldBox = (await held.boundingBox())!;
+    expect(
+      Math.abs(
+        titleBox.y + titleBox.height / 2 - heldBox.y - heldBox.height / 2,
+      ),
+    ).toBeLessThan(1);
+    await turnip.click();
     await expect
       .poll(async () => (await readFarm(page)).seeds.turnip)
       .toBe(before.seeds.turnip + 1);
   });
 }
 
-test("landscape shop stays open when a keyboard reduces the viewport", async ({
+test("landscape shop keeps its buttons reachable in a shorter viewport", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 667, height: 375 });
@@ -109,18 +124,15 @@ test("landscape shop stays open when a keyboard reduces the viewport", async ({
   );
   await page.locator("#open-inventory").click();
   await page.locator("#open-seed-shop").click();
-  await page.locator("#seed-quantity").focus();
+  const turnip = page.locator('[data-buy-seed="turnip"]');
+  const held = turnip.locator(".shop-held");
+  await expect(held).toHaveText("(0)");
   await page.setViewportSize({ width: 667, height: 210 });
-  await expect(page.locator("#service-panel")).toBeVisible();
-  await page.locator("#seed-quantity").fill("2");
-  await expect(page.locator("#seed-quantity")).toHaveValue("2");
-  // Reproduce the browser's focus scroll while the keyboard shrinks the farm.
-  await page.evaluate(() => window.scrollTo(0, 97));
   await expect(page.locator("#close-service")).toBeInViewport();
-  await expect(page.locator("#seed-quantity")).toBeInViewport();
-  if (process.env.KEYBOARD_SCREENSHOT)
-    await page.screenshot({ path: process.env.KEYBOARD_SCREENSHOT });
+  await turnip.click();
+  await expect(held).toHaveText("(1)");
   await page.setViewportSize({ width: 667, height: 375 });
-  await page.locator('[data-buy-seed="turnip"]').click();
+  await turnip.click();
+  await expect(held).toHaveText("(2)");
   await expect.poll(async () => (await readFarm(page)).seeds.turnip).toBe(2);
 });

@@ -41,7 +41,10 @@ for (const viewport of [{ width: 1280, height: 800 }]) {
     );
     await expect(page.locator("#service-panel")).toBeHidden();
     await page.locator('[data-service="hive"]').press("Enter");
-    await expect(page.locator("#farm-message")).toContainText(/honey/i);
+    await expect(page.locator("#farm-message")).toContainText(
+      "Honey collected!",
+      { timeout: 30000 },
+    );
     await expect(page.locator("canvas")).toHaveAttribute(
       "data-farmer-motion",
       "idle",

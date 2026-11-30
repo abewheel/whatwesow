@@ -14,6 +14,7 @@ export class SeasonTransition {
     element.setAttribute("role", "status");
     const confetti = '<i class="season-confetti"></i>'.repeat(6);
     element.innerHTML = `<div class="season-transition-card"><span class="season-transition-emblem" aria-hidden="true">${icon(season === "summer" ? "sun" : season)}${confetti}</span><small>Year ${year}</small><strong>${season}</strong></div>`;
+    if (!this.reduced) element.classList.add("season-transition-covered");
     document.body.append(element);
     this.element = element;
     if (!this.reduced)
@@ -28,18 +29,24 @@ export class SeasonTransition {
     if (!this.element) return;
     const card = this.element.firstElementChild!;
     if (!this.reduced) {
+      this.element.classList.remove("season-transition-covered");
       void card.querySelector(".pixel-icon")!.animate(
         [
-          { transform: "translateY(6px) scale(0.8, 0.7) rotate(-10deg)" },
+          {
+            opacity: 0,
+            transform: "translateY(10px) scale(0.25) rotate(-10deg)",
+          },
           {
             transform: "translateY(-10px) scale(1.12, 1.12) rotate(8deg)",
+            opacity: 1,
             offset: 0.4,
           },
           {
             transform: "translateY(2px) scale(1.05, 0.92) rotate(-4deg)",
+            opacity: 1,
             offset: 0.7,
           },
-          { transform: "translateY(0) scale(1) rotate(0deg)" },
+          { opacity: 1, transform: "translateY(0) scale(1) rotate(0deg)" },
         ],
         { duration: 560, easing: "ease-out" },
       );

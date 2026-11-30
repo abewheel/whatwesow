@@ -85,7 +85,7 @@ export const buildings = {
     height: 1,
     frame: 5,
     levels: 1,
-    benefit: "Matures in 10 years; harvest acorns each fall",
+    benefit: "Matures in 5 years; harvest acorns each fall",
     bonus: 0,
   },
   apple: {
@@ -545,7 +545,7 @@ export const seasonalIncome = (layout: Layout, policy: FarmPolicy = {}) =>
 export const isTree = (kind: BuildingKind) =>
   kind === "apple" || kind === "oak";
 export const treeMaturity = (kind: BuildingKind) =>
-  kind === "apple" ? 12 : 40;
+  kind === "apple" ? 12 : 20;
 export const treeProduct = (kind: BuildingKind) =>
   kind === "apple" ? "Apples" : "Acorns";
 export const treeStatus = (s: Structure) =>

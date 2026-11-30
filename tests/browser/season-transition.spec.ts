@@ -11,15 +11,44 @@ test("end turn reveals each season once, including the new year", async ({
   // a round trip from the test runner has time to observe it.
   await page.evaluate(() => {
     const seasons: string[] = [];
+    const coverOpacity: string[] = [];
+    const revealOpacity: string[][] = [];
     document.body.dataset.revealedSeasons = JSON.stringify(seasons);
     new MutationObserver((records) => {
-      for (const record of records)
+      for (const record of records) {
+        if (
+          record.type === "attributes" &&
+          record.target instanceof Element &&
+          record.target.matches(".season-transition")
+        ) {
+          const glyph = record.target.querySelector(
+            ".season-transition-emblem > .pixel-icon",
+          );
+          const effect = glyph?.getAnimations()[0]?.effect;
+          if (effect instanceof KeyframeEffect) {
+            revealOpacity.push(
+              effect.getKeyframes().map((frame) => String(frame.opacity)),
+            );
+            document.body.dataset.revealOpacity = JSON.stringify(revealOpacity);
+          }
+        }
         for (const node of record.addedNodes)
           if (node instanceof Element && node.matches(".season-transition")) {
+            const glyph = node.querySelector(
+              ".season-transition-emblem > .pixel-icon",
+            )!;
+            coverOpacity.push(getComputedStyle(glyph).opacity);
+            document.body.dataset.coverOpacity = JSON.stringify(coverOpacity);
             seasons.push(node.querySelector("strong")!.textContent!);
             document.body.dataset.revealedSeasons = JSON.stringify(seasons);
           }
-    }).observe(document.body, { childList: true, subtree: true });
+      }
+    }).observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["class"],
+    });
   });
   const revealed: string[] = [];
   for (const season of ["summer", "fall", "winter", "spring"]) {
@@ -45,6 +74,14 @@ test("end turn reveals each season once, including the new year", async ({
   await expect(page.locator("body")).toHaveAttribute(
     "data-revealed-seasons",
     JSON.stringify([...revealed, "summer"]),
+  );
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-cover-opacity",
+    JSON.stringify(["0", "0", "0", "0", "1"]),
+  );
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-reveal-opacity",
+    JSON.stringify(Array.from({ length: 4 }, () => ["0", "1", "1", "1"])),
   );
   // Year 2's summer brings the first council crisis, which meets once the season shows.
   await expect(page.locator("#crisis")).toBeVisible();

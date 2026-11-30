@@ -262,7 +262,7 @@ test("after the last drought the shop shows one price, and every premium plantin
     /harvest 21 coins · Thirsty/,
   );
   await expect(tomato.locator(".seed-sale-range")).toHaveCount(0);
-  await expect(tomato.locator(".control-detail")).toContainText("21");
+  await expect(tomato.locator(".shop-price + .resource")).toHaveText("21");
 });
 
 test("a growing crop's forecast warns of later harm only while it can still come", async ({

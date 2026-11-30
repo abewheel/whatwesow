@@ -41,9 +41,11 @@ for (const viewport of [
         "color",
         "rgb(161, 55, 44)",
       );
-      await expect(coop.locator(".plan-cost")).toHaveClass(/action-blocker/);
-      await expect(coop.locator(".harvest-price")).toHaveText("48");
-      await expect(coop.locator(".harvest-value-icon")).toBeVisible();
+      await expect(
+        coop.locator(
+          ".plan-cost, .plan-duration, .plan-benefit, .harvest-price",
+        ),
+      ).toHaveCount(0);
       await expect(coop.locator(".plan-requirement")).toHaveCSS(
         "display",
         "grid",
@@ -56,17 +58,40 @@ for (const viewport of [
         await page.screenshot({
           path: `${process.env.PURCHASE_SCREENSHOTS}/locked-${viewport.width}.png`,
         });
+      const home = state.structures.find(
+        (s: { kind: string }) => s.kind === "home",
+      );
+      await openCell(page, `${home.row},${home.col}`);
+      await page.locator("#farm-upgrades").tap();
+      await expect(page.locator("#improve .soil-price")).toHaveCount(0);
+      await expect(page.locator("#improve .soil-status .pixel-icon")).toHaveCSS(
+        "background-image",
+        /locked.svg/,
+      );
+      state.harvests.turnip = 6;
+      await setFarm(page, state);
+      await openCell(page, "20,20");
+      await page.locator('[data-category="animals"]').tap();
+      await expect(coop.locator(".plan-cost")).toHaveClass(/action-blocker/);
+      await expect(coop.locator(".harvest-price")).toHaveText("48");
+      await expect(coop.locator(".harvest-value-icon")).toBeVisible();
+      const purchase = (await coop.locator(".plan-cost").boundingBox())!;
+      const sale = (await coop.locator(".harvest-price").boundingBox())!;
+      expect(sale.x).toBeGreaterThan(purchase.x + purchase.width);
+      expect(
+        Math.abs(purchase.y + purchase.height / 2 - sale.y - sale.height / 2),
+      ).toBeLessThan(1);
       await page.locator('[data-category="trees"]').tap();
       const apple = page.locator('[data-build="apple"]');
       await expect(apple.locator(".tree-maturity")).toHaveText("3y");
       await expect(
         page.locator('[data-build="oak"] .tree-maturity'),
-      ).toHaveText("10y");
+      ).toHaveText("5y");
       await expect(apple).not.toContainText("First apples");
       await expect(apple.locator(".harvest-price")).toHaveText("39");
       await expect(
         page.locator('[data-build="oak"] .harvest-price'),
-      ).toHaveText("13");
+      ).toHaveText("26");
       await fits(page);
       await page.evaluate(() => window.scrollTo(0, 0));
       await apple.locator(".harvest-price").scrollIntoViewIfNeeded();
@@ -74,18 +99,6 @@ for (const viewport of [
         await page.screenshot({
           path: `${process.env.PURCHASE_SCREENSHOTS}/trees-${viewport.width}.png`,
         });
-      const home = state.structures.find(
-        (s: { kind: string }) => s.kind === "home",
-      );
-      await openCell(page, `${home.row},${home.col}`);
-      await page.locator("#farm-upgrades").tap();
-      await expect(page.locator("#improve .soil-price")).toHaveClass(
-        /action-blocker/,
-      );
-      await expect(page.locator("#improve .soil-status .pixel-icon")).toHaveCSS(
-        "background-image",
-        /locked.svg/,
-      );
       state.structures.push({
         id: state.nextStructureId++,
         kind: "coop",

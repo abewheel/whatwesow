@@ -34,7 +34,7 @@ for (const viewport of [
 
       await openCell(page, "22,24");
       await expect(page.locator("#expand")).toHaveAccessibleName(
-        "Prepare crop plot · 30 coins",
+        "Prepare crop plot · 30 coins · Ready immediately",
       );
       const shed = page.locator('[data-build="shed"]');
       await expect(shed).toHaveAccessibleName(/60 coins/);
@@ -66,7 +66,7 @@ for (const viewport of [
       await page.evaluate(() => window.scrollTo(0, 0));
       await openCell(page, "21,24");
       await expect(page.locator("#expand")).toHaveAccessibleName(
-        "Prepare crop plot · 30 coins",
+        "Prepare crop plot · 30 coins · Ready immediately",
       );
       await page.locator("#expand").tap();
       await expect(page.locator("#farm-message")).toContainText(
@@ -166,18 +166,23 @@ for (const viewport of [
       await openCell(page, lot);
       await page.locator('[data-category="trade"]').tap();
       await expect(hall).toBeDisabled();
-      await expect(hall).toHaveAccessibleName(/14000 coins.*year 23/);
+      await expect(hall).toHaveAccessibleName(/Locked: Available in year 23/);
+      await expect(hall.locator(".plan-cost")).toHaveCount(0);
       if (viewport.width === 667) await screenshot(hall, "legacy-lock");
 
       await market();
       await expect(upgrade).toBeDisabled();
-      await expect(upgrade).toHaveAccessibleName(/13000 coins.*year 17/);
+      await expect(upgrade).toHaveAccessibleName(
+        /Locked: Available in year 17/,
+      );
+      await expect(upgrade.locator(".resource")).toHaveCount(0);
       if (viewport.width === 320) await screenshot(upgrade, "market-upgrade");
 
       await closeActions(page);
       await page.locator('[data-structure="3"]').first().press("Enter");
       await expect(page.locator("#service-title")).toHaveText("Greenhouse");
-      await expect(page.locator("#tile-actions")).toContainText(
+      await expect(upgrade.locator(".upgrade-requirement")).toBeVisible();
+      await expect(page.locator("#tile-actions")).not.toContainText(
         "At level 2, +20 coins per harvest and 16 extra per pumpkin",
       );
       if (viewport.width === 320)

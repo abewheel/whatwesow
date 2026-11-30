@@ -39,4 +39,15 @@ test("the last turn blocks purchases, upgrades and further seasons", async ({
   await openCell(page, "25,25");
   await expect(page.locator("#expand")).toBeDisabled();
   await expect(page.locator('[data-build="shed"]')).toBeDisabled();
+  const state = await readFarm(page);
+  const shed = state.structures.find(
+    (structure: { kind: string }) => structure.kind === "shed",
+  );
+  shed.harvestsAtLevel = 1000;
+  await setFarm(page, state);
+  await openCell(page, `${shed.row},${shed.col}`);
+  const upgrade = page.locator("#upgrade-building");
+  await expect(upgrade).toBeDisabled();
+  await expect(upgrade).toHaveAccessibleName("Upgrade · No next season");
+  await expect(upgrade).toHaveText("No next season");
 });

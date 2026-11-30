@@ -88,7 +88,22 @@ for (const viewport of [
         "next season",
       );
       await page.locator("#cancel-delete").tap();
+      const homeHeadings = page.locator(
+        '#farm-upgrades .tile-heading, #next-season .tile-heading, button[aria-label="Order seeds"] .tile-heading',
+      );
+      await expect(homeHeadings).toHaveCount(3);
+      for (const heading of await homeHeadings.all()) {
+        await expect(heading).toHaveCSS("column-gap", "7px");
+        await expect(heading.locator("strong")).toHaveCSS("font-size", "14px");
+      }
       await page.locator("#farm-upgrades").tap();
+      await expect(page.locator("#back-home .tile-heading")).toHaveCSS(
+        "column-gap",
+        "7px",
+      );
+      await expect(page.locator("#tile-actions")).not.toContainText(
+        "crops harvested",
+      );
       await expect(page.locator(".upcoming-unlocks")).toContainText(
         "Corn seeds",
       );
@@ -109,7 +124,9 @@ for (const viewport of [
   });
 }
 
-test("locked building plans show milestones and benefits", async ({ page }) => {
+test("open land shows each plan’s own milestones and benefits", async ({
+  page,
+}) => {
   await page.goto(
     `${process.env.INTERFACE_URL ?? ""}/?instance=validation-interface-plans`,
   );
@@ -117,12 +134,31 @@ test("locked building plans show milestones and benefits", async ({ page }) => {
     "Saved on this browser",
   );
   await openCell(page, "20,20");
+  await expect(page.locator("#expand .tile-heading strong")).toHaveCSS(
+    "font-size",
+    "14px",
+  );
+  await expect(page.locator("#expand .plan-duration")).toHaveText("0");
+  await expect(
+    page.locator("#expand .plan-duration .pixel-icon"),
+  ).toBeVisible();
+  for (const category of await page.locator(".plan-categories button").all()) {
+    await expect(category).toHaveCSS("font-size", "14px");
+    await expect(category).toHaveCSS("row-gap", "7px");
+  }
   await page.locator('[data-category="animals"]').click();
   const coop = page.locator('[data-build="coop"]');
   await expect(coop).toBeDisabled();
+  await expect(coop.locator(".tile-heading")).toHaveCSS("column-gap", "7px");
+  await expect(coop.locator(".tile-heading strong")).toHaveCSS(
+    "font-size",
+    "14px",
+  );
   await expect(coop).toContainText("Harvest 3 crops");
-  await expect(coop.locator(".harvest-price")).toHaveText("30");
-  await expect(page.locator("#progression-counts")).toHaveCount(0);
+  await expect(coop.locator(".harvest-price")).toHaveCount(0);
+  await expect(page.locator("#tile-actions")).not.toContainText(
+    "crops harvested",
+  );
   if (process.env.INTERFACE_SCREENSHOTS)
     await page.screenshot({
       path: `${process.env.INTERFACE_SCREENSHOTS}/plans.png`,
