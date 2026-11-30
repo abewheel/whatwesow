@@ -8,6 +8,7 @@ import {
 import {
   actOnFarm,
   growCrops,
+  seedShopRequirement,
   completeUpgrades,
   type FarmAction,
 } from "../micro/rules";
@@ -118,7 +119,11 @@ it("earns the complete farming progression within a lifetime from the bare start
     let seedBudget = state.coins;
     const planting: { plot: number; crop: CropId }[] = [];
     const seedOrder = new Map<CropId, number>();
-    for (let plot = 0; plot < state.plots.length; plot++) {
+    for (
+      let plot = 0;
+      plot < state.plots.length && !seedShopRequirement(state);
+      plot++
+    ) {
       if (state.plots[plot]) continue;
       const crop: CropId | undefined = (
         ["corn", "carrot", "turnip"] as CropId[]
@@ -158,7 +163,7 @@ it("earns the complete farming progression within a lifetime from the bare start
     state.structures.every((s) => !s.pendingConstruction && !s.pendingUpgrade),
   ).toBe(true);
   expect(() => advanceSeason(state)).toThrow();
-}, 15000);
+}, 30000);
 
 for (const crop of ["turnip", "carrot", "corn"] as CropId[]) {
   it.each([

@@ -118,7 +118,7 @@ for (const size of [{ width: 1280, height: 800 }]) {
     await expect(plan.locator(".harvest-price")).toHaveText("15");
     await plan.tap();
     await page.locator('[data-cell="8,10"]').press("Enter");
-    await expect(page.locator("#season")).toContainText("120 coins");
+    await expect(page.locator("#season")).toContainText("180 coins");
     await openCell(page, "8,10");
     await expect(page.locator("#tile-actions")).toContainText(
       "Under construction",
@@ -128,7 +128,7 @@ for (const size of [{ width: 1280, height: 800 }]) {
     await expect(page.locator("#season")).toContainText("summer");
     await page.keyboard.press("Escape");
     await page.locator('[data-cell="8,10"]').tap();
-    await expect(page.locator("#season")).toContainText("135 coins");
+    await expect(page.locator("#season")).toContainText("195 coins");
     let farm = await readFarm(page);
     expect(farm.structures[0]).toMatchObject({
       kind: "beehive",
@@ -139,7 +139,7 @@ for (const size of [{ width: 1280, height: 800 }]) {
     await expect(page.locator("main")).toHaveJSProperty("inert", false);
     await openCell(page, "8,10");
     await expect(page.locator("#tile-actions")).toContainText("Collected");
-    expect(farm.coins).toBe(135);
+    expect(farm.coins).toBe(195);
     await setFarm(page, { ...farm, season: "winter" });
     await openCell(page, "8,10");
     await fits(page);
@@ -184,9 +184,9 @@ for (const viewport of [
       await plan.tap();
       await expect(page.locator("#placement-ghost")).toBeVisible();
       await page.locator('[data-cell="16,18"]').tap();
-      await expect(page.locator("#season")).toContainText("240 coins");
+      await expect(page.locator("#season")).toContainText("300 coins");
       await page.locator("#confirm-placement").tap();
-      await expect(page.locator("#season")).toContainText("120 coins");
+      await expect(page.locator("#season")).toContainText("180 coins");
       await openCell(page, "16,18");
       await expect(page.locator("#tile-actions")).toContainText(
         "Under construction",

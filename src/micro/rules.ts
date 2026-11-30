@@ -14,6 +14,7 @@ import {
   debrisAt,
   buildings,
   isTree,
+  isCompletedFarmhouse,
   isProducer,
   buildingProducts,
   treeProduct,
@@ -74,6 +75,17 @@ export type FarmAction =
   | { type: "filePermit" }
   | { type: "lockPrice" }
   | { type: "improve" };
+export const seedShopRequirement = (state: MicroState) => {
+  if (!state.selfBuilt || state.structures.some(isCompletedFarmhouse)) return;
+  const house = state.structures.find(
+    (s) => s.kind === "home" && s.pendingConstruction && !s.pendingDemolition,
+  );
+  if (!house) return "Build a farmhouse to buy seeds.";
+  return house.wait
+    ? `Farmhouse ready ${readyIn(house.wait)}. End turns at your tent.`
+    : "End the turn at your tent to finish the farmhouse.";
+};
+
 /** `drought` marks a turn when water can be traded. */
 export type FarmContext = {
   turn: number;
@@ -97,6 +109,8 @@ export function actOnFarm(
   if (action.type === "harvestFruit")
     return actOnFarm(state, { type: "harvestTree", id: action.id }, context);
   if (action.type === "buySeeds") {
+    const shopRequirement = seedShopRequirement(state);
+    if (shopRequirement) throw new Error(shopRequirement);
     if (!Object.hasOwn(crops, action.crop)) throw new Error("Unknown crop.");
     const requirement = cropRequirement(state, action.crop, turn, policy);
     if (requirement) throw new Error(requirement);

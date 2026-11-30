@@ -3,8 +3,7 @@ import { openCell } from "./context-helpers";
 import { test as farmTest } from "./fixtures";
 import { homesteadState } from "../../src/game/state";
 import { footprint, cellKey, structureSize } from "../../src/micro/world";
-import { setCameraCell } from "./helpers";
-import { buySeeds } from "./helpers";
+import { buySeeds, endTurn, setCameraCell } from "./helpers";
 import { test, expect, type Page } from "@playwright/test";
 
 async function begin(page: Page, instance: string) {
@@ -65,17 +64,13 @@ for (const viewport of [
       const shop = (await page.locator("#open-actions").boundingBox())!;
       expect(shop.y + shop.height - view.y).toBeLessThan(120);
       await fits(page, ".field-note");
-      await buySeeds(page, "turnip");
-      await openCell(page, "16,16");
-      await page.locator("#expand").tap();
-      await expect(page.locator("#improve")).toHaveCount(0);
-      await fits(page, "#service-panel");
-      await fits(page, "#close-service");
-      await page.locator('[data-crop="turnip"]').tap();
-      await expect(page.locator('[data-plot="0"]')).toHaveAttribute(
-        "aria-label",
-        /growing/,
+      await page.locator("#open-inventory").tap();
+      await page.locator("#open-seed-shop").tap();
+      await expect(page.locator("#tile-actions")).toContainText(
+        "Build a farmhouse to buy seeds.",
       );
+      await fits(page, "#service-panel");
+      await page.locator("#close-service").tap();
       await openCell(page, "12,18");
       await page.locator('[data-build="home"]').tap();
       await page.locator('[data-cell="12,18"]').tap();
@@ -94,9 +89,23 @@ for (const viewport of [
       await page.locator("#back-home").tap();
       await page.locator("#next-season").tap();
       await expect(page.locator("#season")).toContainText("summer");
-      await page.locator("#close-service").tap();
+      await expect(page.locator(".season-transition")).toHaveCount(0);
+      await buySeeds(page, "turnip");
+      await openCell(page, "16,16");
+      await page.locator("#expand").tap();
+      await expect(page.locator("#improve")).toHaveCount(0);
+      await fits(page, "#service-panel");
+      await fits(page, "#close-service");
+      await page.locator('[data-crop="turnip"]').tap();
+      await expect(page.locator('[data-plot="0"]')).toHaveAttribute(
+        "aria-label",
+        /growing/,
+      );
+      await endTurn(page);
+      if (await page.locator("#close-service").isVisible())
+        await page.locator("#close-service").tap();
       await page.locator('[data-plot="0"]').tap();
-      await expect(page.locator("#season")).toContainText("95 coins");
+      await expect(page.locator("#season")).toContainText("155 coins");
       await page.locator('[data-structure="1"]').press("Enter");
       await fits(page, "#service-panel");
       await expect(page.locator("#move-building")).toHaveCount(0);
@@ -241,7 +250,7 @@ test.describe("phone forms and gestures", () => {
       .poll(() => page.locator("#farm").evaluate((e) => e.scrollLeft))
       .not.toBe(before[0]);
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
-    await expect(page.locator("#season")).toContainText("240 coins");
+    await expect(page.locator("#season")).toContainText("300 coins");
     await expect(page.locator("[data-plot]")).toHaveCount(0);
   });
   test("touch panning places a plan only after dragging and confirming", async ({
@@ -366,7 +375,7 @@ test.describe("phone forms and gestures", () => {
       buffer: Buffer.from("{}"),
     });
     await expect(page.locator("#save-status")).toContainText("version");
-    await expect(page.locator("#season")).toContainText("240 coins");
+    await expect(page.locator("#season")).toContainText("300 coins");
     picker = page.waitForEvent("filechooser");
     await page.locator("#import-trigger").tap();
     await (

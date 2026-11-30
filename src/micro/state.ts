@@ -178,11 +178,12 @@ export const homesteadMicroState = (): MicroState => ({
   nextStructureId: 2,
   structures: [{ id: 1, kind: "home", row: 11, col: 14, level: 1 }],
 });
+export const STARTING_COINS = 300;
 export const initialMicroState = (): MicroState => ({
   ...homesteadMicroState(),
   selfBuilt: true,
   debris: initialDebris(),
-  coins: 240,
+  coins: STARTING_COINS,
   plots: [],
   plotCells: [],
   plotIds: [],

@@ -2,7 +2,7 @@
 
 The estate is a 64 × 64 grid with 4,096 cells. Plots, buildings, and trees all occupy cells; multi-cell footprints cannot overlap or cross its edge. Every building type can be repeated, with no one-per-type caps of its own. Money, footprint space, authored unlocks, any macro policy, and the [council's rules](#council-rules-for-buildings) determine what the player can build.
 
-New farms start with a tent, no fields or buildings, and 240 coins. Face open land, then press E, Space, or the corner Actions button for fields and house plans. Tap the tent for End turn. A house costs 120 coins and takes one season to complete. The tent stays until then, and End turn moves into the finished farmhouse. Other construction unlocks through farming.
+New farms start with a tent, no fields or buildings, and 300 coins. Face open land, then press E, Space, or the corner Actions button for fields and house plans. Tap the tent for End turn. A house costs 120 coins and takes one season to complete. The tent stays until then, and End turn moves into the finished farmhouse. The seed shop opens when the farmhouse is complete. Other construction unlocks through farming.
 
 If structures block a walking path, tap the blocking building or tree and choose the trashcan and confirm. Teardown needs no walking path and clears the footprint next season, without a refund.
 
@@ -33,7 +33,7 @@ Definitions live in `src/micro/world.ts`. Each new building or tree costs its li
 | Farm market     | Year 10, 160 harvests including turnip, carrot, and corn | 5,000     | 5 × 5     | 150, 450, or 1,000 coins per season at levels 1–3      |
 | Legacy hall     | Year 23, 300 harvests and a farm market | 14,000    | 5 × 5     | 50 extra harvest coins                                |
 
-Turnips and carrots are available at the start. Harvest one of each to receive Eli's corn seed offer. Each category on open land shows available plans and the next locked plan, with its remaining requirements, cost, and benefit. The seed shop shows available seeds and the next locked crop. Farm upgrades at home shows the next unlock in each category and the soil improvements. Selected buildings show upgrade requirements. Earned milestones carry forward after land or building losses. New construction still follows the listed years, including on farms that already own those facilities. There is no research currency.
+Turnips and carrots are available as soon as the seed shop opens. Harvest one of each to receive Eli's corn seed offer. Each category on open land shows available plans and the next locked plan, with its remaining requirements, cost, and benefit. The seed shop shows available seeds and the next locked crop. Farm upgrades at home shows the next unlock in each category and the soil improvements. Selected buildings show upgrade requirements. Earned milestones carry forward after land or building losses. New construction still follows the listed years, including on farms that already own those facilities. There is no research currency.
 
 Production buildings other than wooden beehives, and apple trees, have three levels. Wooden beehives have one level. Each individual building earns level 2 after 12 harvests made since construction completes, and level 3 after 24 more harvests since its last upgrade completes. Mills count only corn harvests. Most upgrades cost base cost × the new level. Mills, greenhouses, markets, and halls have their own investment schedule. Homes and oaks have one level.
 

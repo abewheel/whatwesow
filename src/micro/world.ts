@@ -194,6 +194,9 @@ export type Structure = Cell & {
   age?: number;
   product?: boolean;
 };
+export const isCompletedFarmhouse = (s: Structure) =>
+  s.kind === "home" && !s.pendingConstruction && !s.pendingDemolition;
+
 export const WILD_HIVE_CELL: Cell = { row: -1, col: -1 };
 // The first camp provides services until the farmhouse is complete.
 export const services = [
@@ -344,9 +347,7 @@ export function serviceLocations(
       ...(options.taken ?? []),
     ].map(cellKey),
   );
-  const settled = layout.structures.some(
-    (s) => s.kind === "home" && !s.pendingConstruction && !s.pendingDemolition,
-  );
+  const settled = layout.structures.some(isCompletedFarmhouse);
   return allServices
     .filter((s) => s.id !== "council" || options.council)
     .filter(

@@ -20,7 +20,7 @@ test("restart requires confirmation and persists a fresh farm", async ({
   await expect(page.locator("#farm-menu")).not.toBeVisible();
   await expect(page.locator("[data-plot]")).toHaveCount(0);
   await expect(page.locator("[data-structure]")).toHaveCount(0);
-  await expect(page.locator("#season")).toContainText("240 coins");
+  await expect(page.locator("#season")).toContainText("300 coins");
   await expect(page.locator("[data-service=home]")).toBeAttached();
   await page.reload();
   await expect(page.locator("#season")).toContainText("Year 1");

@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { visitBuilding } from "./helpers";
+import { buySeeds, visitBuilding } from "./helpers";
 test("loads behind a cover, starts bare, builds fields and completes a home next season", async ({
   page,
 }) => {
@@ -16,7 +16,16 @@ test("loads behind a cover, starts bare, builds fields and completes a home next
     page.getByRole("button", { name: "Inherit your farm" }),
   ).toBeVisible();
   await expect(page.locator("main")).toBeHidden();
+  await page.reload();
   await page.locator("#begin-farm").click();
+  await expect(page.locator("#season")).toContainText("300 coins");
+  await page.locator("#open-inventory").click();
+  await page.locator("#open-seed-shop").click();
+  await expect(page.locator("#tile-actions")).toContainText(
+    "Build a farmhouse to buy seeds.",
+  );
+  await expect(page.locator("#seed-quantity")).toHaveCount(0);
+  await page.locator("#close-service").click();
   await expect(page.locator("[data-plot]")).toHaveCount(0);
   await expect(page.locator("[data-structure]")).toHaveCount(0);
   await expect(page.locator("[data-service]")).toHaveCount(2);
@@ -34,6 +43,11 @@ test("loads behind a cover, starts bare, builds fields and completes a home next
   await page.reload();
   await expect(page.locator("#startup")).toBeHidden();
   await visitBuilding(page, "home");
+  await page.getByRole("button", { name: "Open seed shop" }).click();
+  await expect(page.locator("#tile-actions")).toContainText(
+    "End the turn at your tent to finish the farmhouse.",
+  );
+  await visitBuilding(page, "home");
   await page.locator("#next-season").click();
   await expect(page.locator("#season")).toContainText("summer");
   await expect(page.locator("[data-service]")).toHaveCount(1);
@@ -47,6 +61,13 @@ test("loads behind a cover, starts bare, builds fields and completes a home next
   await expect(
     page.getByRole("button", { name: "Prepare fields", exact: true }),
   ).toHaveCount(0);
+  await buySeeds(page, "turnip");
+  await expect(page.locator("#season")).toContainText("146 coins");
+  await page.locator("#open-inventory").click();
+  await expect(page.locator('[data-inventory-crop="turnip"]')).toHaveAttribute(
+    "aria-label",
+    "Turnip: 1 seeds, 0 premium seeds",
+  );
   expect(errors).toEqual([]);
 });
 
@@ -138,6 +159,7 @@ for (const viewport of [
     const page = await context.newPage();
     await page.goto(`/?instance=validation-tent-art-${viewport.width}`);
     await page.locator("#begin-farm").click();
+    await expect(page.locator("#startup")).toBeHidden();
     const target = await page.locator('[data-service="home"]').boundingBox();
     expect(target).not.toBeNull();
     // Tap opaque canvas above the service's ground tile, away from the HUD.

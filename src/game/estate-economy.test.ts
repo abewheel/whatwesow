@@ -1,6 +1,10 @@
 import { expect, it } from "vitest";
 import { advanceSeason, initialState } from "./state";
-import { actOnFarm, type FarmAction } from "../micro/rules";
+import {
+  actOnFarm,
+  seedShopRequirement,
+  type FarmAction,
+} from "../micro/rules";
 import {
   buildRequirement,
   canPlant as unlocked,
@@ -230,6 +234,7 @@ it.each(strategies)(
         const choices = (Object.keys(crops) as CropId[])
           .filter(
             (c) =>
+              !seedShopRequirement(state) &&
               unlocked(state, c, turn) &&
               canPlant(c, turn) &&
               ((turn - 1) % 4) + growthSeasons(state, c) < 3,
@@ -275,7 +280,7 @@ it.each(strategies)(
       pumpkins: state.harvests.pumpkin,
       facilities: lateFacilities.map((s) => [s.kind, s.level]),
     });
-    expect(snapshots[0].plots).toBe(3);
+    expect(snapshots[0].plots).toBe(4);
     expect(snapshots[0].coins).toBeLessThan(100);
     expect(state.harvests.goldenTomato).toBeGreaterThan(0);
     expect(state.harvests.pumpkin).toBeGreaterThan(0);

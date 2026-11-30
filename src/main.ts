@@ -35,6 +35,7 @@ import {
   isProducer,
   buildingProducts,
   serviceLocations,
+  isCompletedFarmhouse,
   serviceOptions,
   canPlace,
   cellKey,
@@ -83,7 +84,11 @@ import {
 } from "./crisis/council";
 import { openSaveStore } from "./storage/save";
 import "./style.css";
-import { waterCrops, type FarmAction } from "./micro/rules";
+import {
+  seedShopRequirement,
+  waterCrops,
+  type FarmAction,
+} from "./micro/rules";
 import { waterInput } from "./game/crisis-rules";
 import {
   canWork,
@@ -98,6 +103,7 @@ import {
   crops,
   canPlant,
   PLOT_COST,
+  STARTING_COINS,
   soilCost,
   growthSeasons,
   type CropId,
@@ -630,12 +636,14 @@ function startConstruction(kind: BuildingKind, cell: Cell) {
 }
 function openSeedShop() {
   viewport.scrollIntoView({ block: "start" });
+  if (seedShopRequirement(state)) {
+    const cell = contextCell() ?? { row: 16, col: 16 };
+    openContext({ type: "shop", cell }, false);
+    return;
+  }
   const destination =
     villageServices().find((s) => s.id === "seeds") ??
-    state.structures.find(
-      (s) =>
-        s.kind === "home" && !s.pendingConstruction && !s.pendingDemolition,
-    ) ??
+    state.structures.find(isCompletedFarmhouse) ??
     villageServices().find((s) => s.id === "home");
   if (destination) openContext({ type: "shop", cell: destination });
 }
@@ -858,7 +866,11 @@ function refreshContext() {
   const shop =
     target.type === "shop" ||
     (target.type === "service" && target.id === "seeds");
-  if (home && homeUpgrades) {
+  const shopRequirement = seedShopRequirement(state);
+  if (shop && shopRequirement) {
+    title.textContent = "Seed shop";
+    note(shopRequirement);
+  } else if (home && homeUpgrades) {
     title.textContent = "Farm upgrades";
     tileButton(
       "Back to home",
@@ -2973,7 +2985,7 @@ try {
       saved.selfBuilt === true &&
       saved.year === 1 &&
       saved.season === "spring" &&
-      saved.coins === 240 &&
+      (saved.coins === STARTING_COINS || saved.coins === 240) &&
       saved.structures.length === 0 &&
       saved.plots.length === 0);
   state = saved ?? initialState();
@@ -3049,5 +3061,5 @@ if (artworkFailed) {
   startupCopy.hidden = true;
   beginFarm.hidden = false;
   beginFarm.focus();
-  message.textContent = "Visit your tent to begin.";
+  message.textContent = "Build a farmhouse to buy seeds.";
 } else enterFarm();
