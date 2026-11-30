@@ -1,1 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><defs><linearGradient id="gold" x2="1" y2="1"><stop stop-color="#ffe7a3"/><stop offset=".5" stop-color="#d5a04b"/><stop offset="1" stop-color="#92602d"/></linearGradient></defs><path d="M8 11a10 10 0 1 1-1 12l4-3a5 5 0 1 0 1-6l4 3H3V4z" fill="url(#gold)" stroke="#503a28" stroke-width="2" stroke-linejoin="round"/><path d="M18 7a9 9 0 0 1 8 7M5 14h8" fill="none" stroke="#fff1b6" stroke-width="1.5" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 16 16">
+  <metadata>Adapted from Bootstrap Icons v1.13.1, arrow-clockwise.
+https://icons.getbootstrap.com/icons/arrow-clockwise/
+
+The MIT License (MIT)
+
+Copyright (c) 2019-2024 The Bootstrap Authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.</metadata>
+  <defs>
+    <linearGradient id="brass" x2="0" y2="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(0 1) scale(1 13)">
+      <stop stop-color="#a36c32"/>
+      <stop offset=".5" stop-color="#835024"/>
+      <stop offset="1" stop-color="#56371e"/>
+    </linearGradient>
+  </defs>
+  <g fill="url(#brass)">
+    <path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2z"/>
+  <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466"/>
+  </g>
+</svg>
