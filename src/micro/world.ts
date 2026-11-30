@@ -65,7 +65,7 @@ export const buildings = {
     height: 4,
     frame: 0,
     levels: 1,
-    benefit: "Your home and farm office",
+    benefit: "Order seeds at home",
     bonus: 0,
   },
   shed: {

@@ -109,9 +109,7 @@ for (const viewport of [
   });
 }
 
-test("locked building plans show milestones, benefits and current farming progress", async ({
-  page,
-}) => {
+test("locked building plans show milestones and benefits", async ({ page }) => {
   await page.goto(
     `${process.env.INTERFACE_URL ?? ""}/?instance=validation-interface-plans`,
   );
@@ -124,9 +122,7 @@ test("locked building plans show milestones, benefits and current farming progre
   await expect(coop).toBeDisabled();
   await expect(coop).toContainText("Harvest 3 crops");
   await expect(coop.locator(".harvest-price")).toHaveText("30");
-  await expect(page.locator("#progression-counts")).toContainText(
-    "0 crops harvested",
-  );
+  await expect(page.locator("#progression-counts")).toHaveCount(0);
   if (process.env.INTERFACE_SCREENSHOTS)
     await page.screenshot({
       path: `${process.env.INTERFACE_SCREENSHOTS}/plans.png`,

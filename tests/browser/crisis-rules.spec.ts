@@ -480,6 +480,9 @@ test("the council office takes permits while the council requires them", async (
   await expect(page.locator("#permit-status")).toHaveText(
     "This season: no permit. Next season: not filed yet.",
   );
+  await expect(page.locator("#tile-actions")).toContainText(
+    "Planting without a permit can cost a fine.",
+  );
   await page
     .getByRole("button", { name: "File next season's permit · free" })
     .click();

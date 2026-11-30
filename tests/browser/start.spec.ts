@@ -1,16 +1,22 @@
 import { test, expect } from "@playwright/test";
-import { buySeeds, visitBuilding } from "./helpers";
+import { visitBuilding } from "./helpers";
+import { readFarm, setFarm } from "./context-helpers";
 test("loads behind a cover, starts bare, builds fields and completes a home next season", async ({
   page,
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
   page.on("requestfailed", (r) => errors.push(r.url()));
   await page.route("**/art/farm-atlas.png", async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 500));
     await route.continue();
   });
-  await page.goto("/?instance=validation-first-season");
+  await page.goto(
+    `${process.env.BUILDING_ACTIONS_URL ?? ""}/?instance=validation-first-season`,
+  );
   await expect(page.locator("#startup")).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Inherit your farm" }),
@@ -42,8 +48,24 @@ test("loads behind a cover, starts bare, builds fields and completes a home next
   await expect(page.locator('[data-service="home"]')).toHaveCount(1);
   await page.reload();
   await expect(page.locator("#startup")).toBeHidden();
-  await visitBuilding(page, "home");
-  await page.getByRole("button", { name: "Open seed shop" }).click();
+  await page.locator('[data-structure="1"]').press("Enter");
+  await expect(page.locator("#tile-actions")).toContainText(
+    "Under construction",
+  );
+  await expect(page.locator("#teardown-building")).toBeDisabled();
+  await expect(page.locator("#next-season")).toBeDisabled();
+  await expect(page.locator("#farm-upgrades")).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: "Order seeds" }),
+  ).toBeDisabled();
+  await expect(page.locator("#close-service")).toBeEnabled();
+  if (process.env.BUILDING_ACTIONS_SCREENSHOTS)
+    await page.screenshot({
+      path: `${process.env.BUILDING_ACTIONS_SCREENSHOTS}/construction.png`,
+    });
+  await page.locator("#close-service").click();
+  await page.locator("#open-inventory").click();
+  await page.locator("#open-seed-shop").click();
   await expect(page.locator("#tile-actions")).toContainText(
     "End the turn at your tent to finish the farmhouse.",
   );
@@ -58,11 +80,24 @@ test("loads behind a cover, starts bare, builds fields and completes a home next
   await page.locator("#close-service").click();
   await visitBuilding(page, "home");
   await expect(page.locator("#next-season")).toBeVisible();
+  await expect(page.locator(".building-stats")).toHaveCount(0);
+  await expect(page.locator("#tile-actions")).not.toContainText(
+    "coins / season",
+  );
   await expect(
     page.getByRole("button", { name: "Prepare fields", exact: true }),
   ).toHaveCount(0);
-  await buySeeds(page, "turnip");
+  if (process.env.BUILDING_ACTIONS_SCREENSHOTS) {
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await page.screenshot({
+      path: `${process.env.BUILDING_ACTIONS_SCREENSHOTS}/order-seeds.png`,
+    });
+  }
+  await page.getByRole("button", { name: "Order seeds", exact: true }).click();
+  await expect(page.locator("#service-title")).toHaveText("Seed shop");
+  await page.locator('[data-buy-seed="turnip"]').click();
   await expect(page.locator("#season")).toContainText("146 coins");
+  await page.locator("#close-service").click();
   await page.locator("#open-inventory").click();
   await expect(page.locator('[data-inventory-crop="turnip"]')).toHaveAttribute(
     "aria-label",
@@ -83,6 +118,11 @@ test("the tent can end turn one before a house is commissioned", async ({
   await expect(page.locator("[data-structure]")).toHaveCount(0);
   await expect(page.locator('[data-service="home"]')).toHaveCount(1);
   await expect(page.locator("#next-season")).toBeEnabled();
+  const farm = await readFarm(page);
+  await setFarm(page, { ...farm, farmPolicy: { permitsRequired: true } });
+  await visitBuilding(page, "home");
+  await expect(page.locator("#council-rules")).toContainText(/permit/i);
+  await expect(page.locator("#tile-actions button")).toHaveCount(1);
 });
 
 test("the starter title waits for the pixel font instead of flashing fallback text", async ({
@@ -157,7 +197,9 @@ for (const viewport of [
   }) => {
     const context = await browser.newContext({ viewport, hasTouch: true });
     const page = await context.newPage();
-    await page.goto(`/?instance=validation-tent-art-${viewport.width}`);
+    await page.goto(
+      `${process.env.BUILDING_ACTIONS_URL ?? ""}/?instance=validation-tent-art-${viewport.width}`,
+    );
     await page.locator("#begin-farm").click();
     await expect(page.locator("#startup")).toBeHidden();
     const target = await page.locator('[data-service="home"]').boundingBox();
@@ -176,6 +218,12 @@ for (const viewport of [
     await page.touchscreen.tap(x, y);
     await expect(page.locator("#service-panel")).toBeVisible();
     await expect(page.locator("#service-title")).toHaveText("Your tent");
+    await expect(page.locator("#tile-actions button")).toHaveCount(1);
+    await expect(page.locator("#next-season")).toBeEnabled();
+    if (process.env.BUILDING_ACTIONS_SCREENSHOTS)
+      await page.screenshot({
+        path: `${process.env.BUILDING_ACTIONS_SCREENSHOTS}/tent-${viewport.width}.png`,
+      });
     await context.close();
   });
 }

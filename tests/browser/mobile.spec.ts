@@ -79,7 +79,16 @@ for (const viewport of [
       await page.locator("#confirm-placement").tap();
       await expect(page.locator("#service-title")).toHaveText("Farmhouse");
       await expect(page.locator("#next-season")).toBeDisabled();
+      await expect(page.locator("#teardown-building")).toBeDisabled();
+      await expect(page.locator("#farm-upgrades")).toBeDisabled();
+      await expect(page.locator("#tile-actions button:enabled")).toHaveCount(0);
+      await fits(page, "#service-panel");
       await tent(page);
+      await expect(page.locator("#tile-actions button")).toHaveCount(1);
+      await page.locator("#next-season").tap();
+      await expect(page.locator("#season")).toContainText("summer");
+      await expect(page.locator(".season-transition")).toHaveCount(0);
+      await openCell(page, "12,18");
       await page.locator("#farm-upgrades").tap();
       await expect(page.locator("#improve")).toBeDisabled();
       await expect(page.locator("#improve .soil-status")).toHaveText(
@@ -87,9 +96,6 @@ for (const viewport of [
       );
       await fits(page, "#service-panel");
       await page.locator("#back-home").tap();
-      await page.locator("#next-season").tap();
-      await expect(page.locator("#season")).toContainText("summer");
-      await expect(page.locator(".season-transition")).toHaveCount(0);
       await buySeeds(page, "turnip");
       await openCell(page, "16,16");
       await page.locator("#expand").tap();
@@ -114,6 +120,8 @@ for (const viewport of [
       await expect(
         page.locator('[data-structure="1"]').first(),
       ).toHaveAttribute("aria-label", /tear.?down|demoli|remov/i);
+      await expect(page.locator("#teardown-building")).toBeDisabled();
+      await expect(page.locator("#tile-actions button:enabled")).toHaveCount(0);
       await page.locator("#close-service").tap();
       await expect(
         page.locator("#seed-selection,#end-turn,#build-shop"),

@@ -25,13 +25,13 @@ import {
   upgradeRemaining,
   totalHarvests,
 } from "./micro/progression";
-import { serviceMenus, isTree, type ServiceId } from "./game/services";
 import { WORLD_CELLS } from "./contracts/world";
 import {
   buildings,
   treeMaturity,
   structureSize,
   isAnimal,
+  isTree,
   isProducer,
   buildingProducts,
   serviceLocations,
@@ -45,10 +45,9 @@ import {
   buildingIncome,
   cropBuildingBonus,
   policyCost,
-  seasonalIncome,
-  policyProduction,
   type Cell,
   type BuildingKind,
+  type ServiceLocation,
 } from "./micro/world";
 import Phaser from "phaser";
 import { mountInventoryControls } from "./game/inventory-controls";
@@ -204,7 +203,7 @@ type ContextTarget =
   | { type: "shop"; cell: Cell }
   | { type: "inventory"; cell: Cell }
   | { type: "building"; id: number }
-  | { type: "service"; id: ServiceId; cell: Cell };
+  | { type: "service"; id: ServiceLocation["id"]; cell: Cell };
 let contextTarget: ContextTarget | null = null;
 let placingKind: BuildingKind | null = null;
 let placementLocked = false;
@@ -847,22 +846,35 @@ function refreshContext() {
       : animalQuote(state, structure, policy, turn);
     return `<span class="resource harvest-price" aria-label="Harvest sells for ${earnings(sale)}">${icon("harvestValue")}${sale.value}</span>`;
   };
-  // Every menu leads with the council while it waits, since farm actions wait too.
+  const building =
+    target.type === "building"
+      ? state.structures.find((s) => s.id === target.id)
+      : undefined;
+  const buildingInactive = !!(
+    building?.pendingConstruction || building?.pendingDemolition
+  );
+  const service =
+    target.type === "service"
+      ? villageServices().find((s) => s.id === target.id)
+      : undefined;
+  const tent = service?.tent === true;
+  const home = service?.id === "home" || building?.kind === "home";
   if (waiting) {
     const wait = document.createElement("div");
     wait.id = "council-waiting";
-    wait.innerHTML = `<p id="council-wait">${councilWaiting}</p><button id="council-return">${icon("home")}Answer the council</button>`;
-    wait
-      .querySelector("#council-return")!
-      .addEventListener("click", () => crisisDialog.open());
+    wait.innerHTML = `<p id="council-wait">${councilWaiting}</p>`;
+    if (!tent) {
+      wait.insertAdjacentHTML(
+        "beforeend",
+        `<button id="council-return">${icon("home")}Answer the council</button>`,
+      );
+      wait
+        .querySelector("#council-return")!
+        .addEventListener("click", () => crisisDialog.open());
+    }
     tileActions.append(wait);
   }
   const title = document.querySelector("#service-title")!;
-  const home =
-    target.type === "service"
-      ? target.id === "home"
-      : target.type === "building" &&
-        state.structures.find((s) => s.id === target.id)?.kind === "home";
   const shop =
     target.type === "shop" ||
     (target.type === "service" && target.id === "seeds");
@@ -870,7 +882,7 @@ function refreshContext() {
   if (shop && shopRequirement) {
     title.textContent = "Seed shop";
     note(shopRequirement);
-  } else if (home && homeUpgrades) {
+  } else if (home && homeUpgrades && !tent && !buildingInactive) {
     title.textContent = "Farm upgrades";
     tileButton(
       "Back to home",
@@ -1102,7 +1114,6 @@ function refreshContext() {
       });
     update();
   } else if (target.type === "building") {
-    const building = state.structures.find((s) => s.id === target.id);
     if (!building) {
       closeService();
       return;
@@ -1122,16 +1133,20 @@ function refreshContext() {
       note(
         `${building.pendingConstruction ? "Under construction" : "Upgrade underway"} · ${readyIn(building.wait)}`,
       );
+    if (building.pendingDemolition)
+      note("Teardown underway · clears next season");
     if (policy.sealedBuildings?.includes(building.kind))
       note("Sealed by the council: no benefits.");
-    const stats = document.createElement("div");
-    stats.className = "building-stats";
-    stats.innerHTML = `${icon("improve")}${building.level}/${item.levels} ${pending ? icon("duration") + "1" : ""}${building.kind === "market" ? `<small class="plan-benefit">${buildingIncome("market", building.level)} coins each season</small>` : benefitMarkup(building.kind)}${harvestPrice(building.kind, building.level)}`;
-    stats.setAttribute(
-      "aria-label",
-      `${accessibleBenefit(building.kind, building.level)} · Level ${building.level}/${item.levels}${building.pendingDemolition ? " · Teardown underway, clears next season" : building.pendingConstruction ? " · Under construction, ready next season" : building.pendingUpgrade ? " · Upgrade underway, ready next season" : ""}`,
-    );
-    tileActions.append(stats);
+    if (building.kind !== "home") {
+      const stats = document.createElement("div");
+      stats.className = "building-stats";
+      stats.innerHTML = `${icon("improve")}${building.level}/${item.levels} ${building.kind === "market" ? `<small class="plan-benefit">${buildingIncome("market", building.level)} coins each season</small>` : benefitMarkup(building.kind)}${harvestPrice(building.kind, building.level)}`;
+      stats.setAttribute(
+        "aria-label",
+        `${accessibleBenefit(building.kind, building.level)} · Level ${building.level}/${item.levels}`,
+      );
+      tileActions.append(stats);
+    }
     if (
       isProducer(building.kind) &&
       !building.pendingConstruction &&
@@ -1187,11 +1202,13 @@ function refreshContext() {
           policy.blockedBuildings?.includes(building.kind) === true,
         "upgrade-building",
         "improve",
-        pending
-          ? `<span class="action-blocker">${icon("duration")}1</span>`
-          : building.level === item.levels
-            ? "Fully upgraded"
-            : `${icon("improve")}<span class="resource${blockedMetric(state.coins < cost)}">${icon("coin")}${cost}</span>${yearLocked ? `<small class="action-blocker">${icon("locked")}Year ${year}</small>` : ""}${remaining ? `<small class="action-blocker">${icon("locked")}${icon("harvest")}${remaining} ${building.kind === "mill" ? "corn crops" : "crops"}</small>` : ""}${final ? `<small class="action-blocker">${icon("duration")}No next season</small>` : ""}${policy.frozenUpgrades ? `<small class="action-blocker">${icon("locked")}Upgrades frozen</small>` : ""}${policy.blockedBuildings?.includes(building.kind) ? `<small class="action-blocker">${icon("locked")}Not allowed by the council</small>` : ""}`,
+        buildingInactive
+          ? `${icon("improve")}${isTree(building.kind) ? "Improve tree care" : "Upgrade"}`
+          : building.pendingUpgrade
+            ? `<span class="action-blocker">${icon("duration")}1</span>`
+            : building.level === item.levels
+              ? "Fully upgraded"
+              : `${icon("improve")}<span class="resource${blockedMetric(state.coins < cost)}">${icon("coin")}${cost}</span>${yearLocked ? `<small class="action-blocker">${icon("locked")}Year ${year}</small>` : ""}${remaining ? `<small class="action-blocker">${icon("locked")}${icon("harvest")}${remaining} ${building.kind === "mill" ? "corn crops" : "crops"}</small>` : ""}${final ? `<small class="action-blocker">${icon("duration")}No next season</small>` : ""}${policy.frozenUpgrades ? `<small class="action-blocker">${icon("locked")}Upgrades frozen</small>` : ""}${policy.blockedBuildings?.includes(building.kind) ? `<small class="action-blocker">${icon("locked")}Not allowed by the council</small>` : ""}`,
       );
     }
     deleteControl(
@@ -1200,24 +1217,26 @@ function refreshContext() {
         : "Tear down building · next season · no refund",
       item.name,
       { type: "teardown", id: building.id },
-      waiting || !!building.pendingDemolition || final,
+      waiting || buildingInactive || final,
       "teardown-building",
     );
   } else if (target.type === "service") {
     // An answer can lift permits: the council office's popup goes with the office.
-    if (!villageServices().some((s) => s.id === target.id)) {
+    if (!service) {
       closeService();
       return;
     }
-    title.textContent =
-      villageServices().find((s) => s.id === target.id)?.name ??
-      serviceMenus[target.id].name;
+    title.textContent = service.name;
     if (target.id === "council") {
       const permits = state.permits ?? [];
-      note(serviceMenus.council.description);
       note(
         `This season: ${permits.includes(turn) ? "permit granted" : "no permit"}. Next season: ${permits.includes(turn + 1) ? "permit filed" : "not filed yet"}.`,
         "permit-status",
+      );
+      note(
+        policy.plantingFine === undefined
+          ? "Planting requires a permit."
+          : "Planting without a permit can cost a fine.",
       );
       tileButton(
         permits.includes(turn + 1)
@@ -1228,16 +1247,11 @@ function refreshContext() {
         "file-permit",
       );
     } else if (target.id === "hive") {
-      note(
-        state.honeyReady !== false
-          ? "Honey ready · 12 coins"
-          : "Collected · returns next season",
-      );
+      if (state.honeyReady === false) note("Collected · returns next season");
       tileActions.insertAdjacentHTML(
         "beforeend",
         `<span class="resource harvest-price" aria-label="Harvest sells for 12 coins">${icon("harvestValue")}12</span>`,
       );
-      note("Wild honey returns every season, including winter.");
     } else if (!home)
       tileButton(
         "Open seed shop",
@@ -1431,9 +1445,6 @@ function refreshContext() {
       const item = debrisAt(state.debris, cell)!;
       const spec = debrisTypes[item.kind];
       title.textContent = spec.name;
-      note(
-        `${debrisFootprint(item).length} ${debrisFootprint(item).length === 1 ? "tile" : "tiles"}${item.kind === "fallenTree" ? " · L-shaped" : ` · ${spec.width}×${spec.height}`} · Clear to make room for fields and buildings.`,
-      );
       tileButton(
         spec.cost < 0
           ? `Gather berries & clear · +${-spec.cost} coins`
@@ -1471,7 +1482,6 @@ function refreshContext() {
         });
         categories.append(button);
       }
-      progressionSummary();
       tileActions.append(categories);
       const grid = document.createElement("div");
       grid.className = "plan-grid";
@@ -1488,7 +1498,7 @@ function refreshContext() {
             !canPlace(state, cell, 1, 1, policy),
           "expand",
           "expand",
-          `${icon("expand")}<strong>Crop plot</strong><span class="plan-cost${blockedMetric(state.coins < cost)}">${icon("coin")}${cost}</span><span class="plan-duration${blockedMetric(final)}">${final ? icon("duration") : ""}Ready now</span><small class="plan-benefit">Plant seasonal crops</small>`,
+          `${icon("expand")}<strong>Crop plot</strong><span class="plan-cost${blockedMetric(state.coins < cost)}">${icon("coin")}${cost}</span><span class="plan-duration${blockedMetric(final)}">${final ? icon("duration") : ""}Ready now</span>`,
         );
         grid.append(button);
       }
@@ -1529,41 +1539,34 @@ function refreshContext() {
       }
     }
   }
-  if (home && !homeUpgrades) {
-    tileButton(
-      "Farm upgrades",
-      () => {
-        homeUpgrades = true;
-        tileActions.parentElement!.scrollTop = 0;
-        refreshContext();
-      },
-      false,
-      "farm-upgrades",
-      "improve",
-      `${icon("improve")}Farm upgrades`,
-    );
-    tileButton(
-      "Open seed shop",
-      openSeedShop,
-      false,
-      undefined,
-      "seeds",
-      "Seeds",
-    );
+  if (home && (!homeUpgrades || buildingInactive || tent)) {
+    if (!tent) {
+      tileButton(
+        "Farm upgrades",
+        () => {
+          homeUpgrades = true;
+          tileActions.parentElement!.scrollTop = 0;
+          refreshContext();
+        },
+        false,
+        "farm-upgrades",
+        "improve",
+        `${icon("improve")}Farm upgrades`,
+      );
+      tileButton(
+        "Order seeds",
+        openSeedShop,
+        false,
+        undefined,
+        "seeds",
+        "Order seeds",
+      );
+    }
     const button = tileButton(
       final ? "Final season · 160/160" : `End turn · ${rules().turn}/160`,
       () => {
-        const request = ++navigationVersion,
-          building =
-            target.type === "building"
-              ? state.structures.find((s) => s.id === target.id)
-              : undefined;
-        const item = building
-          ? structureSize(building)
-          : (villageServices().find((s) => s.id === "home") ?? {
-              width: 2,
-              height: 2,
-            });
+        const request = ++navigationVersion;
+        const item = building ? structureSize(building) : service!;
         const reached = scene.travelTo(
           cell,
           item.width,
@@ -1581,11 +1584,7 @@ function refreshContext() {
           positionContext();
         }
       },
-      waiting ||
-        final ||
-        (target.type === "building" &&
-          !!state.structures.find((s) => s.id === target.id)
-            ?.pendingConstruction),
+      waiting || final || buildingInactive,
       "next-season",
       "duration",
       `${icon("duration")}<span>${final ? "Final season" : "End turn"} · ${rules().turn}/160</span>`,
@@ -1628,15 +1627,13 @@ function refreshContext() {
     }
     // Described by the council's note only while that note is true.
     if (waiting) button.setAttribute("aria-describedby", "council-wait");
-    if (state.season === "fall")
-      note(
-        `Winter is next. All ${state.plots.filter(Boolean).length} field crops will die. Harvest first.`,
-      );
-    note(
-      `${state.plots.length} plots · +${policyProduction(seasonalIncome(state, policy), policy)} coins / season`,
-    );
+    if (state.season === "fall") {
+      const planted = state.plots.filter(Boolean).length;
+      if (planted)
+        note(`Winter kills ${planted} field crop${planted === 1 ? "" : "s"}.`);
+    }
     // Delivery work shows exactly when the farm rules allow it.
-    if (canWork(state, policy, turn))
+    if (!tent && canWork(state, policy, turn))
       tileButton(
         "Unload a seed delivery · +4 coins",
         () => void act({ type: "work" }),
@@ -1645,7 +1642,11 @@ function refreshContext() {
         "seeds",
         `${icon("seeds")}${icon("coin")}+4`,
       );
-    councilRules(waiting);
+    councilRules(waiting, !tent);
+  }
+  if (buildingInactive) {
+    for (const button of tileActions.querySelectorAll("button"))
+      button.disabled = true;
   }
   tileActions.parentElement!.scrollTop = scroll;
   if (hadFocus) {
@@ -1658,9 +1659,12 @@ function refreshContext() {
   }
   positionContext();
 }
-/** The farmhouse's council rules: what they mean this season, the trades on offer, and the standing rules still in force. */
-function councilRules(waiting: boolean) {
-  const council = councilFacts(state, rules());
+/** Current and standing council rules, with trades available in the farmhouse. */
+function councilRules(waiting: boolean, allowTrades: boolean) {
+  const facts = councilFacts(state, rules());
+  const council = allowTrades
+    ? facts
+    : { ...facts, water: undefined, lock: undefined };
   // Icons carry the visible outlook; retain its precise account for screen readers.
   const waterOutlook = waterFact(state, rules());
   // Drawn only with something to see: the water outlook alone is for screen readers.

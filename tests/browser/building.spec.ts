@@ -106,7 +106,9 @@ test("deletes a planted plot immediately without a refund", async ({
 });
 
 test("tears down a building next season without a refund", async ({ page }) => {
-  await page.goto("/?instance=validation-teardown-building");
+  await page.goto(
+    `${process.env.BUILDING_ACTIONS_URL ?? ""}/?instance=validation-teardown-building`,
+  );
   await loadPreset(page, "community");
   const before = await readFarm(page);
   const shed = before.structures.find(
@@ -120,6 +122,19 @@ test("tears down a building next season without a refund", async ({ page }) => {
   await expect(
     page.locator(`[data-structure="${shed.id}"]`).first(),
   ).toHaveAttribute("aria-label", /tear.?down|demoli|remov/i);
+  await closeActions(page);
+  await page.locator(`[data-structure="${shed.id}"]`).first().press("Enter");
+  await expect(page.locator("#tile-actions")).toContainText(
+    "Teardown underway",
+  );
+  await expect(page.locator("#teardown-building")).toBeDisabled();
+  await expect(page.locator("#upgrade-building")).toBeDisabled();
+  await expect(page.locator("#upgrade-building")).toHaveText("Upgrade");
+  await expect(page.locator("#close-service")).toBeEnabled();
+  if (process.env.BUILDING_ACTIONS_SCREENSHOTS)
+    await page.screenshot({
+      path: `${process.env.BUILDING_ACTIONS_SCREENSHOTS}/teardown.png`,
+    });
   await endTurn(page);
   await expect(page.locator(`[data-structure="${shed.id}"]`)).toHaveCount(0);
 });
