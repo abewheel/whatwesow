@@ -42,6 +42,7 @@ The address bar holds the picks and any non-default settings, e.g. `index.html#r
 ## Console
 
 - `sim.tests()` — the acceptance tests from the brief; returns `true` when the engine is right. Also prints the reference runs for the other rules. The same tests run from the command line with `npm test`.
+  In the draft (`draft/`), `sim.tests()` runs the draft's own tests instead: its results pinned as of 2026-11-30, plus checks that hold whatever the numbers. Run them from the command line with `npm run test:draft`. When a change to the draft's numbers is meant, copy each failing row's "now" line into the row in `draft/engine.js`. The command line reads `draft/content.json`, but the page reads `draft/content.js`, so regenerate it after editing (run the command above in `draft/`).
 - `sim.run("LIB-M", { resolution: "lobby", startCenter: 50 })` — one headless run. The strategy can be a card key, an array of eight keys or card ids, or a function `(state, cards) => card`.
 - `sim.compare(["OBJ", "LIB-P", "LIB-M"], { resolution: "center" })` — prints a table.
 

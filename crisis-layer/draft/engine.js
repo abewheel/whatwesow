@@ -3,7 +3,8 @@
 // until the player stops; and (2026-11-16) each argument pulls the council toward its own ask but never past
 // it, and a rights pick answers the other side, so long games no longer all slide to the 60% town tax; and
 // (2026-11-16) a crisis's newest decision replaces its earlier lasting rule, so crisis rules don't pile up. Copied on 2026-11-15; the main changes are marked "draft:", and a diff against
-// ../engine.js shows every change. If ../engine.js changes, copy it again and redo them.
+// ../engine.js shows every change. If ../engine.js changes, copy it again and redo them. tests() is the draft's own
+// (2026-11-30), not the brief's: run it with `npm run test:draft` in crisis-layer/.
 // Discourse Layer engine. Pure: no DOM. Needs CONTENT (content.js in a page, or set globalThis.CONTENT in Node).
 (function (root) {
   'use strict';
@@ -249,41 +250,135 @@
     return results;
   }
 
+  // draft: the draft's own tests (2026-11-30). ../engine.js keeps the brief's acceptance runs, but this draft has no LIB-P
+  // card and a different meter, so the rows below pin the draft's results as they stood on that date. They catch a change
+  // nobody meant; they are not the designer's numbers. When a change to content.json or this file is meant, check each
+  // failing row's "now" line and copy it into the row. The checks after the rows hold whatever the numbers are, as long as
+  // each card asks for a step on the meter or past its ends.
+  // Run with `npm run test:draft` in crisis-layer/, or sim.tests() in the draft page's console.
   function tests() {
-    const pinned = { startCenter: 10, halfWidth: 40, oppositionShift: -5, spacing: 40, extreme: 80 };
-    const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
-    const check = (cfg, key, center, tiles, policies) => {
-      const f = run(key, Object.assign({}, pinned, cfg)).final;
-      return { pass: f.center === center && f.tilesTaken === tiles && same(f.policies, policies), f };
-    };
-    const show = f => f.center + ' · ' + f.tilesTaken + ' tiles · ' + f.policies.join(',');
-    let ok = true;
-    const proposal = { resolution: 'proposal', order: 'resolveThenShift' };
-    [['LIB-P', -30, 4, [40, 40, 40, 0, 0, 0, 0, 0]],
-     ['LIB-M', -78, 15, [40, 0, 0, 0, 0, -40, -40, -40]],
-     ['OBJ', 50, 0, [40, 40, 40, 40, 40, 40, 80, 80]]].forEach(([key, center, tiles, pols]) => {
-      const r = check(proposal, key, center, tiles, pols);
-      ok = ok && r.pass;
-      console.log((r.pass ? 'PASS ' : 'FAIL ') + 'proposal, start 10, ' + key + ': ' + show(r.f) +
-        (r.pass ? '' : '   expected ' + center + ' · ' + tiles + ' tiles · ' + pols.join(',')));
-    });
-    const R = 'resolveThenShift', S = 'shiftThenResolve';
-    [[{ resolution: 'lobby', order: R, startCenter: 10 }, 'LIB-P', -30, 26, [0, 0, -40, -40, -40, -40, -40, -40]],
-     [{ resolution: 'lobby', order: R, startCenter: 10 }, 'LIB-M', -78, 26, [0, -40, -40, -40, -40, -40, -40, -40]],
-     [{ resolution: 'lobby', order: R, startCenter: 10 }, 'OBJ', 50, 8, [0, 0, 0, 0, 0, 0, 0, 40]],
-     [{ resolution: 'lobby', order: R, startCenter: 50 }, 'LIB-P', 10, 8, [40, 40, 0, 0, 0, 0, 0, 0]],
-     [{ resolution: 'lobby', order: R, startCenter: 50 }, 'LIB-M', -38, 15, [40, 0, 0, 0, 0, -40, -40, -40]],
-     [{ resolution: 'lobby', order: R, startCenter: 50 }, 'OBJ', 90, 0, [40, 40, 40, 40, 40, 40, 40, 80]],
-     [{ resolution: 'center', order: S, startCenter: 35 }, 'LIB-P', -5, 4, [40, 40, 40, 0, 0, 0, 0, 0]],
-     [{ resolution: 'center', order: S, startCenter: 35 }, 'LIB-M', -53, 15, [40, 0, 0, 0, 0, -40, -40, -40]],
-     [{ resolution: 'center', order: S, startCenter: 35 }, 'OBJ', 75, 0, [40, 40, 40, 40, 40, 80, 80, 80]]
-    ].forEach(([cfg, key, center, tiles, pols]) => {
-      const r = check(cfg, key, center, tiles, pols);
-      console.log('ref  ' + (r.pass ? 'matches ' : 'DIFFERS ') + cfg.resolution + ', start ' + cfg.startCenter + ', ' + key + ': ' + show(r.f) +
-        (r.pass ? '' : '   brief: ' + center + ' · ' + tiles + ' tiles · ' + pols.join(',')));
-    });
-    console.log(ok ? 'sim.tests(): all acceptance tests pass' : 'sim.tests(): FAILED');
-    return ok;
+    const keep = shownExtreme;   // replay() sets the page's 0-100 meter to each run's ends; put it back afterwards
+    try {
+      const page = defaults('proposal');   // what the page plays: it votes after the mood moves
+      if (C.params.proposalOrder) page.order = C.params.proposalOrder;
+      const voteFirst = 'resolveThenShift', voteAfter = 'shiftThenResolve', long = 24;
+      const repeat = (keys, n) => Array.from({ length: n }, (_, i) => keys[i % keys.length]);
+      const plans = {
+        swing: repeat(['SOC'], 8).concat(repeat(['OBJ'], 8)),   // all the way to control, then all the way back
+        'swing twice': repeat(['SOC'], 8).concat(repeat(['OBJ'], 8), repeat(['SOC'], 8)),
+        'late offer': repeat(['SOC'], 10).concat(repeat(['OBJ'], 14)),   // an offer to buy more land than the farm has left
+        alternate: repeat(['SOC', 'OBJ'], long)
+      };
+      const plan = name => plans[name] || name;
+      const describe = extra => Object.keys(extra).map(k => k + ' ' + extra[k]).join(', ') || 'page settings';
+      // Land taken and sold, lasting rules at the end, the step passed at each meeting, and the mood after each meeting.
+      const show = r => 'taken ' + r.final.tilesTaken + ' · sold ' + r.final.tilesSold + ' · rules ' + r.final.standing.length +
+        ' · passed ' + r.final.policies.join(',') + ' · mood ' + r.ledger.map(x => x.after).join(',');
+      let ok = true;
+
+      // [settings on top of the page's, strategy, meetings, expected]
+      [[{}, 'OBJ', 8, 'taken 0 · sold 0 · rules 1 · passed 90,90,90,90,90,90,90,90 · mood 60,70,80,90,90,90,90,90'],
+       [{}, 'LIB-M', 8, 'taken 0 · sold 8 · rules 3 · passed 0,0,0,-30,-30,-30,-30,-30 · mood 39,28,17,6,-5,-16,-27,-30'],
+       [{}, 'PRO-M', 8, 'taken 6 · sold 4 · rules 4 · passed 0,0,0,-30,-30,-60,-60,-60 · mood 38,26,14,2,-10,-22,-34,-46'],
+       [{}, 'SOC', 8, 'taken 8 · sold 4 · rules 4 · passed 0,0,-30,-30,-60,-60,-90,-90 · mood 35,20,5,-10,-25,-40,-55,-70'],
+       [{ acceptOffers: false }, 'SOC', 8, 'taken 8 · sold 0 · rules 4 · passed 0,0,-30,-30,-60,-60,-90,-90 · mood 35,20,5,-10,-25,-40,-55,-70'],
+       // Meetings keep coming: the order repeats, and the mood stops at the ends of the meter.
+       [{}, 'OBJ', long, 'taken 0 · sold 0 · rules 1 · passed 90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90 · mood 60,70,80,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90'],
+       [{}, 'SOC', long, 'taken 20 · sold 4 · rules 5 · passed 0,0,-30,-30,-60,-60,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90 · mood 35,20,5,-10,-25,-40,-55,-70,-85,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90'],
+       [{}, 'swing', 16, 'taken 8 · sold 12 · rules 3 · passed 0,0,-30,-30,-60,-60,-90,-90,-30,-30,0,0,0,30,30,30 · mood 35,20,5,-10,-25,-40,-55,-70,-60,-50,-40,-30,-20,-10,0,10'],
+       [{}, 'late offer', long, 'taken 14 · sold 10 · rules 3 · passed 0,0,-30,-30,-60,-60,-90,-90,-90,-90,-60,-30,-30,-30,0,0,0,30,30,30,60,60,60,90 · mood 35,20,5,-10,-25,-40,-55,-70,-85,-90,-80,-70,-60,-50,-40,-30,-20,-10,0,10,20,30,40,50'],
+       // The debug settings.
+       [{ order: voteFirst }, 'LIB-M', 8, 'taken 0 · sold 8 · rules 3 · passed 30,0,0,0,-30,-30,-30,-30 · mood 39,28,17,6,-5,-16,-27,-30'],
+       [{ resolution: 'lobby', order: voteFirst }, 'PRO-M', 8, 'taken 0 · sold 8 · rules 3 · passed 30,0,0,0,-30,-30,-30,-30 · mood 38,26,14,2,-10,-22,-34,-46'],
+       [{ resolution: 'center', order: voteAfter }, 'PRO-M', 8, 'taken 0 · sold 8 · rules 4 · passed 30,30,0,0,0,-30,-30,-60 · mood 38,26,14,2,-10,-22,-34,-46'],
+       // Ties: 15 is halfway between two steps and goes to the one nearer 0; 45 and 75 keep the step already passed.
+       [{ resolution: 'center', order: voteAfter, startCenter: 5 }, 'OBJ', 8, 'taken 0 · sold 8 · rules 3 · passed 0,30,30,30,60,60,60,90 · mood 15,25,35,45,55,65,75,85'],
+       [{ oppositionShift: -5 }, 'OBJ', 8, 'taken 0 · sold 0 · rules 1 · passed 90,90,90,90,90,90,90,90 · mood 60,70,80,90,90,90,90,90'],
+       [{ oppositionShift: -5 }, 'LIB-M', 8, 'taken 0 · sold 8 · rules 3 · passed 0,0,-30,-30,-30,-30,-30,-30 · mood 34,18,2,-14,-30,-35,-35,-35'],
+       [{ oppositionShift: -5, answer: 'off' }, 'OBJ', 8, 'taken 0 · sold 0 · rules 1 · passed 90,90,90,90,90,90,90,90 · mood 55,60,65,70,75,80,85,90'],
+       [{ pull: 'off' }, 'LIB-M', 8, 'taken 0 · sold 8 · rules 3 · passed 0,0,0,-30,-30,-30,-30,-30 · mood 39,28,17,6,-5,-16,-27,-38'],
+       [{ rules: 'strictest' }, 'swing', 16, 'taken 8 · sold 12 · rules 5 · passed 0,0,-30,-30,-60,-60,-90,-90,-30,-30,0,0,0,30,30,30 · mood 35,20,5,-10,-25,-40,-55,-70,-60,-50,-40,-30,-20,-10,0,10'],
+       [{ rules: 'pile' }, 'swing', 16, 'taken 8 · sold 12 · rules 8 · passed 0,0,-30,-30,-60,-60,-90,-90,-30,-30,0,0,0,30,30,30 · mood 35,20,5,-10,-25,-40,-55,-70,-60,-50,-40,-30,-20,-10,0,10']
+      ].forEach(([extra, strategy, meetings, expected]) => {
+        const name = describe(extra) + ', ' + strategy + ', ' + meetings + ' meetings';
+        let now;
+        try { now = show(run(plan(strategy), Object.assign({}, page, extra), meetings)); } catch (e) { now = 'error: ' + e.message; }
+        ok = ok && now === expected;
+        console.log(now === expected ? 'PASS ' + name + ': ' + now : 'FAIL ' + name + '\n     now:      ' + now + '\n     expected: ' + expected);
+      });
+
+      // Checks that hold whatever the numbers, as long as each card asks for a step on the meter or past its ends. They run
+      // on every meeting of long games under each setting, including deals left unanswered, other ends of the meter, and a
+      // start past an end.
+      const setups = [{}, { order: voteFirst }, { resolution: 'lobby', order: voteFirst }, { resolution: 'center', order: voteAfter },
+        { oppositionShift: -5 }, { oppositionShift: -5, pull: 'off', answer: 'off' }, { rules: 'strictest' }, { rules: 'pile' },
+        { acceptOffers: false }, { acceptOffers: null }, { extreme: 60 }, { extreme: 120 }, { startCenter: 150 },
+        { startCenter: -150, order: voteFirst }];
+      const strategies = cardsFor(C.params.runOrder[0]).map(c => c.key).concat(['swing twice', 'late offer', 'alternate']);
+      const near = (a, b) => Math.abs(a - b) < 1e-9;
+      const problems = [];
+      setups.forEach(extra => strategies.forEach(strategy => {
+        const fail = (n, why) => problems.push(describe(extra) + ', ' + strategy + (n ? ', meeting ' + n : '') + ': ' + why);
+        let r;
+        try { r = run(plan(strategy), Object.assign({}, page, extra), long); } catch (e) { fail(0, 'error: ' + e.message); return; }
+        const cfg = r.config, E = cfg.extreme, steps = rungs(cfg), isStep = p => steps.some(q => near(p, q));
+        const want = {}, strictest = {};   // the lasting rules each crisis should leave
+        r.ledger.forEach(x => {
+          const card = cardById[x.cardId], ask = card.conclusionPos, own = x.explicitShift, pos = x.enactedPos;
+          const policy = policyAt(crisisById[x.crisisId], pos), waiting = x.offer && x.accepted === null;
+          // Land: never more taken or sold than the farm has, no offer for land it doesn't have, no sale before an answer.
+          if (x.tilesLost < 0 || x.sold < 0 || x.tilesLost + x.sold > x.landLeft) fail(x.n, 'took or sold land the farm did not have (' + x.landLeft + ' left)');
+          if (x.offer && policy.offerTiles > 0 && x.landLeft - x.tilesLost <= 0) fail(x.n, 'offered to buy land the farm does not have');
+          if (waiting && x.sold) fail(x.n, 'sold land before the player answered');
+          // The argument pushes by its own amount, or (the draft's pull) moves toward its ask by its push and stops there.
+          const pullsToAsk = cfg.pull !== 'off' && Math.abs(ask) < E;
+          const expected = pullsToAsk ? Math.sign(ask - x.before) * Math.min(Math.abs(card.explicitShift), Math.abs(ask - x.before)) : card.explicitShift;
+          if (!near(own, expected)) fail(x.n, pullsToAsk ? 'the argument did not pull toward its ask by its push (' + x.before + ' by ' + own + ', ask ' + ask + ')' : 'the argument did not push by its own amount');
+          // A rights pick answers the other side; on every other pick the other side pushes.
+          const answered = cfg.answer !== 'off' && card.premiseType === 'moral_rights';
+          if (x.oppositionShift !== (answered ? 0 : cfg.oppositionShift)) fail(x.n, answered ? 'a rights pick did not answer the other side' : 'the other side did not push');
+          // The mood starts and ends on the meter, and moves by both pushes, stopping only at the ends.
+          if (x.before < -E || x.before > E || x.after < -E || x.after > E) fail(x.n, 'the mood left the meter (' + x.before + ' to ' + x.after + ')');
+          if (!near(x.after, Math.max(-E, Math.min(E, x.before + own + x.oppositionShift)))) fail(x.n, 'the mood did not move by the two pushes (' + x.before + ' to ' + x.after + ')');
+          // The council passes a step: by the center rule the one nearest its mood; otherwise the step in its window nearest
+          // what was asked, or a step just outside a window too narrow to hold one.
+          if (!isStep(pos)) fail(x.n, 'passed ' + pos + ', which is not a step on the meter');
+          if (x.ask === null) {
+            if (steps.some(p => Math.abs(p - x.resolvedAt) < Math.abs(pos - x.resolvedAt) - 1e-9)) fail(x.n, 'passed ' + pos + ', not the step nearest the mood');
+          } else {
+            const inside = steps.filter(p => p > x.windowLow - 1e-9 && p < x.windowHigh + 1e-9);
+            const beside = [Math.max(...steps.filter(p => p < x.windowLow)), Math.min(...steps.filter(p => p > x.windowHigh))];
+            if (!(inside.length ? inside : beside).some(p => near(p, pos))) fail(x.n, 'passed ' + pos + ', outside the window ' + x.windowLow + ' to ' + x.windowHigh);
+            else if (inside.some(p => Math.abs(p - x.ask) < Math.abs(pos - x.ask) - 1e-9)) fail(x.n, 'passed ' + pos + ', but a step in the window is nearer the ask ' + x.ask);
+          }
+          // Lasting rules: by default a crisis keeps the rule of its newest decision, or none if that decision has none;
+          // 'strictest' keeps the strictest rule it has passed; 'pile' keeps every rule passed. A waiting deal changes nothing.
+          const id = x.crisisId, had = want[id] || [];
+          const binds = !!policy.drag && policy.drag !== 'None' && (!policy.offer || x.accepted === true);
+          if (cfg.rules === 'pile') want[id] = binds && had.indexOf(pos) < 0 ? had.concat([pos]) : had;
+          else if (waiting) want[id] = had;
+          else if (cfg.rules !== 'strictest') want[id] = binds ? [policy.drag] : [];
+          else if (binds && !(strictest[id] <= pos)) { strictest[id] = pos; want[id] = [policy.drag]; }
+          else want[id] = had;
+        });
+        const standing = replay(r.picks, cfg).standing;
+        Object.keys(want).forEach(id => {
+          const got = standing.filter(s => s.crisisId === id).map(s => cfg.rules === 'pile' ? s.pos : s.text).sort().join(' | ');
+          const exp = want[id].slice().sort().join(' | ');
+          if (got !== exp) fail(0, id + ' left the wrong lasting rules: ' + (got || 'none') + '; expected ' + (exp || 'none'));
+        });
+      }));
+      problems.slice(0, 10).forEach(p => console.log('FAIL ' + p));
+      if (problems.length > 10) console.log('     …and ' + (problems.length - 10) + ' more');
+      ok = ok && !problems.length;
+      console.log((problems.length ? 'FAIL ' : 'PASS ') + 'checks on ' + setups.length * strategies.length + ' runs of ' + long + ' meetings: ' +
+        'how each argument and the other side move the mood, the ends of the meter, what the council passes, land and deals, ' +
+        'and which lasting rules stand');
+      console.log(ok ? 'sim.tests(): all draft tests pass' : 'sim.tests(): FAILED');
+      return ok;
+    } finally {
+      shownExtreme = keep;
+    }
   }
 
   // ---------- the hand ----------
