@@ -34,16 +34,16 @@
     {
       "id": "Drought",
       "title": "Drought",
-      "trigger": "The valley is short of water. In a drought, corn, tomatoes, and pumpkins that go dry sell for half price. When wells are private, you can start a water business in your first season. You can dig wells and sell water to neighbors even if you never plant a crop. Each level of a finished well supplies enough water for 10 crops each season. Your crops use what they need, and at season’s end you sell the rest. A buyer pays 16 coins per crop’s worth of water. You get 8 coins and the other 8 pay for delivery. Some farmers want the council to act.",
+      "trigger": "The creek is drying up. Corn, tomatoes, and pumpkins that go dry sell for half price. Anyone can spend 180 coins to dig a well, even in the first season and even with no crops. A finished well gives 30 units of water each season. One unit waters one regular plot. A plant that needs extra water takes 2 units. Use what you need, then sell what your neighbors want for 1 coin per unit, delivery included. A family with two regular plots can buy water for 2 coins. The council must decide who pays when a family needs water.",
       "lobby": "Valley Water Users' Association",
       "lobbyAsk": -30,
       "policies": [
         {
           "pos": 90,
-          "name": "Farms own the water they pump",
-          "immediate": "The council makes no new rules and gives no new help. Each farm owns the water its own well pumps, and farms can buy and sell water.",
+          "name": "Buy and sell water freely",
+          "immediate": "You own the well you dug. You decide how much water to use and how much to sell. For 8 units, your neighbor pays 8 coins. You keep all 8. There is no water tax or water fund.",
           "drag": "None",
-          "modifier": "No new rules or help. Wells and the water market are the drought's own rules.",
+          "modifier": "Private wells. Buyers pay 1 coin per unit. Sellers keep what buyers pay.",
           "effects": [],
           "tilesLost": 0,
           "offer": false,
@@ -51,100 +51,171 @@
         },
         {
           "pos": 60,
-          "name": "Courts make sure water deals are kept",
-          "immediate": "Courts now make sure every water deal is kept. A farm that is paid for water must deliver it.",
-          "drag": "Courts make sure every water deal is kept.",
-          "modifier": "No farm effect. The courts rule is story; it plays like +90.",
-          "effects": [],
+          "name": "Put 1 coin in the fund to help a few buyers",
+          "immediate": "For four seasons, sellers put 1 coin in the water fund for every 8 units they sell. The seller keeps 7 coins. Small sales count together. A family can get help if it buys water, sells none, and took in less than 100 coins from crops in the last four seasons. The fund pays for one unit per family each season, starting with the families that earned the least.",
+          "drag": "None",
+          "modifier": "Seller pays 1 coin per 8 units sold. Each buyer who gets help saves 1 coin per season.",
+          "effects": [
+            {
+              "type": "waterSalesTax",
+              "coinsPerBatch": 1,
+              "unitsPerBatch": 8,
+              "seasons": 4,
+              "label": "Water sales tax"
+            },
+            {
+              "type": "waterVoucher",
+              "coins": 1,
+              "seasons": 4,
+              "maxUnitsPerFarmPerSeason": 1,
+              "lookbackSeasons": 4,
+              "salesBelow": 100,
+              "incomeSources": [
+                "harvestSales"
+              ],
+              "priority": "lowestSalesFirst",
+              "funding": "waterSalesTax",
+              "excludeWaterSellers": true
+            }
+          ],
           "tilesLost": 0,
           "offer": false,
-          "offerTiles": 0
+          "offerTiles": 0,
+          "exampleHeading": "Who saves a coin?",
+          "example": "Four well owners each sell 8 units. That makes 32 units sold and 4 coins for the fund. It costs 1 coin to run the fund. The other 3 coins buy one unit each for three families. Each family saves 1 coin on its water bill."
         },
         {
           "pos": 30,
-          "name": "Water sellers must sell to every farm at one price",
-          "immediate": "Courts make sure every water deal is kept. A farm that sells water must sell to any farm that asks, at the same price for everyone. It can't charge some farms more, or refuse a farm it doesn't like. The council collects no money and hands none out.",
-          "drag": "Courts make sure every water deal is kept. Water sellers must sell to any farm at one price.",
-          "modifier": "No farm effect. The one-price rule is story; it plays like +60.",
-          "effects": [],
+          "name": "Put 2 coins in the fund to help more buyers",
+          "immediate": "For four seasons, sellers put 2 coins in the water fund for every 8 units they sell. The seller keeps 6 coins. Small sales count together. A family can get help if it buys water, sells none, and took in less than 100 coins from crops in the last four seasons. The fund pays for one unit per family each season, starting with the families that earned the least.",
+          "drag": "None",
+          "modifier": "Seller pays 2 coins per 8 units sold. Each buyer who gets help saves 1 coin per season.",
+          "effects": [
+            {
+              "type": "waterSalesTax",
+              "coinsPerBatch": 2,
+              "unitsPerBatch": 8,
+              "seasons": 4,
+              "label": "Water sales tax"
+            },
+            {
+              "type": "waterVoucher",
+              "coins": 1,
+              "seasons": 4,
+              "maxUnitsPerFarmPerSeason": 1,
+              "lookbackSeasons": 4,
+              "salesBelow": 100,
+              "incomeSources": [
+                "harvestSales"
+              ],
+              "priority": "lowestSalesFirst",
+              "funding": "waterSalesTax",
+              "excludeWaterSellers": true
+            }
+          ],
           "tilesLost": 0,
           "offer": false,
-          "offerTiles": 0
+          "offerTiles": 0,
+          "exampleHeading": "Who saves a coin?",
+          "example": "Four well owners each sell 8 units. That makes 32 units sold and 8 coins for the fund. It costs 2 coins to run the fund. The other 6 coins buy one unit each for six families. Each family saves 1 coin on its water bill."
         },
         {
           "pos": 0,
-          "name": "Every farm pays the same fee for a water checker",
-          "immediate": "Courts make sure every water deal is kept. Water sellers must sell to any farm at one price. The council also hires a water checker to make sure every farm gets all the water it paid for. For the next four seasons, every farm pays the same 2 coins each season for the checker. A farm pays this fee whether or not it buys water.",
-          "drag": "Courts make sure every water deal is kept. Water sellers must sell to any farm at one price.",
-          "modifier": "Every farm pays 2 coins a season for 4 seasons for a water checker. No help with the price of water.",
+          "name": "Help every buyer pay for water",
+          "immediate": "For four seasons, a well owner puts 3 coins in the water fund for every 8 units sold and keeps 5. If you buy water and sell none, the fund pays 2 coins of every 8 coins on your water bill. You pay 6. Buyers can get help at any income. Small sales and purchases count together.",
+          "example": "You buy water for 8 regular plots. The bill is 8 coins. You pay 6 and the fund pays 2. The well owner puts 3 coins into the fund and keeps 5.",
+          "drag": "None",
+          "modifier": "Seller pays 3 coins per 8 units sold. On 8 units bought, the fund pays 2 coins and the buyer pays 6.",
           "effects": [
             {
-              "type": "flatFee",
-              "coins": 2,
+              "type": "waterSalesTax",
+              "coinsPerBatch": 3,
+              "unitsPerBatch": 8,
               "seasons": 4,
-              "label": "Water checker fee"
-            }
-          ],
-          "tilesLost": 0,
-          "offer": false,
-          "offerTiles": 0
-        },
-        {
-          "pos": -30,
-          "name": "Leave the water market alone, plus a floor for the neediest",
-          "immediate": "Courts make sure every water deal is kept. Farms can buy and sell water. For the next four seasons, the council takes 5% of the coins from every harvest you sell. After that, any farm that earned less than 100 coins in those four seasons gets half the difference between what it earned and 100 coins. That farm can spend those coins on anything.",
-          "drag": "Courts make sure every water deal is kept.",
-          "modifier": "5% harvest tax for 4 seasons. Then a farm that earned under 100 coins in those seasons gets half the gap.",
-          "effects": [
-            {
-              "type": "harvestTax",
-              "pct": 5,
-              "seasons": 4,
-              "label": "Drought floor tax"
-            },
-            {
-              "type": "incomeFloor",
-              "line": 100,
-              "share": 0.5
-            }
-          ],
-          "tilesLost": 0,
-          "offer": false,
-          "offerTiles": 0
-        },
-        {
-          "pos": -60,
-          "name": "A harvest tax pays part of the price of water",
-          "immediate": "Courts make sure every water deal is kept. For the next four seasons, the council takes a share of the coins from every harvest you sell. It takes 15% of the first 4,000 of those coins in the four seasons, and 25% of every coin above 4,000. So a farm that sells a lot pays a bigger share. During this drought, when you buy water for a thirsty crop, the council pays 4 coins of the market price. You pay the other 12. Any farm gets this help, rich or poor. The council keeps any coins left over.",
-          "drag": "Courts make sure every water deal is kept.",
-          "modifier": "Harvest tax for 4 seasons: 15% of the first 4,000 coins sold, 25% above that. Water costs 12, not 16, this drought.",
-          "effects": [
-            {
-              "type": "harvestTax",
-              "pct": 15,
-              "seasons": 4,
-              "label": "Water help tax",
-              "pctOver": 25,
-              "overCoins": 4000
+              "label": "Water sales tax"
             },
             {
               "type": "waterHelp",
-              "coins": 4,
+              "coinsPerBatch": 2,
+              "unitsPerBatch": 8,
               "seasons": 4,
-              "duration": "crisis"
+              "excludeWaterSellers": true
             }
           ],
           "tilesLost": 0,
           "offer": false,
-          "offerTiles": 0
+          "offerTiles": 0,
+          "exampleHeading": "Who pays for 8 units of water?"
+        },
+        {
+          "pos": -30,
+          "name": "Pay more of each buyer’s bill",
+          "immediate": "For four seasons, a well owner puts 4 coins in the water fund for every 8 units sold and keeps 4. If you buy water and sell none, the fund pays 3 coins of every 8 coins on your water bill. You pay 5. Buyers can get help at any income. Small sales and purchases count together.",
+          "drag": "None",
+          "modifier": "Seller pays 4 coins per 8 units sold. On 8 units bought, the fund pays 3 coins and the buyer pays 5.",
+          "effects": [
+            {
+              "type": "waterSalesTax",
+              "coinsPerBatch": 4,
+              "unitsPerBatch": 8,
+              "seasons": 4,
+              "label": "Water sales tax"
+            },
+            {
+              "type": "waterHelp",
+              "coinsPerBatch": 3,
+              "unitsPerBatch": 8,
+              "seasons": 4,
+              "excludeWaterSellers": true
+            }
+          ],
+          "tilesLost": 0,
+          "offer": false,
+          "offerTiles": 0,
+          "exampleHeading": "Who pays for 8 units of water?",
+          "example": "A neighbor buys 4 units today and 4 later. That is 8 units in all. The neighbor pays 5 coins and the fund pays 3. The well owner puts 4 coins into the fund and keeps 4."
+        },
+        {
+          "pos": -60,
+          "name": "Pay half of each buyer’s bill",
+          "immediate": "For four seasons, a well owner puts 6 coins in the water fund for every 8 units sold and keeps 2. If you buy water and sell none, the fund pays 4 coins of every 8 coins on your water bill. You pay 4. Buyers can get help at any income. Small sales and purchases count together.",
+          "drag": "None",
+          "modifier": "Seller pays 6 coins per 8 units sold. On 8 units bought, the fund pays 4 coins and the buyer pays 4.",
+          "effects": [
+            {
+              "type": "waterSalesTax",
+              "coinsPerBatch": 6,
+              "unitsPerBatch": 8,
+              "seasons": 4,
+              "label": "Water sales tax"
+            },
+            {
+              "type": "waterHelp",
+              "coinsPerBatch": 4,
+              "unitsPerBatch": 8,
+              "seasons": 4,
+              "excludeWaterSellers": true
+            }
+          ],
+          "tilesLost": 0,
+          "offer": false,
+          "offerTiles": 0,
+          "exampleHeading": "Who pays for 8 units of water?",
+          "example": "An 8-coin water bill is split in half. The buyer pays 4 coins and the fund pays 4. The well owner puts 6 coins into the fund and keeps 2."
         },
         {
           "pos": -90,
-          "name": "The valley board controls all the well water",
-          "immediate": "The valley board now controls all the well water. The board takes over any well on your farm. Any well built later, even one you pay for, belongs to the board too. The board hands out the water as it thinks best, and the poorest farms get the most. The board spreads the water thin, so your farm gets water for only about 40% of its thirsty crops. Your other thirsty crops get no water and die. You can't buy or sell water. During this drought, even the crops that get water don't get enough. So they will sell for only half as much at harvest.",
-          "drag": "The valley board still controls every well in the valley. Any well built later, even one you pay for, belongs to the board too. The board still gives the most water to the poorest farms. Each season, your farm gets water for only about 40% of its thirsty crops. Your other thirsty crops get no water and die. You can't buy or sell water.",
-          "modifier": "Stays: the board controls every well (yours sealed), and any well built later goes to the board too; it gives the most water to the poorest farms; only 40% of your thirsty crops get water each season; no water trade. No land is taken.",
+          "name": "The council takes the wells",
+          "immediate": "The council takes every well and pays the owner nothing. Even if you spent 180 coins to dig your well, you get 0 coins for it. New wells belong to the council too. No one can buy or sell well water. Your family pays nothing for the water the council gives you. The council sends water first to the farms it thinks need it most. Your share keeps about 2 out of 5 thirsty crops alive. Those crops still sell for half price this drought. The rest die.",
+          "drag": "The council owns all the wells, even new ones. It gives water to the farms it thinks need it most. Your share reaches about 2 out of 5 thirsty crops. You cannot buy more or sell any water.",
+          "modifier": "The council takes existing and new wells without paying their owners. It ends private water sales and gives out water by need.",
           "effects": [
+            {
+              "type": "transferWellOwnership",
+              "owner": "board",
+              "compensation": 0,
+              "duration": "standing"
+            },
             {
               "type": "irrigationCap",
               "fraction": 0.4,
@@ -164,9 +235,16 @@
           "tilesLost": 0,
           "offer": false,
           "offerTiles": 0,
-          "endedText": "The valley board no longer controls the wells. Every well goes back to its farm, even one built while the board had it. Farms can buy and sell water again."
+          "endedText": "Each well goes back to the owner of the land it stands on, even if it was dug while the council owned the wells. You can use your water and sell it under the new rule."
         }
-      ]
+      ],
+      "waterMarket": {
+        "wellCost": 180,
+        "unitsPerLevelPerSeason": 30,
+        "deliveredPricePerUnit": 1,
+        "unitsPerRegularPlot": 1,
+        "unitsPerThirstyPlot": 2
+      }
     },
     {
       "id": "Blight",
@@ -979,7 +1057,7 @@
       "cardType": "Moral — rights",
       "explicitShift": 10,
       "conclusionPos": 90,
-      "argument": "No one owns water until they do the work to pump it. That work makes it theirs, just like growing crops. Every farm has the right to sell its water or buy more. High prices don't give anyone a right to water another farm pumped. The council should make no new rules. Your water is yours to use or sell."
+      "argument": "My neighbor spent 180 coins to dig her well. When my tomatoes needed water, I was glad to buy it. She has the right to keep what I paid her. Let us make that deal ourselves."
     },
     {
       "id": "D-LIB-M",
@@ -990,8 +1068,8 @@
       "premiseType": "practical_floor",
       "cardType": "Practical — markets, plus a floor",
       "explicitShift": -11,
-      "conclusionPos": -30,
-      "argument": "Let farms sell spare water to neighbors. Courts should make sure both sides keep their deals. Farms without wells can buy water, and prices guide it to where it's worth the most. But no family should lack money for basic needs. For four seasons, tax every harvest sale at 5%. Use the tax to help farms that earn too little. Let them spend the money as they choose."
+      "conclusionPos": 60,
+      "argument": "Some families barely sold a crop last year. One coin could buy the water they need today. Let people keep their wells and sell water. For every 8 coins a seller earns, put 1 coin in the fund. That’s a 12.5% tax. Use it to buy one unit of water for a family that needs help. Start with the buyers who earned the least from their crops."
     },
     {
       "id": "D-PRO-M",
@@ -1002,8 +1080,8 @@
       "premiseType": "moral_fair_share",
       "cardType": "Moral — fair shares",
       "explicitShift": -12,
-      "conclusionPos": -60,
-      "argument": "Let farms keep their wells and trade water. Every farm needs water, so we should share the cost of a drought fairly. Tax every harvest sale to help pay for water. Any farm that needs to buy water should get help, rich or poor. A farm that sells a lot should pay a bigger share of its coins, because it can spare more. That's a fair way to share the cost."
+      "conclusionPos": -30,
+      "argument": "A family shouldn’t lose its crop because it’s a few coins short. Well owners can keep their wells and share what they earn. For every 8 coins a seller earns, put 4 coins in the water fund. That’s half of each sale, a 50% tax. On an 8-coin water bill, the fund pays 3 and the buyer pays 5."
     },
     {
       "id": "D-SOC",
@@ -1015,7 +1093,7 @@
       "cardType": "Moral — collective justice",
       "explicitShift": -15,
       "conclusionPos": -90,
-      "argument": "The whole valley comes first. Water belongs to all of us. Rich farms shouldn't have green fields while poor farms dry up. Put the valley board in charge of every well, including yours and any built later. Give the most water to the poorest farms. Stop all water sales. Your farm will get too little water, and many crops will die. But no single farm comes before the valley."
+      "argument": "Some wells still have water while other farms are drying up. My family could lose its whole crop while the next bucket goes to whoever can pay. Give the council every well, without paying the owners. Let it send water first to the farms that need it most."
     },
     {
       "id": "B-OBJ",
@@ -1256,7 +1334,7 @@
       "moral_common_good": "You argued about what's best for everyone. The other side said more government control is best for the whole valley. So the other side won the argument with the same reason you gave.",
       "moral_positive_right": "You argued for more government control yourself.",
       "moral_collective": "You argued for more government control yourself. You said the group comes first, so the valley should hand out what each farm needs.",
-      "practical_floor": "You said markets work better. But you also said the council may make every farm pay to help the neediest. After you said that, the other side only argued about how much.",
+      "practical_floor": "You said people do well when they can buy and sell. You also said the council could take part of each sale to help another family. The next question was how much it could take.",
       "moral_fair_share": "You argued for more government control yourself. You said what the valley has should be shared fairly. The other side agreed and only asked to share more."
     },
     "answerPast": {
@@ -1265,7 +1343,7 @@
       "moral_common_good": "You argued about what's best for everyone. But the other side won the argument with that same reason.",
       "moral_positive_right": "You argued for more government control yourself.",
       "moral_collective": "You argued for more government control yourself.",
-      "practical_floor": "You said markets work better. But you also said the council may make every farm pay to help the neediest.",
+      "practical_floor": "You said people do well when they can buy and sell. You also said the council could take part of each sale to help another family.",
       "moral_fair_share": "You argued for more government control yourself."
     },
     "oppositionAnswered": "The other side",
@@ -1304,12 +1382,12 @@
     "reportOffersNote": "In the rights-every-time game, you say yes to every deal.",
     "shiftStopped": "In total, the arguments pushed the council's mood {amount}. But the mood can't go past the end of the meter, so it {position}.",
     "positionAt": "sits at {value}",
-    "shiftMineBack": "The council's mood had already gone past what your argument asked for. So your argument pulled the mood back {amount}.",
+    "shiftMineBack": "Your argument drew the council closer to your plan. Its mood moved {amount}.",
     "shiftMineAtAsk": "The council's mood already sat at the policy your argument asked for. So your argument didn't move the mood.",
     "shiftOppAnswered": "You answered the other side, so the other side didn't move the council's mood.",
     "shiftMinePushed": "Your argument pushed the council's mood {amount}.",
     "shiftOppPushed": "{oppLabel} pushed the council's mood {amount}.",
-    "answerPastBack": "The council's mood had gone past what your argument asked for. So your argument pulled the mood back.",
+    "answerPastBack": "Your argument pulled the council closer to the policy you asked for.",
     "shiftOnly": "Now it {position}.",
     "shiftOnlyNone": "It still {position}.",
     "shiftOnlyStopped": "But the mood can't go past the end of the meter, so it {position}."
@@ -1340,16 +1418,16 @@
       "nothingShort": "nothing",
       "feesTotal": "{coins} coins",
       "chartHeading": "Share of your harvest sales taken in taxes each year",
-      "chartKey": "Each year shows the community tax plus any crisis tax, added together. A crisis tax lasts four seasons (one year).",
+      "chartKey": "Each year shows the community tax plus any crisis tax on harvest sales. A crisis tax lasts four seasons (one year).",
       "colShort": "Crisis tax or fee (one year)",
       "colTown": "Town rules and jobs started (+) or stopped (−)",
       "colRate": "Community tax",
       "totTownRate": "Community tax at the end",
       "totTownList": "What the town pays for at the end",
       "totAverage": "Average share of your harvest sales taken over the years you played",
-      "totHighest": "Most taken in any one year",
+      "totHighest": "Highest share of harvest sales taken in one year",
       "totFees": "Crisis fees paid",
-      "averageNote": "This average counts each of the {years} years you played, up to when the next meeting would have come. The community tax counts in every year it was in place. Each crisis tax counts for one year.",
+      "averageNote": "This average counts each of the {years} years you played, up to when the next meeting would have come. The community tax counts in every year it was in place. Each crisis tax on harvest sales counts for one year.",
       "reportTownCell": "Community tax: {pct}",
       "noTax": "no tax",
       "rulesHeading": "The town's rules for your farm",
@@ -1375,7 +1453,9 @@
       "chartKeyTwo": "In a year when a crisis tax has two rates, a shaded band shows both. The bottom of the band is the total share on the first {line} coins (community tax plus the lower rate). The top is the total share on coins above {line}.",
       "reportTwoCell": "{label} {pct}, then {pctOver} above {line} coins",
       "range": "{low} to {high}",
-      "rangeNote": "Where a crisis tax has two rates, the first number is for a farm that gets {line} coins or less for its harvests in the four seasons. The second number uses the higher rate on every coin. No farm pays quite that much, but a very big farm comes close."
+      "rangeNote": "Where a crisis tax has two rates, the first number is for a farm that gets {line} coins or less for its harvests in the four seasons. The second number uses the higher rate on every coin. No farm pays quite that much, but a very big farm comes close.",
+      "waterTaxRate": "Well owners pay {amount} for every {units} units of water they sell.",
+      "waterTaxNow": "{rate} This lasts {seasons} seasons."
     },
     "lines": [
       {

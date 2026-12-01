@@ -259,8 +259,8 @@
   const sideOf = card => E.text.label(card) + (debug ? ' (' + card.cardType + ')' : '');
   const pctText = n => Math.round(n * 10) / 10 + '%';
   const coinsText = n => Math.round(n).toLocaleString('en-US');
-  // A crisis tax with two rates (Roosevelt's step): `pct` on the first `overCoins` coins a farm's harvests bring in
-  // over the four seasons, `pctOver` on every coin above that. Any other tax has one rate, `pct`.
+  // A two-rate harvest tax takes `pct` on the first `overCoins` coins over four seasons,
+  // then `pctOver` on every coin above that. Other harvest taxes have one rate, `pct`.
   const twoRate = e => e.pctOver > e.pct && e.overCoins > 0;
   const overOf = e => (twoRate(e) ? e.pctOver : e.pct);
   const taxOn = (e, sold) => Math.min(sold, e.overCoins) * e.pct / 100 + Math.max(0, sold - e.overCoins) * e.pctOver / 100;
@@ -366,8 +366,16 @@
   // Short taxes and fees the vote at this record added (none if an offer they depend on was refused).
   function crisisMoney(rec) {
     const fx = E.effectsFor(rec);
-    return { taxes: fx.filter(e => e.type === 'harvestTax'), fees: fx.filter(e => e.type === 'flatFee') };
+    return {
+      harvestTaxes: fx.filter(e => e.type === 'harvestTax'),
+      waterTaxes: fx.filter(e => e.type === 'waterSalesTax'),
+      fees: fx.filter(e => e.type === 'flatFee')
+    };
   }
+  const waterRate = e => fill(CS.waterTaxRate, {
+    amount: e.coinsPerBatch + (e.coinsPerBatch === 1 ? ' coin' : ' coins'),
+    units: e.unitsPerBatch
+  });
   // A step that pays for two jobs lists them one by one, and a list of three or more gets a comma before "and",
   // so "food and housing" never runs into the "and" before it.
   const listText = list => {
@@ -490,11 +498,15 @@
     const lines = [], boxes = [];
     if (n) {
       const rec = st.ledger[n - 1], money = crisisMoney(rec);
-      money.taxes.forEach(e => {
+      money.harvestTaxes.forEach(e => {
         if (justVoted) { short += e.pct; shortOver += overOf(e); if (twoRate(e)) { line = e.overCoins; boxes.push(threeFarms(e)); } }
         lines.push(!justVoted ? `<span class="ended">${t(CS.shortTaxEnded, { label: e.label, n: rec.n, title: rec.crisisTitle })}</span>`
           : twoRate(e) ? t(CS.shortTaxNowTwo, { label: e.label, pct: pctText(e.pct), pctOver: pctText(e.pctOver), line: coinsText(e.overCoins) })
           : t(CS.shortTaxNow, { label: e.label, pct: pctText(e.pct) }));
+      });
+      money.waterTaxes.forEach(e => {
+        lines.push(justVoted ? t(CS.waterTaxNow, { seasons: e.seasons, rate: waterRate(e) })
+          : `<span class="ended">${t(CS.shortTaxEnded, { label: e.label.toLowerCase(), n: rec.n, title: rec.crisisTitle })}</span>`);
       });
       money.fees.forEach(e => {
         lines.push(justVoted ? t(CS.feeNow, { label: e.label, coins: e.coins })
@@ -599,7 +611,7 @@
     if (rec.soldShort > 0) h += `<p><b>${t(DS.landPartlySold, { n: rec.sold })}</b></p>`;
     // A worked example, for steps whose help and tax are easy to mix up.
     const passed = E.policyAt(E.crisisById[rec.crisisId], rec.enactedPos);
-    if (passed.example) h += `<div class="example"><b>${t(WASTE.exampleHeading || '')}</b><p>${esc(passed.example)}</p></div>`;
+    if (passed.example) h += `<div class="example"><b>${t(passed.exampleHeading || WASTE.exampleHeading || '')}</b><p>${esc(passed.example)}</p></div>`;
     if (debug) h += `<p class="meta">effects: ${esc(effectsText(r.effects))}</p>`;
     if (r.offer) {
       h += r.offer === 'pending'
@@ -643,7 +655,7 @@
   // ---------- end report ----------
   const OBJ_SHIFT = (C.cards.find(c => c.key === 'OBJ') || { explicitShift: 0 }).explicitShift;
 
-  // Share of every sale taken, year by year, from the community tax and the one-year crisis taxes (they add up).
+  // The community tax and short harvest taxes both apply to harvest sales.
   function taxYears(st) {
     const track = townTrack(st), out = [], n = st.ledger.length;
     for (let y = 0; y < yearsPlayed(n); y++) {
@@ -651,7 +663,7 @@
       const i = y < FIRST_YEAR ? -1 : Math.min(n - 1, Math.floor((y - FIRST_YEAR) / EVERY));
       const town = townAfter(track, i);
       const rec = i >= 0 && yearOf(i) === y ? st.ledger[i] : null;
-      const taxes = rec ? crisisMoney(rec).taxes : [];
+      const taxes = rec ? crisisMoney(rec).harvestTaxes : [];
       const short = taxes.reduce((a, e) => a + e.pct, 0), shortOver = taxes.reduce((a, e) => a + overOf(e), 0);
       // `total` is the share on a farm's first coins. `totalOver` is the share on coins above a two-rate tax's line
       // (the same as `total` in any other year). `line` is that line, or 0.
@@ -703,7 +715,7 @@
   function shortCell(r) {
     const m = crisisMoney(r);
     const taxBit = e => (twoRate(e) ? fill(CS.reportTwoCell, { label: e.label, pct: pctText(e.pct), pctOver: pctText(e.pctOver), line: coinsText(e.overCoins) }) : e.label + ' ' + pctText(e.pct));
-    const bits = m.taxes.map(taxBit).concat(m.fees.map(e => e.label + ' ' + e.coins + ' coins a season'));
+    const bits = m.harvestTaxes.map(taxBit).concat(m.waterTaxes.map(waterRate), m.fees.map(e => e.label + ' ' + e.coins + ' coins a season'));
     return bits.length ? bits.join(', ') : '—';
   }
 
@@ -729,7 +741,7 @@
       `</div><p class="muted small">${t(S.reportTrajectoryKey)}</p></div>`;
   }
 
-  // The share of every sale taken each year, 0 to 40, for both runs.
+  // The share of harvest sales taken each year for both runs.
   function taxChart(st, cfState) {
     const W = 640, H = 220, L = 44, R = 16, T = 12, B = 28;
     const you = taxYears(st), them = taxYears(cfState);
@@ -737,7 +749,7 @@
     const lastYear = you.length, yearStep = [5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000].find(n => n * 12 >= lastYear) || 10000;
     const x = yr => L + yr * (W - L - R) / lastYear;
     const y = v => T + (top - v) / top * (H - T - B);
-    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Share of your sales taken each year">`;
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t(CS.chartHeading)}">`;
     for (let v = 0; v <= top; v += 10) s += `<line class="grid-line" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="axis-text" x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}%</text>`;
     for (let yr = 0; yr <= lastYear; yr += yearStep) s += `<text class="axis-text" x="${x(yr)}" y="${H - 8}" text-anchor="middle">${yr === 0 ? 'year 0' : yr}</text>`;
     const steps = rows => rows.map(v => `${x(v.year)},${y(v.total)} ${x(v.year + 1)},${y(v.total)}`).join(' ');

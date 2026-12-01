@@ -14,9 +14,25 @@ Three files cross over. Nothing else in this folder is needed by the farm game.
 
 ## Pending migration from the seven-step simulator
 
-When porting the [draft drought policies](draft/content.json), make private water sales a source of farm income from the first season. A player with zero plots and zero harvests can build a well. Each season, reserve enough of its output for the player's thirsty crops, sell the surplus to neighbors, and credit the proceeds at season's end. A player who grows no crops can sell the entire output.
+Use the [draft drought policies and water prices](draft/content.json) when porting the simulator to the farm. A well costs **180 coins** to dig. A player can build one in the first season with zero plots and zero harvests. Each finished well level supplies **30 units per season**. One unit waters one regular plot. A crop specifically marked as needing extra water needs two units per plot. Set that amount per crop when migrating.
 
-Verify the migration with one finished level-one well and no crops. At the draft rates, it sells 10 units for 8 coins each and earns 80 coins per season, including outside a drought. Private sales continue under the fee, tax, and subsidy policies. When “The valley board controls all the well water” takes effect, existing and newly built wells belong to the board and earn the player no water-sale income. Sales resume if a later vote restores private ownership.
+Reserve the water the farm uses, then sell up to the amount that neighbors want. Water costs **1 coin per unit, delivery included**. Credit the owner for units actually sold at season’s end. Charge the tax on water sold. Water used on the owner’s land and crops sold by that owner are outside its tax base. A water-only business can sell all 30 units, including outside a drought. At full demand and with no water tax or other costs, that brings in 30 coins per season and pays back the 180 coins in six seasons.
+
+During a four-season water tax, use the seller’s total units sold and a buyer’s total units bought. Count small trades together across orders and seasons for the life of that policy. Track rates in eighths of a coin and settle cumulative whole coins so splitting an eight-unit order gives the same bill. Only farms that buy water and sell none that season may draw on the fund. Apply each payment to a water bill. The fund and the buyer together pay the seller the full price.
+
+| Meter | Seller puts in per 8 units sold | Fund pays toward buyers’ bills |
+|---|---|---|
+| 100 | 0 coins | 0 coins. A buyer pays all 8 coins. |
+| 83 | 1 coin | One unit for each qualifying buyer the fund can cover, once per season. |
+| 67 | 2 coins | The same one-unit benefit with more money for qualifying buyers. |
+| 50 | 3 coins | 2 per 8 units bought. The buyer pays 6. |
+| 33 | 4 coins | 3 per 8 units bought. The buyer pays 5. |
+| 17 | 6 coins | 4 per 8 units bought. The buyer pays 4. |
+| 0 | Private sales end | The council takes existing wells without payment and owns new wells. It gives out water by need. |
+
+At 83 and 67, look at each buyer’s crop sales over the previous four seasons. Buyers with less than 100 coins in crop sales qualify. Serve the lowest earners first. For example, four sellers who each sell eight units bring in 4 coins of tax at 83 or 8 at 67. The draft uses one coin in four to run the fund, leaving 3 or 6 coins to buy one unit apiece for three or six families.
+
+When a later vote ends public ownership, return the wells to the owners of their sites, including wells built during the takeover. Resume private sales under the new policy.
 
 ## 1. The shape of a crisis
 
