@@ -1031,7 +1031,7 @@ window.CONTENT = {
       "cardType": "Moral — rights",
       "explicitShift": 10,
       "conclusionPos": 90,
-      "argument": "My neighbor spent 180 coins to dig her well. When my tomatoes needed water, I was glad to buy it. She has the right to keep what I paid her. Let us make that deal ourselves."
+      "argument": "My neighbor spent 180 coins digging her well. When my tomatoes were drying up, her work gave me a way to save them. I had the right to ask for water. She had the right to name her price. We both said yes. What I paid her is hers. Let us keep our wells and trade water without a tax."
     },
     {
       "id": "D-LIB-M",
@@ -1043,7 +1043,7 @@ window.CONTENT = {
       "cardType": "Practical — markets, plus a floor",
       "explicitShift": -11,
       "conclusionPos": 60,
-      "argument": "Some families barely sold a crop last year. One coin could buy the water they need today. Let people keep their wells and sell water. For every 8 coins a seller earns, put 1 coin in the fund. That’s a 12.5% tax. Use it to buy one unit of water for a family that needs help. Start with the buyers who earned the least from their crops."
+      "argument": "A neighbor can water one regular plot for 1 coin. Digging a well costs 180. Let neighbors keep their wells and trade. For four seasons, have sellers put 1 of every 8 coins from water sales into a fund. That’s a 12.5% tax. The fund can buy one unit per season for a buyer who took in less than 100 coins from crops over the last four seasons. Help the buyers who earned the least first."
     },
     {
       "id": "D-PRO-M",
@@ -1055,7 +1055,7 @@ window.CONTENT = {
       "cardType": "Moral — fair shares",
       "explicitShift": -12,
       "conclusionPos": -30,
-      "argument": "A family shouldn’t lose its crop because it’s a few coins short. Well owners can keep their wells and share what they earn. For every 8 coins a seller earns, put 4 coins in the water fund. That’s half of each sale, a 50% tax. On an 8-coin water bill, the fund pays 3 and the buyer pays 5."
+      "argument": "Today my well is full and yours is dry. If our places were switched, I’d want my family to have a fair chance to save its crop. I should accept my share of that cost while I’m the one with water to sell. Let us keep our wells. For four seasons, put 4 of every 8 coins from water sales into the fund. That’s a 50% tax. On an 8-coin water bill, the fund pays 3 and the buyer pays 5."
     },
     {
       "id": "D-SOC",
@@ -1067,7 +1067,7 @@ window.CONTENT = {
       "cardType": "Moral — collective justice",
       "explicitShift": -15,
       "conclusionPos": -90,
-      "argument": "Some wells still have water while other farms are drying up. My family could lose its whole crop while the next bucket goes to whoever can pay. Give the council every well, without paying the owners. Let it send water first to the farms that need it most."
+      "argument": "The farmer dug the well, but the water runs under all our fields. When there’s one bucket left, whose crop will die first? That family should get the bucket. The valley should decide where it goes. Let the council take every well without paying the owners. End water sales and send water first to the farms that need it most."
     },
     {
       "id": "B-OBJ",
@@ -1079,7 +1079,7 @@ window.CONTENT = {
       "cardType": "Moral — rights",
       "explicitShift": 10,
       "conclusionPos": 90,
-      "argument": "We bought the seed and worked the field. We have the right to choose what to do with our harvest. Let us decide what to give our neighbor. If our farm caused the damage, we owe that neighbor for what we ruined."
+      "argument": "If my bad seed ruined your tomatoes, I owe you for what I destroyed. If the blight came from somewhere else, I still want to help you plant again. The harvest I worked for is mine, and giving you seed should be my choice. Let neighbors choose what to give, with no relief tax."
     },
     {
       "id": "B-LIB-M",
@@ -1091,7 +1091,7 @@ window.CONTENT = {
       "cardType": "Practical — markets, plus a floor",
       "explicitShift": -11,
       "conclusionPos": 60,
-      "argument": "It takes 9 coins to plant one tomato plot. That can get a neighbor growing again. Let farmers choose their own seed. For four seasons, have healthy farms put 5 coins out of every 100 coins of profit into a small fund for farms that lost crops."
+      "argument": "It takes 9 coins to replant one tomato plot. A small fund can help a family buy seed in time for planting. Farmers can still choose what to grow. For four seasons, have healthy farms put 5 coins out of every 100 coins of crop profit into the fund. Share the money among the farms that lost crops."
     },
     {
       "id": "B-PRO-M",
@@ -1103,7 +1103,7 @@ window.CONTENT = {
       "cardType": "Moral — fair shares",
       "explicitShift": -12,
       "conclusionPos": -60,
-      "argument": "Next time it could be our field that gets sick. If our crop stays healthy, we should share half our profit for four seasons. If we lose our crop, the fund can help us buy seed and pay our bills while we wait for the next harvest."
+      "argument": "When we planted, none of us knew whose field would get sick. I’d want the valley to stand by my family if we lost everything. Now my crop is healthy and yours is gone. It’s my turn to keep that promise. For four seasons, have healthy farms put half their crop profit into a fund for the families that lost crops."
     },
     {
       "id": "B-SOC",
@@ -1115,7 +1115,7 @@ window.CONTENT = {
       "cardType": "Moral — collective justice",
       "explicitShift": -15,
       "conclusionPos": -90,
-      "argument": "One family can go hungry while the next field is full. Let one board supply the seed and choose what each farm plants. Give it 1 basket out of every 5 we grow so it can send food to the families that need it most."
+      "argument": "Your children worked beside you just as mine did beside me. Blight struck your field and spared mine. Why should that decide which children eat? The valley should share the harvest so every family has food. Let one board supply the seed, choose what we plant, and take 1 basket out of every 5 for the families that need it most."
     },
     {
       "id": "E-OBJ",
