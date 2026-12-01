@@ -34,7 +34,7 @@ window.CONTENT = {
     {
       "id": "Drought",
       "title": "Drought",
-      "trigger": "A drought has left the valley short of water. Corn, tomatoes, and pumpkins need lots of water. Without enough, they sell for half the usual price. Each level of a finished well waters 10 of these crops. You can buy more water for 16 coins per crop. At the end of the season, your farm sells any spare well water. You get 8 coins for each crop's worth of water. The other 8 coins pay for delivery. Some farmers want the council to act.",
+      "trigger": "The valley is short of water. In a drought, corn, tomatoes, and pumpkins that go dry sell for half price. When wells are private, you can start a water business in your first season. You can dig wells and sell water to neighbors even if you never plant a crop. Each level of a finished well supplies enough water for 10 crops each season. Your crops use what they need, and at season’s end you sell the rest. A buyer pays 16 coins per crop’s worth of water. You get 8 coins and the other 8 pay for delivery. Some farmers want the council to act.",
       "lobby": "Valley Water Users' Association",
       "lobbyAsk": -30,
       "policies": [

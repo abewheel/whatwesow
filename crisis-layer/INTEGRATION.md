@@ -12,6 +12,12 @@ Three files cross over. Nothing else in this folder is needed by the farm game.
 
 `index.html` is the prototype's screen. It calls the same engine functions the farm game will, so it doubles as a reference for what to show and when.
 
+## Pending migration from the seven-step simulator
+
+When porting the [draft drought policies](draft/content.json), make private water sales a source of farm income from the first season. A player with zero plots and zero harvests can build a well. Each season, reserve enough of its output for the player's thirsty crops, sell the surplus to neighbors, and credit the proceeds at season's end. A player who grows no crops can sell the entire output.
+
+Verify the migration with one finished level-one well and no crops. At the draft rates, it sells 10 units for 8 coins each and earns 80 coins per season, including outside a drought. Private sales continue under the fee, tax, and subsidy policies. When “The valley board controls all the well water” takes effect, existing and newly built wells belong to the board and earn the player no water-sale income. Sales resume if a later vote restores private ownership.
+
 ## 1. The shape of a crisis
 
 1. The farm game decides a crisis fires (drought, blight, price crash, eminent domain, overproduction). The order in the prototype is fixed in `params.runOrder`. What We Sow keeps that order, fires one every four years, and picks the season from farm state (end of §4).
