@@ -369,6 +369,7 @@
     return {
       harvestTaxes: fx.filter(e => e.type === 'harvestTax'),
       waterTaxes: fx.filter(e => e.type === 'waterSalesTax'),
+      blightFunds: fx.filter(e => e.type === 'blightReliefFund'),
       fees: fx.filter(e => e.type === 'flatFee')
     };
   }
@@ -376,6 +377,7 @@
     amount: e.coinsPerBatch + (e.coinsPerBatch === 1 ? ' coin' : ' coins'),
     units: e.unitsPerBatch
   });
+  const blightReliefLine = (tpl, e, n) => fill(tpl, { pct: pctText(e.pct), seasons: e.seasons, n });
   // A step that pays for two jobs lists them one by one, and a list of three or more gets a comma before "and",
   // so "food and housing" never runs into the "and" before it.
   const listText = list => {
@@ -507,6 +509,10 @@
       money.waterTaxes.forEach(e => {
         lines.push(justVoted ? t(CS.waterTaxNow, { seasons: e.seasons, rate: waterRate(e) })
           : `<span class="ended">${t(CS.shortTaxEnded, { label: e.label.toLowerCase(), n: rec.n, title: rec.crisisTitle })}</span>`);
+      });
+      money.blightFunds.forEach(e => {
+        lines.push(justVoted ? esc(blightReliefLine(CS.blightReliefNow, e))
+          : `<span class="ended">${esc(blightReliefLine(CS.blightReliefEnded, e, rec.n))}</span>`);
       });
       money.fees.forEach(e => {
         lines.push(justVoted ? t(CS.feeNow, { label: e.label, coins: e.coins })
@@ -715,7 +721,11 @@
   function shortCell(r) {
     const m = crisisMoney(r);
     const taxBit = e => (twoRate(e) ? fill(CS.reportTwoCell, { label: e.label, pct: pctText(e.pct), pctOver: pctText(e.pctOver), line: coinsText(e.overCoins) }) : e.label + ' ' + pctText(e.pct));
-    const bits = m.harvestTaxes.map(taxBit).concat(m.waterTaxes.map(waterRate), m.fees.map(e => e.label + ' ' + e.coins + ' coins a season'));
+    const bits = m.harvestTaxes.map(taxBit).concat(
+      m.waterTaxes.map(waterRate),
+      m.blightFunds.map(e => blightReliefLine(CS.blightReliefNow, e)),
+      m.fees.map(e => e.label + ' ' + e.coins + ' coins a season')
+    );
     return bits.length ? bits.join(', ') : '—';
   }
 

@@ -14,6 +14,12 @@ Three files cross over. Nothing else in this folder is needed by the farm game.
 
 ## Pending migration from the seven-step simulator
 
+### One council mood for every crisis
+
+Carry the same council mood into every meeting. Moving toward statism in a blight debate shifts the range of policies the council will accept for drought, crop disease, land, and every other crisis. Movement toward freedom works the same way. For example, a blight argument can put a stricter water tax within reach. Enact a water policy only when drought actually comes up for a vote. At the blight meeting, apply the enacted blight effects. Existing drought rules continue on their own terms, including their expiry dates. Save the shared mood through the existing picks and replay logic.
+
+### Drought
+
 Use the [draft drought policies and water prices](draft/content.json) when porting the simulator to the farm. A well costs **180 coins** to dig. A player can build one in the first season with zero plots and zero harvests. Each finished well level supplies **30 units per season**. One unit waters one regular plot. A crop specifically marked as needing extra water needs two units per plot. Set that amount per crop when migrating.
 
 Reserve the water the farm uses, then sell up to the amount that neighbors want. Water costs **1 coin per unit, delivery included**. Credit the owner for units actually sold at season’s end. Charge the tax on water sold. Water used on the owner’s land and crops sold by that owner are outside its tax base. A water-only business can sell all 30 units, including outside a drought. At full demand and with no water tax or other costs, that brings in 30 coins per season and pays back the 180 coins in six seasons.
@@ -33,6 +39,26 @@ During a four-season water tax, use the seller’s total units sold and a buyer�
 At 83 and 67, look at each buyer’s crop sales over the previous four seasons. Buyers with less than 100 coins in crop sales qualify. Serve the lowest earners first. For example, four sellers who each sell eight units bring in 4 coins of tax at 83 or 8 at 67. The draft uses one coin in four to run the fund, leaving 3 or 6 coins to buy one unit apiece for three or six families.
 
 When a later vote ends public ownership, return the wells to the owners of their sites, including wells built during the takeover. Resume private sales under the new policy.
+
+### Crop disease
+
+For each outbreak, determine which farms lost crops **before the player chooses an argument**. The player can lose crops and receive aid, or stay healthy and pay into the fund when neighbors are hit. Tell the player what happened to their field and their neighbors. Save the affected farms and their crop losses with that outbreak so reloading or reopening the meeting preserves the result. Blight destroys the affected crop and leaves the land. Replant in the next normal planting season for that crop, with **zero extra seasons of waiting** at every position.
+
+The five fund policies last four seasons. Tax a healthy farm's **positive crop profit** over that period. Subtract seed, water, and other costs attributable to the crops sold before calculating the tax. A healthy farm with no profit owes nothing. A farm hit by this outbreak receives aid from the fund and owes no contribution to it. Use the existing one-in-four collection cost. Divide available cash among hit farms in proportion to their crop losses, capped at the value each lost. Families can spend the money as they choose. Keep relief payments and contributions separate from taxes on gross harvest sales, and settle each payment once, including after a save and reload.
+
+Check both player roles with five farms of five tomato plots each. Four healthy farms each sell 105 coins of tomatoes, spend 45 coins on seed and earn 60 coins of profit. The fifth loses a 105-coin harvest. Replanting all five plots costs 45 coins.
+
+| Meter | Healthy farm's profit tax | Each healthy farm pays | Cash to the one farm hit | Tomato plots it can replant from aid |
+|---|---|---|---|---|
+| 100 | 0% | 0 | 0 compulsory aid | 0. Gifts are voluntary. A farm that caused a neighbor's loss owes damages. |
+| 83 | 5% | 3 | 9 | 1 |
+| 67 | 10% | 6 | 18 | 2 |
+| 50 | 20% | 12 | 36 | 4 |
+| 33 | 30% | 18 | 54 | All 5, with 9 coins left |
+| 17 | 50% | 30 | 90 | All 5, with 45 coins left |
+| 0 | The board takes produce | One fifth of the harvest, worth 21 coins | The board assigns food and seed by need | The board chooses the crop and how much seed to supply. |
+
+At 0, the board supplies the seed and controls planting. Preserve the harvest that actually grew and transfer one basket in five to the board. If a later blight vote ends this rule, restore farm choice and end the board's harvest share.
 
 ## 1. The shape of a crisis
 

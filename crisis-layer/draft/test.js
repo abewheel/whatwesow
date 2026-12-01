@@ -22,11 +22,14 @@ function passDroughtAt(pos) {
 }
 
 // With the whole spectrum open, each card should enact the policy its speaker asks for.
-const cardTargets = Engine.hand('Drought', 0).map(card => {
-  const vote = Engine.replay([card.id], { startCenter: 0, halfWidth: 90, order: 'resolveThenShift' });
-  return [card.id, vote.ledger[0].enactedPos];
-});
-assert.deepEqual(Object.fromEntries(cardTargets), { 'D-OBJ': 90, 'D-LIB-M': 60, 'D-PRO-M': -30, 'D-SOC': -90 });
+function checkCardTargets(crisisId, previousPicks, expected) {
+  const cardTargets = Engine.hand(crisisId, previousPicks.length).map(card => {
+    const vote = Engine.replay([...previousPicks, card.id], { startCenter: 0, halfWidth: 180, order: 'resolveThenShift' });
+    return [card.id, vote.ledger[previousPicks.length].enactedPos];
+  });
+  assert.deepEqual(Object.fromEntries(cardTargets), expected);
+}
+checkCardTargets('Drought', [], { 'D-OBJ': 90, 'D-LIB-M': 60, 'D-PRO-M': -30, 'D-SOC': -90 });
 
 for (const [pos, coinsPerBatch, sellerKeeps] of waterTaxes) {
   const { effects, standing } = passDroughtAt(pos);
@@ -77,5 +80,82 @@ assert.ok(nationalized.effects.some(e => e.type === 'lockAction' && e.action ===
 assert.ok(!nationalized.effects.some(e => e.type === 'waterSalesTax'));
 assert.equal(nationalized.standing.length, 1);
 console.log('PASS drought taxes and private well sales at six positions, and uncompensated nationalization at the control endpoint');
+
+const blight = Engine.crisisById.Blight;
+assert.deepEqual(blight.policies.map(p => p.pos).sort((a, b) => b - a), positions);
+assert.equal(blight.replantDelaySeasons, 0);
+checkCardTargets('Blight', ['D-OBJ'], { 'B-OBJ': 90, 'B-LIB-M': 60, 'B-PRO-M': -60, 'B-SOC': -90 });
+
+function passBlightAt(pos) {
+  // The first drought pick shifts the center by at most ten points, so the same 30-point step is nearest at blight.
+  const state = Engine.replay(['D-OBJ', 'B-OBJ'], { startCenter: pos, resolution: 'center', order: 'resolveThenShift' });
+  const record = state.ledger[1];
+  assert.equal(record.crisisId, 'Blight');
+  assert.equal(record.enactedPos, pos);
+  return { effects: Engine.effectsFor(record), standing: state.standing.filter(rule => rule.crisisId === 'Blight') };
+}
+
+const voluntary = passBlightAt(90);
+assert.deepEqual(voluntary.effects, [{ type: 'damages', on: 'spreadBlight', per: 'actualCropLoss', duration: 'standing' }]);
+assert.equal(voluntary.standing.length, 1);
+
+const example = blight.blightExample;
+assert.deepEqual(example, { healthyFarms: 4, hitFarms: 1, plotsPerFarm: 5, salePerPlot: 21, seedPerPlot: 9 });
+const lostHarvest = example.plotsPerFarm * example.salePerPlot;
+const replantCost = example.plotsPerFarm * example.seedPerPlot;
+assert.equal(lostHarvest, 105);
+assert.equal(replantCost, 45);
+const healthyProfit = lostHarvest - replantCost;
+// [position, share of healthy profits, payout to the affected farm, plots it can replant from the payout]
+for (const [pos, pct, payout, replanted] of [[60, 5, 9, 1], [30, 10, 18, 2], [0, 20, 36, 4], [-30, 30, 54, 5], [-60, 50, 90, 5]]) {
+  const { effects, standing } = passBlightAt(pos);
+  assert.deepEqual(effects, [{
+    type: 'blightReliefFund', pct, seasons: 4, payer: 'healthyFarms', base: 'positiveCropProfit',
+    recipients: 'blightHitFarms', distribution: 'byCropLoss', cap: 'actualCropLoss', label: 'Blight relief fund'
+  }]);
+  assert.deepEqual(standing, [], 'A temporary relief fund left a standing rule at ' + pos);
+  const collected = example.healthyFarms * healthyProfit * effects[0].pct / 100;
+  const available = collected * (1 - globalThis.CONTENT.waste.shareLost);
+  const reliefPerFarm = Math.min(lostHarvest, available / example.hitFarms);
+  assert.equal(reliefPerFarm, payout);
+  assert.equal(Math.min(example.plotsPerFarm, Math.floor(reliefPerFarm / example.seedPerPlot)), replanted);
+}
+
+const seedBoard = passBlightAt(-90);
+assert.deepEqual(seedBoard.effects, [
+  { type: 'cropChoiceLocked', duration: 'standing' },
+  { type: 'boardHarvestShare', fraction: 0.2, distribution: 'byNeed', duration: 'standing' },
+  { type: 'boardSuppliesSeed', duration: 'standing' }
+]);
+assert.equal(seedBoard.standing.length, 1);
+console.log('PASS blight donations, relief amounts and replanting at five tax rates, and board control at the endpoint');
+
+// Two towns make the same picks except at blight. Their next drought vote sees the different council moods.
+const pageSettings = { order: globalThis.CONTENT.params.proposalOrder };
+const firstDrought = Engine.replay(['D-OBJ'], pageSettings);
+for (const [blightPick, mood, reachableDrought, nextMood, nextDrought] of [
+  ['B-PRO-M', 48, 60, 68, 30],
+  ['B-OBJ', 70, 90, 90, 60]
+]) {
+  const picks = ['D-OBJ', blightPick];
+  const afterBlight = Engine.replay(picks, pageSettings);
+  assert.equal(afterBlight.center, mood);
+  assert.equal(Engine.clamp(90, afterBlight.center, afterBlight.config), reachableDrought);
+  assert.deepEqual(afterBlight.ledger[0], firstDrought.ledger[0]);
+  assert.deepEqual(afterBlight.enacted.filter(p => p.crisisId === 'Drought'), firstDrought.enacted);
+  assert.deepEqual(afterBlight.standing.filter(rule => rule.crisisId === 'Drought'), firstDrought.standing);
+  const blightRecord = afterBlight.ledger[1];
+  assert.equal(blightRecord.crisisId, 'Blight');
+  assert.deepEqual(Engine.text.reveal(afterBlight).effects, Engine.policyAt(blight, blightRecord.enactedPos).effects);
+
+  const nextMeeting = Engine.replay([...picks, 'E-OBJ', 'O-OBJ', 'D-PRO-M'], pageSettings);
+  const nextDroughtRecord = nextMeeting.ledger[4];
+  assert.equal(nextMeeting.ledger[2].before, afterBlight.center);
+  assert.equal(nextDroughtRecord.before, nextMood);
+  assert.deepEqual(nextMeeting.enacted.filter(p => p.crisisId === 'Drought'), [
+    { crisisId: 'Drought', pos: 90 }, { crisisId: 'Drought', pos: nextDrought }
+  ]);
+}
+console.log('PASS blight shifts the window for a future drought vote while its earlier outcome stays in force');
 
 process.exit(sim.tests() ? 0 : 1);

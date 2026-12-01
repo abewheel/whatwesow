@@ -249,218 +249,192 @@ window.CONTENT = {
     {
       "id": "Blight",
       "title": "Crop disease",
-      "trigger": "A crop disease called blight is spreading through the valley. It comes from bad seed and spreads to nearby farms. It has already killed one of your crops. You can't plant that crop again for two planting seasons.",
+      "trigger": "A crop disease called blight has hit the valley. A farm that loses a crop keeps its land. It can plant again the next time that crop is in season. Picture five farms with five tomato plots each. Four have a healthy harvest. Each sells its tomatoes for 105 coins and spent 45 coins on seed. That leaves 60 coins of profit. The fifth farm loses all five plots of tomatoes. Fresh seed costs 9 coins per plot, so it needs 45 coins to plant all five again. You could be a healthy neighbor or the family that lost its crop. What should the council do?",
       "lobby": "Seed Trade Association",
       "lobbyAsk": -30,
       "policies": [
         {
           "pos": 90,
-          "name": "Buy any seed, and pay for any harm it does",
-          "immediate": "You can now buy premium seed. It costs 50% more, and you harvest 30% more from it. But about one planting in eight has the disease and dies. When one of your premium plantings dies, the disease spreads next door. Then you must pay your neighbors that crop's usual price, such as 34 coins for corn.",
-          "drag": "Any farm whose seed makes a neighbor's crop sick must pay the neighbor for that crop. You can still buy premium seed.",
-          "modifier": "Premium seed unlocked, and it stays (seed 1.5x, harvest 1.3x, 1 in 8 dies); a dead premium planting pays neighbors the crop's base price. No help: the lost crop stays blocked for two planting seasons.",
+          "name": "Let neighbors choose what to give",
+          "immediate": "If your crop stays healthy, you pay 0 coins in relief tax. You choose whether to help a neighbor. If your crop dies, you get 0 coins from the council. You can buy fresh seed with savings or gifts. A farm that caused the damage still owes its neighbor for what it ruined.",
+          "drag": "If your farm spreads blight to a neighbor, you must pay for the crop your neighbor lost.",
+          "modifier": "No relief tax or fund payout. Neighbors can give freely. Farms pay for crop losses they cause.",
           "effects": [
             {
-              "type": "unlockAction",
-              "action": "premiumSeed",
-              "seedMult": 1.5,
-              "yieldMult": 1.3,
-              "failOneIn": 8,
-              "duration": "standing"
-            },
-            {
               "type": "damages",
-              "on": "diseasedPremium",
-              "per": "baseSale",
+              "on": "spreadBlight",
+              "per": "actualCropLoss",
               "duration": "standing"
             }
           ],
           "tilesLost": 0,
           "offer": false,
-          "offerTiles": 0
+          "offerTiles": 0,
+          "exampleHeading": "Five tomato plots",
+          "example": "The fund pays for 0 plots. A gift of 9 coins buys seed for one plot. A family needs 45 coins to plant all five again."
         },
         {
           "pos": 60,
-          "name": "Seed sellers may add a 'checked safe' label",
-          "immediate": "The council sets what 'checked safe' means. A seed seller who puts the label on bad seed must pay for the harm that seed does. Sellers pay for their own checking. Seed sellers hurry to get the label, because buyers pay more for seed that has it. So soon almost all seed has the label, and seed costs more.",
-          "drag": "Seed costs about a quarter more.",
-          "modifier": "Seed costs 1.25x, and it stays. No premium seed. No money rule.",
+          "name": "5% of profit for a small fund",
+          "immediate": "For four seasons, each healthy farm pays 5 coins out of every 100 coins of crop profit into the blight fund. Profit is what a farm has left after paying for seed, water, and the other costs of growing its crop. A farm with no profit pays nothing. A farm hit by blight can get cash to plant again or pay bills. If several farms lose crops, a farm that lost twice as much gets twice as much help, up to the value of the crop it lost.",
+          "drag": "None",
+          "modifier": "Healthy farms pay 5% of crop profit for four seasons. Farms hit by blight share the fund based on the crops they lost.",
           "effects": [
             {
-              "type": "seedCostMult",
-              "mult": 1.25,
-              "duration": "standing"
+              "type": "blightReliefFund",
+              "pct": 5,
+              "seasons": 4,
+              "payer": "healthyFarms",
+              "base": "positiveCropProfit",
+              "recipients": "blightHitFarms",
+              "distribution": "byCropLoss",
+              "cap": "actualCropLoss",
+              "label": "Blight relief fund"
             }
           ],
           "tilesLost": 0,
           "offer": false,
-          "offerTiles": 0
+          "offerTiles": 0,
+          "exampleHeading": "If these were your five tomato plots",
+          "example": "If your tomatoes stay healthy, you pay 3 coins from your 60 coins of profit and keep 57. The four healthy farms put in 12 coins together. It takes 3 coins to run the fund. If yours is the farm that lost its tomatoes, you get 9 coins. That buys seed for 1 of your 5 plots."
         },
         {
           "pos": 30,
-          "name": "Seed labels, and a longer wait for the lost crop",
-          "immediate": "Seed sellers hurry to get the 'checked safe' label. Soon almost all seed has the label, and seed costs about a quarter more. Sellers pay for their own checking. The council also makes a rule for every farm. You can't plant your lost crop for three planting seasons, not two. That way the disease dies out first. The council collects no money and hands none out.",
-          "drag": "Seed costs about a quarter more.",
-          "modifier": "Seed costs 1.25x, and it stays. The lost crop waits 3 planting seasons, not 2. No money rule.",
+          "name": "10% of profit to give more help",
+          "immediate": "For four seasons, each healthy farm pays 10 coins out of every 100 coins of crop profit into the blight fund. Profit is what a farm has left after paying for seed, water, and the other costs of growing its crop. A farm with no profit pays nothing. A farm hit by blight can get cash to plant again or pay bills. If several farms lose crops, a farm that lost twice as much gets twice as much help, up to the value of the crop it lost.",
+          "drag": "None",
+          "modifier": "Healthy farms pay 10% of crop profit for four seasons. Farms hit by blight share the fund based on the crops they lost.",
           "effects": [
             {
-              "type": "seedCostMult",
-              "mult": 1.25,
-              "duration": "standing"
-            },
-            {
-              "type": "recoverySeasons",
-              "seasons": 3,
-              "duration": "once"
+              "type": "blightReliefFund",
+              "pct": 10,
+              "seasons": 4,
+              "payer": "healthyFarms",
+              "base": "positiveCropProfit",
+              "recipients": "blightHitFarms",
+              "distribution": "byCropLoss",
+              "cap": "actualCropLoss",
+              "label": "Blight relief fund"
             }
           ],
           "tilesLost": 0,
           "offer": false,
-          "offerTiles": 0
+          "offerTiles": 0,
+          "exampleHeading": "If these were your five tomato plots",
+          "example": "If your tomatoes stay healthy, you pay 6 coins from your 60 coins of profit and keep 54. The four healthy farms put in 24 coins together. It takes 6 coins to run the fund. If yours is the farm that lost its tomatoes, you get 18 coins. That buys seed for 2 of your 5 plots."
         },
         {
           "pos": 0,
-          "name": "Seed labels, a longer wait, and a label checker",
-          "immediate": "Seed sellers hurry to get the 'checked safe' label. Soon almost all seed has the label, and seed costs about a quarter more. You can't plant your lost crop for three planting seasons, not two. A county checker tests sellers' seed, so the label stays true. For the next four seasons, every farm pays the same 2 coins each season for this checker.",
-          "drag": "Seed costs about a quarter more.",
-          "modifier": "Seed costs 1.25x, and it stays. The lost crop waits 3 planting seasons. Every farm pays 2 coins a season for 4 seasons for a label checker.",
+          "name": "20% of profit to cover most of the seed bill",
+          "immediate": "For four seasons, each healthy farm pays 20 coins out of every 100 coins of crop profit into the blight fund. Profit is what a farm has left after paying for seed, water, and the other costs of growing its crop. A farm with no profit pays nothing. A farm hit by blight can get cash to plant again or pay bills. If several farms lose crops, a farm that lost twice as much gets twice as much help, up to the value of the crop it lost.",
+          "drag": "None",
+          "modifier": "Healthy farms pay 20% of crop profit for four seasons. Farms hit by blight share the fund based on the crops they lost.",
           "effects": [
             {
-              "type": "seedCostMult",
-              "mult": 1.25,
-              "duration": "standing"
-            },
-            {
-              "type": "recoverySeasons",
-              "seasons": 3,
-              "duration": "once"
-            },
-            {
-              "type": "flatFee",
-              "coins": 2,
+              "type": "blightReliefFund",
+              "pct": 20,
               "seasons": 4,
-              "label": "Label checker fee"
+              "payer": "healthyFarms",
+              "base": "positiveCropProfit",
+              "recipients": "blightHitFarms",
+              "distribution": "byCropLoss",
+              "cap": "actualCropLoss",
+              "label": "Blight relief fund"
             }
           ],
           "tilesLost": 0,
           "offer": false,
-          "offerTiles": 0
+          "offerTiles": 0,
+          "exampleHeading": "If these were your five tomato plots",
+          "example": "If your tomatoes stay healthy, you pay 12 coins from your 60 coins of profit and keep 48. The four healthy farms put in 48 coins together. It takes 12 coins to run the fund. If yours is the farm that lost its tomatoes, you get 36 coins. That buys seed for 4 of your 5 plots."
         },
         {
           "pos": -30,
-          "name": "Seed labels, a longer wait, plus a floor for the neediest",
-          "immediate": "Seed sellers hurry to get the 'checked safe' label. Soon almost all seed has the label, and seed costs about a quarter more. You can't plant your lost crop for three planting seasons, not two. For the next four seasons, the council takes 5% of the coins from every harvest you sell. After that, any farm that earned less than 100 coins in those four seasons gets half the difference between what it earned and 100 coins. That farm can spend those coins on anything.",
-          "drag": "Seed costs about a quarter more.",
-          "modifier": "Seed costs 1.25x, and it stays. The lost crop waits 3 planting seasons. 5% of every sale for 4 seasons; then a farm that earned under 100 in those seasons gets half the gap, to spend on anything.",
+          "name": "30% of profit to cover the whole seed bill",
+          "immediate": "For four seasons, each healthy farm pays 30 coins out of every 100 coins of crop profit into the blight fund. Profit is what a farm has left after paying for seed, water, and the other costs of growing its crop. A farm with no profit pays nothing. A farm hit by blight can get cash to plant again or pay bills. If several farms lose crops, a farm that lost twice as much gets twice as much help, up to the value of the crop it lost.",
+          "drag": "None",
+          "modifier": "Healthy farms pay 30% of crop profit for four seasons. Farms hit by blight share the fund based on the crops they lost.",
           "effects": [
             {
-              "type": "seedCostMult",
-              "mult": 1.25,
-              "duration": "standing"
-            },
-            {
-              "type": "recoverySeasons",
-              "seasons": 3,
-              "duration": "once"
-            },
-            {
-              "type": "harvestTax",
-              "pct": 5,
+              "type": "blightReliefFund",
+              "pct": 30,
               "seasons": 4,
-              "label": "Crop disease floor tax"
-            },
-            {
-              "type": "incomeFloor",
-              "line": 100,
-              "share": 0.5
+              "payer": "healthyFarms",
+              "base": "positiveCropProfit",
+              "recipients": "blightHitFarms",
+              "distribution": "byCropLoss",
+              "cap": "actualCropLoss",
+              "label": "Blight relief fund"
             }
           ],
           "tilesLost": 0,
           "offer": false,
-          "offerTiles": 0
+          "offerTiles": 0,
+          "exampleHeading": "If these were your five tomato plots",
+          "example": "If your tomatoes stay healthy, you pay 18 coins from your 60 coins of profit and keep 42. The four healthy farms put in 72 coins together. It takes 18 coins to run the fund. If yours is the farm that lost its tomatoes, you get 54 coins. You can plant all 5 plots and have 9 coins left."
         },
         {
           "pos": -60,
-          "name": "Checked seed for all, with permits and a harvest tax",
-          "immediate": "The county now checks every seller's seed. Checked seed costs about a quarter more, to pay the seed checkers. For the next four seasons, a tax takes a share of the coins from every harvest you sell. It takes 10% of the first 4,000 of those coins in the four seasons, and 20% of every coin above 4,000. So a farm that sells a lot pays a bigger share. The tax pays to run the county's permit office. The council keeps any coins left over. With every farm's seed checked, the disease can't come back to your fields. You don't need a permit this season. Your lost crop isn't blocked, so you can plant it again in its next planting season.",
-          "drag": "Checked seed costs about a quarter more. The seed is treated to stop the disease, so you harvest 10% less. You need a permit to plant, so the county knows every plot uses checked seed. Get the permit at the council office the season before you plant. You can't plant the same crop twice in a row on one plot. If you plant without a permit, or plant the same crop twice in a row, you pay a fine.",
-          "modifier": "Lost crop not blocked; no permit needed this season. Harvest tax for 4 seasons: 10% of the first 4,000 coins sold, 20% above that. These stay: seed 1.25x, harvests 0.9x, a permit the season before planting, no crop twice in a row on a plot, fines (3x the crop price).",
+          "name": "Half the profit to help until harvest",
+          "immediate": "For four seasons, each healthy farm pays 50 coins out of every 100 coins of crop profit into the blight fund. Profit is what a farm has left after paying for seed, water, and the other costs of growing its crop. A farm with no profit pays nothing. A farm hit by blight can get cash to plant again or pay bills. If several farms lose crops, a farm that lost twice as much gets twice as much help, up to the value of the crop it lost.",
+          "drag": "None",
+          "modifier": "Healthy farms pay 50% of crop profit for four seasons. Farms hit by blight share the fund based on the crops they lost.",
           "effects": [
             {
-              "type": "recoverySeasons",
-              "seasons": 0,
-              "duration": "once"
-            },
-            {
-              "type": "harvestTax",
-              "pct": 10,
+              "type": "blightReliefFund",
+              "pct": 50,
               "seasons": 4,
-              "label": "Permit office tax",
-              "pctOver": 20,
-              "overCoins": 4000
-            },
-            {
-              "type": "permitDelay",
-              "on": "plant",
-              "duration": "standing",
-              "afterSeasons": 1
-            },
-            {
-              "type": "cropRotation",
-              "duration": "standing"
-            },
-            {
-              "type": "yieldMult",
-              "mult": 0.9,
-              "duration": "standing"
-            },
-            {
-              "type": "fine",
-              "perPlanting": 3,
-              "duration": "standing"
-            },
-            {
-              "type": "seedCostMult",
-              "mult": 1.25,
-              "duration": "standing"
+              "payer": "healthyFarms",
+              "base": "positiveCropProfit",
+              "recipients": "blightHitFarms",
+              "distribution": "byCropLoss",
+              "cap": "actualCropLoss",
+              "label": "Blight relief fund"
             }
           ],
           "tilesLost": 0,
           "offer": false,
-          "offerTiles": 0
+          "offerTiles": 0,
+          "exampleHeading": "If these were your five tomato plots",
+          "example": "If your tomatoes stay healthy, you pay 30 coins from your 60 coins of profit and keep 30. The four healthy farms put in 120 coins together. It takes 30 coins to run the fund. If yours is the farm that lost its tomatoes, you get 90 coins. You can plant all 5 plots and have 45 coins left for other bills."
         },
         {
           "pos": -90,
-          "name": "A valley seed board picks your crops",
-          "immediate": "All your seed now comes from the seed board. It checks the seed, so seed costs about a quarter more. Each season, the board chooses one crop for you to grow.",
-          "drag": "The seed board decides what you grow, and its seed costs about a quarter more. The board keeps a fifth of every crop to hand out by need, so you harvest 20% less from every crop. If you plant a crop the board didn't choose, you pay a fine.",
-          "modifier": "These stay: all seed from the board at 1.25x, the board picks the crop, harvests 0.8x, fines (3x the crop price) for any other crop. No money rule.",
+          "name": "The board runs planting",
+          "immediate": "The seed board supplies the seed and picks what each farm may plant. It takes 1 out of every 5 baskets grown and gives food to families it thinks need it most. A family hit by blight can plant in the crop’s next season if the board gives it that seed.",
+          "drag": "The board supplies the seed, chooses the crop each season, and takes 1 in 5 baskets from each harvest to share by need.",
+          "modifier": "The board controls seed and crop choice, collects one fifth of each harvest in food, and gives it out by need.",
           "effects": [
             {
               "type": "cropChoiceLocked",
               "duration": "standing"
             },
             {
-              "type": "yieldMult",
-              "mult": 0.8,
+              "type": "boardHarvestShare",
+              "fraction": 0.2,
+              "distribution": "byNeed",
               "duration": "standing"
             },
             {
-              "type": "fine",
-              "perPlanting": 3,
-              "duration": "standing"
-            },
-            {
-              "type": "seedCostMult",
-              "mult": 1.25,
+              "type": "boardSuppliesSeed",
               "duration": "standing"
             }
           ],
           "tilesLost": 0,
           "offer": false,
-          "offerTiles": 0
+          "offerTiles": 0,
+          "exampleHeading": "If these were your five tomato plots",
+          "example": "If your harvest is worth 105 coins, you give the board tomatoes worth 21 coins. If you lose your crop, the board decides what food and seed you get. If it gives you tomato seed for five plots, you can plant all five. If it chooses another crop, you can plant 0 tomato plots."
         }
-      ]
+      ],
+      "replantDelaySeasons": 0,
+      "blightExample": {
+        "healthyFarms": 4,
+        "hitFarms": 1,
+        "plotsPerFarm": 5,
+        "salePerPlot": 21,
+        "seedPerPlot": 9
+      }
     },
     {
       "id": "Eminent domain",
@@ -1105,7 +1079,7 @@ window.CONTENT = {
       "cardType": "Moral — rights",
       "explicitShift": 10,
       "conclusionPos": 90,
-      "argument": "You have a right to choose your own seed. You may choose seed that grows more, even if it could carry disease. If it fails, you lose the crop. If it makes a neighbor's crops sick, you must pay for the damage. The council should protect each farm's rights. It should leave the choice of seed to you."
+      "argument": "We bought the seed and worked the field. We have the right to choose what to do with our harvest. Let us decide what to give our neighbor. If our farm caused the damage, we owe that neighbor for what we ruined."
     },
     {
       "id": "B-LIB-M",
@@ -1116,8 +1090,8 @@ window.CONTENT = {
       "premiseType": "practical_floor",
       "cardType": "Practical — markets, plus a floor",
       "explicitShift": -11,
-      "conclusionPos": -30,
-      "argument": "Farmers need a way to spot safe seed. Let sellers earn a 'checked safe' label. They'll want it because buyers pay more for seed they trust. But no family should lack money for basic needs. For four seasons, tax every harvest sale at 5%. Use the tax to help farms that earn too little. Let them spend the money as they choose. Seed will cost more and every farm pays the tax, but farmers still choose their seed."
+      "conclusionPos": 60,
+      "argument": "It takes 9 coins to plant one tomato plot. That can get a neighbor growing again. Let farmers choose their own seed. For four seasons, have healthy farms put 5 coins out of every 100 coins of profit into a small fund for farms that lost crops."
     },
     {
       "id": "B-PRO-M",
@@ -1129,7 +1103,7 @@ window.CONTENT = {
       "cardType": "Moral — fair shares",
       "explicitShift": -12,
       "conclusionPos": -60,
-      "argument": "Every farm deserves safe seed, rich or poor. The county should check all seed, with a tax on every harvest to help pay the cost. A farm that sells a lot should pay a bigger share of its coins, because it can spare more. Farmers must get permission to plant and switch crops on each plot. Treated seed will cost more and grow 10% less. These rules will bring safe seed to every field."
+      "argument": "Next time it could be our field that gets sick. If our crop stays healthy, we should share half our profit for four seasons. If we lose our crop, the fund can help us buy seed and pay our bills while we wait for the next harvest."
     },
     {
       "id": "B-SOC",
@@ -1141,7 +1115,7 @@ window.CONTENT = {
       "cardType": "Moral — collective justice",
       "explicitShift": -15,
       "conclusionPos": -90,
-      "argument": "The whole valley comes first. The food we grow belongs to all of us. One farm's bad seed can spread disease to its neighbors. A single seed board should supply all seed and choose what we plant. Seed will cost more, and each farm will keep less of its harvest. But protecting the valley matters more than any one farm."
+      "argument": "One family can go hungry while the next field is full. Let one board supply the seed and choose what each farm plants. Give it 1 basket out of every 5 we grow so it can send food to the families that need it most."
     },
     {
       "id": "E-OBJ",
@@ -1305,8 +1279,8 @@ window.CONTENT = {
     "argumentType": "{persona} · {type}",
     "axisControl": "← Communism (0)",
     "axisFreedom": "Laissez-faire capitalism (100) →",
-    "legendNow": "The shaded part shows the policies the council is open to now. Any policy outside it goes too far for the council. The dot is the council's mood.",
-    "legendBefore": "The shaded part shows the policies the council was open to before this meeting. The dashed part shows the policies it is open to after this meeting.",
+    "legendNow": "The shaded part shows what the council is open to today. Its mood carries over to every crisis. A new water rule still needs a drought vote.",
+    "legendBefore": "The shaded part shows what the council was open to before this meeting. The dashed part shows what it is open to now. This mood carries over to every crisis.",
     "decidedBefore": "The council voted before its mood moved.",
     "decidedAfter": "The council voted after its mood moved.",
     "markerAsked": "▼ asked for",
@@ -1334,7 +1308,7 @@ window.CONTENT = {
       "moral_common_good": "You argued about what's best for everyone. The other side said more government control is best for the whole valley. So the other side won the argument with the same reason you gave.",
       "moral_positive_right": "You argued for more government control yourself.",
       "moral_collective": "You argued for more government control yourself. You said the group comes first, so the valley should hand out what each farm needs.",
-      "practical_floor": "You said people do well when they can buy and sell. You also said the council could take part of each sale to help another family. The next question was how much it could take.",
+      "practical_floor": "You said people do well when they can buy and sell. You also said the council could take some of what farms earn to help another family. The next question was how much it could take.",
       "moral_fair_share": "You argued for more government control yourself. You said what the valley has should be shared fairly. The other side agreed and only asked to share more."
     },
     "answerPast": {
@@ -1343,7 +1317,7 @@ window.CONTENT = {
       "moral_common_good": "You argued about what's best for everyone. But the other side won the argument with that same reason.",
       "moral_positive_right": "You argued for more government control yourself.",
       "moral_collective": "You argued for more government control yourself.",
-      "practical_floor": "You said people do well when they can buy and sell. You also said the council could take part of each sale to help another family.",
+      "practical_floor": "You said people do well when they can buy and sell. You also said the council could take some of what farms earn to help another family.",
       "moral_fair_share": "You argued for more government control yourself."
     },
     "oppositionAnswered": "The other side",
@@ -1455,7 +1429,9 @@ window.CONTENT = {
       "range": "{low} to {high}",
       "rangeNote": "Where a crisis tax has two rates, the first number is for a farm that gets {line} coins or less for its harvests in the four seasons. The second number uses the higher rate on every coin. No farm pays quite that much, but a very big farm comes close.",
       "waterTaxRate": "Well owners pay {amount} for every {units} units of water they sell.",
-      "waterTaxNow": "{rate} This lasts {seasons} seasons."
+      "waterTaxNow": "{rate} This lasts {seasons} seasons.",
+      "blightReliefNow": "For {seasons} seasons, farms the blight missed pay {pct} of their crop profits into the fund. A farm with no profit pays nothing. Farms that lost crops to blight share the money.",
+      "blightReliefEnded": "The blight fund from crisis {n} has ended. For {seasons} seasons, farms the blight missed paid {pct} of their crop profits to help farms that lost crops."
     },
     "lines": [
       {
