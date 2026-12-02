@@ -14,11 +14,11 @@ Three files cross over. Nothing else in this folder is needed by the farm game.
 
 ## Pending migration from the seven-step simulator
 
-The draft has four crises. Its six meetings are drought, crop disease, too much of one crop, drought, prices drop, and too much of one crop, in that order. Use this rotation when porting the draft. The land meetings in the current farm schedule have been retired from the simulator.
+The draft has three crises. Its five meetings are drought, crop disease, too much of one crop, drought, and too much of one crop, in that order. Use this rotation when porting the draft. Land and market-crash meetings have been retired from the simulator.
 
 ### One council mood for every crisis
 
-Carry the same council mood into every meeting. Moving toward statism in a blight debate shifts the range of policies the council will accept in all four crises. Movement toward freedom works the same way. For example, a blight argument can put a stricter water tax within reach. Enact a water policy only when drought actually comes up for a vote. At the blight meeting, apply the enacted blight effects. Existing drought rules continue on their own terms, including their expiry dates. Save the shared mood through the existing picks and replay logic.
+Carry the same council mood into every meeting. Moving toward statism in a blight debate shifts the range of policies the council will accept in all three crises. Movement toward freedom works the same way. For example, a blight argument can put a stricter water tax within reach. Enact a water policy only when drought actually comes up for a vote. At the blight meeting, apply the enacted blight effects. Existing drought rules continue on their own terms, including their expiry dates. Save the shared mood through the existing picks and replay logic.
 
 ### Drought
 
@@ -64,9 +64,22 @@ At 0, the board supplies the seed and controls planting. Preserve the harvest th
 
 ### Too much of one crop
 
-The price of the affected crop falls by a quarter that fall. In the simulator's example, a basket of corn that sold for 4 coins now sells for 3. The growers hope cutting supply will raise the price. Agreeing to destroy corn carries no guaranteed price increase.
+Oversupply drops the price of corn by a quarter for one fall. In the example, a basket that sold for 4 coins sells for 3, while the rent stays the same. Families can sell their whole harvest at every private-ownership step.
 
-At 100 the family can sell its whole harvest. At 83, ask whether the family agrees to destroy one basket out of eight. At 67, 50, 33 and 17, every farm must destroy one, two, four and six baskets out of eight, respectively. Apply the share to each farm's total fall harvest of the affected crop, round down to whole baskets, and count baskets already destroyed. This keeps the total the same whether a player harvests one plot at a time or several at once. Destroyed food earns no coins. These rules expire after fall.
+Settle the player's corn tax and check once at the close of that fall. Start with the player's fall corn sales and subtract the costs of growing the corn, including seed, water and its share of fixed bills such as rent. Calculate the tax on any profit left before the check arrives. A player who breaks even or loses money pays zero. Keep the corn tax separate from the community tax on gross sales.
+
+Each policy sets a tax rate and a fixed check in coins (`pct` and `checkCoins`). In the story, the town uses the corn tax to send the same check to every farm, including farms that paid in. The game only needs the player's corn profit and those two policy values. The check is independent of the number of neighbors, their harvests, and the cost of running the fund. Record settlement once so a reload preserves the same balance.
+
+| Meter | Tax on corn profit | Check your farm gets |
+|---|---:|---:|
+| 100 | 0% | 0 coins |
+| 83 | 5% | 1 coin |
+| 67 | 10% | 2 coins |
+| 50 | 20% | 4 coins |
+| 33 | 30% | 6 coins |
+| 17 | 50% | 10 coins |
+
+At 50, a player who made 80 coins of corn profit pays 16 coins, receives 4 and finishes with 68. If their corn sales left them 4 coins short instead, they pay zero and the same 4-coin check covers the shortfall. At 100, the family decides whether and how to help a neighbor.
 
 At 0, record the town as the owner of every farm, with zero payment to the families. Keep the fields in production. The council directs planting, takes the harvest, distributes food by need and receives the coins from crop sales. Use the standing ownership rule across subsequent meetings. When a later oversupply decision ends the takeover, return each farm to its family and apply the other crisis rules still in force.
 

@@ -130,12 +130,12 @@ assert.deepEqual(seedBoard.effects, [
 assert.equal(seedBoard.standing.length, 1);
 console.log('PASS blight donations, relief amounts and replanting at five tax rates, and board control at the endpoint');
 
-const rotation = ['Drought', 'Blight', 'Overproduction', 'Drought', 'Price crash', 'Overproduction'];
+const rotation = ['Drought', 'Blight', 'Overproduction', 'Drought', 'Overproduction'];
 assert.deepEqual(Object.keys(Engine.crisisById).sort(), [...new Set(rotation)].sort());
 assert.deepEqual(CONTENT.params.runOrder, rotation);
 assert.deepEqual(sim.run('OBJ', {}, rotation.length * 2).ledger.map(record => record.crisisId), [...rotation, ...rotation]);
 assert.ok(CONTENT.cards.every(card => rotation.includes(card.crisis)));
-console.log('PASS four active crises repeat in the six-meeting order');
+console.log('PASS three active crises repeat in the five-meeting order');
 
 const oversupply = Engine.crisisById.Overproduction;
 assert.deepEqual(oversupply.policies.map(p => p.pos).sort((a, b) => b - a), positions);
@@ -154,32 +154,29 @@ const unrestricted = passOversupplyAt(90);
 assert.equal(unrestricted.state.farmOwner, 'family');
 assert.equal(unrestricted.reveal.offer, null);
 assert.deepEqual(unrestricted.reveal.effects, []);
-for (const [choice, result] of [['O-LIB-M', 'pending'], ['O-LIB-M:decline', 'declined']]) {
-  const { state, reveal } = passOversupplyAt(60, choice);
-  assert.equal(reveal.offer, result);
-  assert.equal(reveal.answer, CONTENT.strings.answer.practical);
-  assert.deepEqual(reveal.effects, []);
-  assert.equal(state.farmOwner, 'family');
-}
+assert.equal(passOversupplyAt(60, 'O-LIB-M').reveal.answer, CONTENT.strings.answer.practical);
+const cornExample = oversupply.cornFundExample;
+assert.deepEqual(cornExample, { profit: 80, short: 4 });
 
-// Baskets destroyed from full fall harvests of 3, 8 and 15 baskets; small harvests round down.
-for (const [pos, baskets, destroyed] of [
-  [60, 1, [0, 1, 1]], [30, 1, [0, 1, 1]], [0, 2, [0, 2, 3]], [-30, 4, [1, 4, 7]], [-60, 6, [2, 6, 11]]
-]) {
-  const voluntary = pos === 60;
-  const { state, reveal } = passOversupplyAt(pos, voluntary ? 'O-LIB-M:accept' : 'O-OBJ');
-  assert.equal(reveal.offer, voluntary ? 'accepted' : null);
+// [spectrum position, tax rate, tax on an 80-coin profit, check for any farm]
+for (const [pos, pct, tax, check] of [[60, 5, 4, 1], [30, 10, 8, 2], [0, 20, 16, 4], [-30, 30, 24, 6], [-60, 50, 40, 10]]) {
+  const { state, reveal } = passOversupplyAt(pos);
+  assert.equal(reveal.offer, null);
   assert.equal(state.farmOwner, 'family');
   assert.ok(!state.standing.some(rule => rule.crisisId === 'Overproduction'));
-  const expected = {
-    type: 'destroyHarvestShare', crop: 'top', baskets, perBaskets: 8,
-    rounding: 'down', basis: 'farmHarvestThisFall', duration: 'crisis'
-  };
-  if (voluntary) expected.onAccept = true;
-  assert.deepEqual(reveal.effects, [expected]);
-  const [share] = reveal.effects;
-  assert.deepEqual([3, 8, 15].map(total => Math.floor(total * share.baskets / share.perBaskets)), destroyed);
+  assert.deepEqual(reveal.effects, [{
+    type: 'cornProfitFund', pct, checkCoins: check, seasons: 1, base: 'positiveCornProfit',
+    recipients: 'allFarms', distribution: 'equalPerFarm', label: 'Corn fund'
+  }]);
+  const effect = reveal.effects[0];
+  assert.deepEqual(Engine.cornFundForFarm(cornExample.profit, effect), { tax, check, balance: 80 - tax + check });
+  assert.deepEqual(Engine.cornFundForFarm(-cornExample.short, effect), { tax: 0, check, balance: -4 + check });
+  assert.deepEqual(Engine.cornFundForFarm(0, effect), { tax: 0, check, balance: check });
 }
+
+// The check comes directly from the policy even when the player's own tax is only half a coin.
+const halfTax = Engine.policyAt(oversupply, -60).effects[0];
+assert.deepEqual(Engine.cornFundForFarm(1, halfTax), { tax: 0.5, check: 10, balance: 10.5 });
 
 const openWindow = { startCenter: 0, halfWidth: 180, order: CONTENT.params.proposalOrder };
 const takeoverPicks = ['D-SOC', 'B-SOC', 'O-SOC'];
@@ -198,7 +195,7 @@ assert.deepEqual(Engine.text.reveal(takeover).effects, [
 assert.equal(sim.run('SOC', openWindow, 3).final.farmOwner, 'town');
 
 // Other crises can change their own rules while the town still owns the farm.
-const intervening = [...takeoverPicks, 'D-OBJ', 'P-OBJ'];
+const intervening = [...takeoverPicks, 'D-OBJ'];
 const stillTown = Engine.replay(intervening, openWindow);
 assert.equal(stillTown.farmOwner, 'town');
 assert.ok(!stillTown.standing.some(rule => rule.crisisId === 'Drought'));
@@ -207,13 +204,17 @@ const restored = Engine.replay([...intervening, 'O-OBJ'], openWindow);
 assert.equal(restored.farmOwner, 'family');
 assert.deepEqual(restored.standing.filter(rule => rule.crisisId !== 'Overproduction'),
   stillTown.standing.filter(rule => rule.crisisId !== 'Overproduction'));
-for (const [proposal, owner] of [['O-LIB-M', 'town'], ['O-LIB-M:accept', 'family'], ['O-LIB-M:decline', 'family']]) {
-  assert.equal(Engine.replay([...intervening, proposal], openWindow).farmOwner, owner);
+for (const pick of ['O-LIB-M', 'O-LIB-M:accept', 'O-LIB-M:decline']) {
+  // An old answer to the retired crop deal cannot delay a new corn fund or the return of family ownership.
+  const state = Engine.replay([...intervening, pick], openWindow);
+  assert.equal(state.farmOwner, 'family');
+  assert.equal(Engine.text.reveal(state).offer, null);
+  assert.deepEqual(Engine.text.reveal(state).effects, Engine.policyAt(oversupply, 60).effects);
 }
 for (const rules of ['strictest', 'pile']) {
   assert.equal(Engine.replay([...intervening, 'O-OBJ'], { ...openWindow, rules }).farmOwner, 'town');
 }
-console.log('PASS all seven oversupply steps, voluntary cuts, basket shares and standing collective ownership');
+console.log('PASS all seven oversupply steps, equal checks and standing collective ownership');
 
 // Two towns make the same picks except at blight. Their next drought vote sees the different council moods.
 const pageSettings = { order: globalThis.CONTENT.params.proposalOrder };

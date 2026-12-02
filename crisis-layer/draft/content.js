@@ -11,7 +11,6 @@ window.CONTENT = {
       "Blight",
       "Overproduction",
       "Drought",
-      "Price crash",
       "Overproduction"
     ],
     "farmTiles": 24,
@@ -439,17 +438,17 @@ window.CONTENT = {
     {
       "id": "Overproduction",
       "title": "Too much of one crop",
-      "trigger": "Your farm grew more corn than ever. Other farms had a big harvest, too. Buyers used to pay 4 coins for a basket. Now there’s so much corn that they offer only 3. Some neighbors want farms to destroy good corn. They hope buyers will pay more if there’s less to buy. Say you grew 8 baskets. Who gets to decide what happens to them?",
+      "trigger": "Corn used to sell for 4 coins a basket. So many farms grew corn this fall that buyers can get a basket for 3 coins. Rent still costs just as much. Some families sell every basket and still come up short. Should farms pay a tax on corn profit so every farm gets a check? Corn profit is what’s left after paying for seed, water, and bills like rent.",
       "lobby": "Growers' Association",
       "lobbyAsk": -30,
-      "note": "Corn is the example. The rule applies to the crop your farm grew the most of when the glut hit.",
+      "note": "The price drop and the fund apply to corn this fall. The other crops keep their usual prices.",
       "policies": [
         {
           "pos": 90,
-          "name": "Let farmers sell all they grow",
-          "immediate": "You can offer all 8 baskets for sale. If buyers pay 3 coins for each one, you get 24 coins. You decide what to plant next time.",
+          "name": "Let each family choose whether and how to help",
+          "immediate": "Your family keeps what it earns from corn. You pay 0 coins in corn tax and get 0 coins from the town. You choose whether to help a neighbor and how.",
           "drag": "None",
-          "modifier": "No baskets must be destroyed. Farmers choose how much to sell.",
+          "modifier": "Corn stays at 3 coins a basket this fall. There is no corn tax or check. Families may help each other.",
           "effects": [],
           "tilesLost": 0,
           "offer": false,
@@ -457,41 +456,42 @@ window.CONTENT = {
         },
         {
           "pos": 60,
-          "name": "Ask farms to destroy 1 basket out of 8",
-          "immediate": "The council asks each farm to destroy 1 basket out of every 8 this fall. You can say yes and offer 7 baskets for sale. You can say no and offer all 8. Buyers decide what they will pay.",
+          "name": "Tax 5 of every 100 coins of corn profit",
+          "immediate": "This fall, you pay 5 of every 100 coins of corn profit into the corn fund. If your corn money just covers your bills or leaves you short, you pay 0 coins in corn tax. The fund sends each farm a check for 1 coin, even if it paid the tax.",
           "drag": "None",
-          "modifier": "Accept the deal to destroy 1 basket out of 8 this fall. Decline and you may offer all 8.",
+          "modifier": "The tax is 5% of corn profit this fall. The check is 1 coin per farm.",
           "effects": [
             {
-              "type": "destroyHarvestShare",
-              "crop": "top",
-              "baskets": 1,
-              "perBaskets": 8,
-              "rounding": "down",
-              "basis": "farmHarvestThisFall",
-              "duration": "crisis",
-              "onAccept": true
+              "type": "cornProfitFund",
+              "pct": 5,
+              "seasons": 1,
+              "base": "positiveCornProfit",
+              "recipients": "allFarms",
+              "distribution": "equalPerFarm",
+              "label": "Corn fund",
+              "checkCoins": 1
             }
           ],
           "tilesLost": 0,
-          "offer": true,
+          "offer": false,
           "offerTiles": 0
         },
         {
           "pos": 30,
-          "name": "Make farms destroy 1 basket out of 8",
-          "immediate": "You grew 8 baskets. You must destroy 1 this fall, even if a neighbor wants to buy it. You can offer the other 7 for sale. You get 0 coins for the basket you destroy.",
+          "name": "Tax 10 of every 100 coins of corn profit",
+          "immediate": "This fall, you pay 10 of every 100 coins of corn profit into the corn fund. If your corn money just covers your bills or leaves you short, you pay 0 coins in corn tax. The fund sends each farm a check for 2 coins, even if it paid the tax.",
           "drag": "None",
-          "modifier": "Destroy 1 basket out of 8 this fall. You may sell the other 7.",
+          "modifier": "The tax is 10% of corn profit this fall. The check is 2 coins per farm.",
           "effects": [
             {
-              "type": "destroyHarvestShare",
-              "crop": "top",
-              "baskets": 1,
-              "perBaskets": 8,
-              "rounding": "down",
-              "basis": "farmHarvestThisFall",
-              "duration": "crisis"
+              "type": "cornProfitFund",
+              "pct": 10,
+              "seasons": 1,
+              "base": "positiveCornProfit",
+              "recipients": "allFarms",
+              "distribution": "equalPerFarm",
+              "label": "Corn fund",
+              "checkCoins": 2
             }
           ],
           "tilesLost": 0,
@@ -500,19 +500,20 @@ window.CONTENT = {
         },
         {
           "pos": 0,
-          "name": "Make farms destroy 2 baskets out of 8",
-          "immediate": "You grew 8 baskets. You must destroy 2 this fall. You can offer the other 6 for sale. You get 0 coins for the 2 you destroy.",
+          "name": "Tax 20 of every 100 coins of corn profit",
+          "immediate": "This fall, you pay 20 of every 100 coins of corn profit into the corn fund. If your corn money just covers your bills or leaves you short, you pay 0 coins in corn tax. The fund sends each farm a check for 4 coins, even if it paid the tax.",
           "drag": "None",
-          "modifier": "Destroy 2 baskets out of 8 this fall. You may sell the other 6.",
+          "modifier": "The tax is 20% of corn profit this fall. The check is 4 coins per farm.",
           "effects": [
             {
-              "type": "destroyHarvestShare",
-              "crop": "top",
-              "baskets": 2,
-              "perBaskets": 8,
-              "rounding": "down",
-              "basis": "farmHarvestThisFall",
-              "duration": "crisis"
+              "type": "cornProfitFund",
+              "pct": 20,
+              "seasons": 1,
+              "base": "positiveCornProfit",
+              "recipients": "allFarms",
+              "distribution": "equalPerFarm",
+              "label": "Corn fund",
+              "checkCoins": 4
             }
           ],
           "tilesLost": 0,
@@ -521,19 +522,20 @@ window.CONTENT = {
         },
         {
           "pos": -30,
-          "name": "Make farms destroy half their crop",
-          "immediate": "You grew 8 baskets. The council makes you destroy half. That’s 4 baskets gone, and 4 you can offer for sale. You get 0 coins for the 4 you destroy.",
+          "name": "Tax 30 of every 100 coins of corn profit",
+          "immediate": "This fall, you pay 30 of every 100 coins of corn profit into the corn fund. If your corn money just covers your bills or leaves you short, you pay 0 coins in corn tax. The fund sends each farm a check for 6 coins, even if it paid the tax.",
           "drag": "None",
-          "modifier": "Destroy 4 baskets out of 8 this fall. You may sell the other 4.",
+          "modifier": "The tax is 30% of corn profit this fall. The check is 6 coins per farm.",
           "effects": [
             {
-              "type": "destroyHarvestShare",
-              "crop": "top",
-              "baskets": 4,
-              "perBaskets": 8,
-              "rounding": "down",
-              "basis": "farmHarvestThisFall",
-              "duration": "crisis"
+              "type": "cornProfitFund",
+              "pct": 30,
+              "seasons": 1,
+              "base": "positiveCornProfit",
+              "recipients": "allFarms",
+              "distribution": "equalPerFarm",
+              "label": "Corn fund",
+              "checkCoins": 6
             }
           ],
           "tilesLost": 0,
@@ -542,19 +544,20 @@ window.CONTENT = {
         },
         {
           "pos": -60,
-          "name": "Make farms destroy 6 baskets out of 8",
-          "immediate": "Your farm is still yours. But this fall, the council makes you destroy 6 of your 8 baskets. You can offer only 2 for sale, even if a buyer wants more. You get 0 coins for the 6 you destroy.",
+          "name": "Tax half the corn profit for equal checks",
+          "immediate": "This fall, you pay half your corn profit into the corn fund. If your corn money just covers your bills or leaves you short, you pay 0 coins in corn tax. The fund sends each farm a check for 10 coins, even if it paid the tax.",
           "drag": "None",
-          "modifier": "Destroy 6 baskets out of 8 this fall. You may sell the other 2.",
+          "modifier": "The tax is 50% of corn profit this fall. The check is 10 coins per farm.",
           "effects": [
             {
-              "type": "destroyHarvestShare",
-              "crop": "top",
-              "baskets": 6,
-              "perBaskets": 8,
-              "rounding": "down",
-              "basis": "farmHarvestThisFall",
-              "duration": "crisis"
+              "type": "cornProfitFund",
+              "pct": 50,
+              "seasons": 1,
+              "base": "positiveCornProfit",
+              "recipients": "allFarms",
+              "distribution": "equalPerFarm",
+              "label": "Corn fund",
+              "checkCoins": 10
             }
           ],
           "tilesLost": 0,
@@ -564,7 +567,7 @@ window.CONTENT = {
         {
           "pos": -90,
           "name": "The town takes all the farms",
-          "immediate": "The town takes every farm, including your fields and all 8 baskets of corn. It pays you 0 coins. The council runs the farms together. It gives food to families that need it and keeps the coins from any crops it sells.",
+          "immediate": "The town takes all the farms and pays the owners 0 coins. The council runs the farms together and gives food to the families that need it most. When the town sells corn, it keeps the money.",
           "drag": "The town owns your farm. The council chooses what to plant, what to sell, and who gets the food. The town gets the money from crop sales.",
           "modifier": "The town owns all the farms. The council chooses what to plant, what to sell, and who gets the harvest.",
           "effects": [
@@ -592,179 +595,11 @@ window.CONTENT = {
           "offerTiles": 0,
           "endedText": "Your family owns its farm again. The town no longer takes your whole harvest."
         }
-      ]
-    },
-    {
-      "id": "Price crash",
-      "title": "Prices drop",
-      "trigger": "People across the country have less money to spend. Buyers are paying less for crops. For the next two seasons, you earn 40% less for everything you sell. Some farmers may lose their farms.",
-      "lobby": "Farm Bureau",
-      "lobbyAsk": -30,
-      "policies": [
-        {
-          "pos": 90,
-          "name": "Leave prices alone",
-          "immediate": "The council makes no new rules. You still get 40% less for everything you sell this season and next.",
-          "drag": "None",
-          "modifier": "No new rules. Only the drop runs: every sale at 60% this season and next.",
-          "effects": [],
-          "tilesLost": 0,
-          "offer": false,
-          "offerTiles": 0
-        },
-        {
-          "pos": 60,
-          "name": "Let farmers agree on a price with buyers now",
-          "immediate": "While prices are low, you can make a deal with buyers. The deal gets you 80% of the normal price for the next eight seasons (two years). The council makes both sides keep the deal. If prices go back up before the deal ends, you still get only 80%.",
-          "drag": "If you made a price deal, it holds for all eight seasons, and the council makes both sides keep it.",
-          "modifier": "Price deal you can make this summer or fall: 80% of the normal price for eight seasons, kept by the council.",
-          "effects": [
-            {
-              "type": "unlockAction",
-              "action": "forwardContract",
-              "mult": 0.8,
-              "seasons": 8,
-              "duration": "standing"
-            }
-          ],
-          "tilesLost": 0,
-          "offer": false,
-          "offerTiles": 0
-        },
-        {
-          "pos": 30,
-          "name": "Price deals, and the same deal for every farm",
-          "immediate": "While prices are low, you can make a deal with buyers. The deal gets you 80% of the normal price for the next eight seasons. The council makes both sides keep the deal. If prices go back up before the deal ends, you still get only 80%. Every buyer must offer that same deal to every farm that asks. The council collects no money and hands none out.",
-          "drag": "If you made a price deal, it holds for all eight seasons, and the council makes both sides keep it.",
-          "modifier": "Price deal you can make this summer or fall: 80% of the normal price for eight seasons, kept by the council, offered to every farm. No money rule.",
-          "effects": [
-            {
-              "type": "unlockAction",
-              "action": "forwardContract",
-              "mult": 0.8,
-              "seasons": 8,
-              "duration": "standing"
-            }
-          ],
-          "tilesLost": 0,
-          "offer": false,
-          "offerTiles": 0
-        },
-        {
-          "pos": 0,
-          "name": "Price deals for every farm, and a price office",
-          "immediate": "While prices are low, you can make a deal with buyers. The deal gets you 80% of the normal price for the next eight seasons. Every buyer must offer that same deal to every farm that asks. The council's price office shows what buyers pay and checks that both sides keep their deals. For the next four seasons, every farm pays the same 2 coins each season to run the price office.",
-          "drag": "If you made a price deal, it holds for all eight seasons, and the council makes both sides keep it.",
-          "modifier": "Price deal for every farm: 80% of the normal price for eight seasons. Every farm pays 2 coins a season for 4 seasons for the price office.",
-          "effects": [
-            {
-              "type": "unlockAction",
-              "action": "forwardContract",
-              "mult": 0.8,
-              "seasons": 8,
-              "duration": "standing"
-            },
-            {
-              "type": "flatFee",
-              "coins": 2,
-              "seasons": 4,
-              "label": "Price office fee"
-            }
-          ],
-          "tilesLost": 0,
-          "offer": false,
-          "offerTiles": 0
-        },
-        {
-          "pos": -30,
-          "name": "Price deals, plus a floor for the neediest",
-          "immediate": "While prices are low, you can make a deal with buyers. The deal gets you 80% of the normal price for the next eight seasons (two years). If prices go back up before the deal ends, you still get only 80%. Without a deal, you still get 40% less while prices are low. For the next four seasons, the council takes 5% of the coins from every harvest you sell. After that, any farm that earned less than 100 coins in those four seasons gets half the difference between what it earned and 100 coins. That farm can spend those coins on anything.",
-          "drag": "If you made a price deal, it holds for all eight seasons.",
-          "modifier": "Price deal you can make (80% for eight seasons). 5% harvest tax for 4 seasons, then a farm that earned under 100 coins in those seasons gets half the gap.",
-          "effects": [
-            {
-              "type": "unlockAction",
-              "action": "forwardContract",
-              "mult": 0.8,
-              "seasons": 8,
-              "duration": "standing"
-            },
-            {
-              "type": "harvestTax",
-              "pct": 5,
-              "seasons": 4,
-              "label": "Price drop floor tax"
-            },
-            {
-              "type": "incomeFloor",
-              "line": 100,
-              "share": 0.5
-            }
-          ],
-          "tilesLost": 0,
-          "offer": false,
-          "offerTiles": 0
-        },
-        {
-          "pos": -60,
-          "name": "A harvest tax pays to hold prices up",
-          "immediate": "Your prices drop only 25%, not 40%. The same goes for every farm, big or small. The council pays for the difference. For the next four seasons, a tax takes a share of the coins from every harvest you sell and gives them to the council. It takes 25% of the first 4,000 of those coins in the four seasons, and 35% of every coin above 4,000. So a farm that sells a lot pays a bigger share. The council keeps any coins left over.",
-          "drag": "None",
-          "modifier": "Prices at 75%, not 60%, while they are low. Harvest tax for 4 seasons: 25% of the first 4,000 coins sold, 35% above that.",
-          "effects": [
-            {
-              "type": "priceFloor",
-              "mult": 0.75,
-              "duration": "crisis"
-            },
-            {
-              "type": "harvestTax",
-              "pct": 25,
-              "seasons": 4,
-              "label": "Price help tax",
-              "pctOver": 35,
-              "overCoins": 4000
-            }
-          ],
-          "tilesLost": 0,
-          "offer": false,
-          "offerTiles": 0,
-          "example": "Say a crop would sell for 100 coins in a normal year. With no help, it sells for 60 coins while prices are low. With the council's help, it sells for 75 coins. But the tax takes about 19 of those coins. So you keep about 56 coins, which is less than with no help at all. That is for the first 4,000 coins your harvests bring in over the four seasons. Once your harvests have brought in more than 4,000 coins, the tax takes about 26 of the 75 coins. Then you keep only about 49 coins."
-        },
-        {
-          "pos": -90,
-          "name": "The government buys crops at set prices",
-          "immediate": "Prices stay where they were before the drop. The government pays for this in two ways. It charges more for seed, and it pays nothing for crops you sell over its sales limit.",
-          "drag": "You can sell only to the government, at a price that never goes up. Each season, the government buys only what the valley needs. So the government allows only a set number of sales, and that number changes every season. Sales over that number earn no coins and don't count toward upgrades. Seed costs 50% more.",
-          "modifier": "These stay: sell only to the government at the price from before the drop, a sales limit that changes each season, and seed at 50% more.",
-          "effects": [
-            {
-              "type": "priceFixed",
-              "level": "preCrash",
-              "duration": "standing"
-            },
-            {
-              "type": "sellViaBoard",
-              "duration": "standing"
-            },
-            {
-              "type": "quota",
-              "varies": true,
-              "progress": false,
-              "duration": "standing"
-            },
-            {
-              "type": "seedCostMult",
-              "mult": 1.5,
-              "duration": "standing"
-            }
-          ],
-          "tilesLost": 0,
-          "offer": false,
-          "offerTiles": 0
-        }
       ],
-      "townFarmResult": "The town still owns the farm. Buyers pay the town for its crops. Your family gets 0 coins from those sales, whatever price the buyers pay."
+      "cornFundExample": {
+        "profit": 80,
+        "short": 4
+      }
     }
   ],
   "cards": [
@@ -874,7 +709,7 @@ window.CONTENT = {
       "cardType": "Moral — rights",
       "explicitShift": 10,
       "conclusionPos": 90,
-      "argument": "I grew this corn. My neighbor wants to buy it for her family. The corn is mine and the coins are hers. If we both say yes, who has the right to make us throw good food away? Let me offer all 8 baskets for sale."
+      "argument": "My family paid for the seed and did the work. The coins we earned are ours. My neighbor is short on rent, and I’d like to help her. I want to choose whether to give her coins, lend her coins, or say no. Every family should have that choice."
     },
     {
       "id": "O-LIB-M",
@@ -883,10 +718,10 @@ window.CONTENT = {
       "persona": "Libertarian",
       "personaLabel": "Friedman",
       "premiseType": "practical",
-      "cardType": "Practical — a voluntary deal",
+      "cardType": "Practical — a small safety net",
       "explicitShift": 11,
       "conclusionPos": 60,
-      "argument": "All 8 baskets at 3 coins each would bring in 24 coins. If enough farms sell less corn, buyers might pay 4 coins again. Then even 7 baskets would bring in 28 coins. Let each farm decide whether to try it. Ask us to destroy 1 basket out of 8, and let us say no."
+      "argument": "A farm that closes this fall can’t plant next spring. A few coins now could help it pay the rent and stay open. Let’s start small. Take 5 coins out of every 100 in corn profit. Give every farm the same check and let each farmer decide what to plant next."
     },
     {
       "id": "O-PRO-M",
@@ -898,7 +733,7 @@ window.CONTENT = {
       "cardType": "Moral — fair shares",
       "explicitShift": -12,
       "conclusionPos": -60,
-      "argument": "My harvest was huge. My neighbor’s was small. If the price stays this low, she might not earn enough for next year’s seed. I think every farm should give up the same share to help neighbors stay in business. Make us all destroy 6 of every 8 baskets this fall, even on my farm."
+      "argument": "My neighbor sold every basket she grew. She’s still short on rent. If that were my family, I’d want the town to stand by us. This year my farm can do more, so it should. Let every farm put half its corn profit into the fund. Then give every family the same check."
     },
     {
       "id": "O-SOC",
@@ -910,55 +745,7 @@ window.CONTENT = {
       "cardType": "Moral — collective justice",
       "explicitShift": -15,
       "conclusionPos": -90,
-      "argument": "Every family needs to eat, whether it owns a big field or no field at all. I think the farms should belong to all of us. Let the town take every farm without paying the owners and run the farms together. Then it can send food to the families that need it most."
-    },
-    {
-      "id": "P-OBJ",
-      "crisis": "Price crash",
-      "key": "OBJ",
-      "persona": "Objectivist",
-      "personaLabel": "Rand",
-      "premiseType": "moral_rights",
-      "cardType": "Moral — rights",
-      "explicitShift": 10,
-      "conclusionPos": 90,
-      "argument": "Your crops belong to you. You have the right to sell at a price you and a buyer agree on. The council should leave prices alone. You'll earn 40% less for two seasons, and some farms may fail. But no farm has a right to make buyers pay more. You should still choose what to do with your crops."
-    },
-    {
-      "id": "P-LIB-M",
-      "crisis": "Price crash",
-      "key": "LIB-M",
-      "persona": "Libertarian",
-      "personaLabel": "Friedman",
-      "premiseType": "practical_floor",
-      "cardType": "Practical — markets, plus a floor",
-      "explicitShift": -11,
-      "conclusionPos": -30,
-      "argument": "Let farmers and buyers agree on a price now: 80% of the usual price for two years. A deal both sides choose works better than a price the council sets. But no family should lack money for basic needs. For four seasons, tax every harvest sale at 5%. Use the tax to help farms that earn too little. Let them spend the money as they choose. Every farm pays, but the council doesn't set prices."
-    },
-    {
-      "id": "P-PRO-M",
-      "crisis": "Price crash",
-      "key": "PRO-M",
-      "persona": "Progressive",
-      "personaLabel": "Roosevelt",
-      "premiseType": "moral_fair_share",
-      "cardType": "Moral — fair shares",
-      "explicitShift": -12,
-      "conclusionPos": -60,
-      "argument": "Every farm deserves a fair price for its work, rich or poor. Tax every harvest to keep prices from falling too far. Then prices drop 25% instead of 40% for all farms. A farm that sells a lot should pay a bigger share of its coins, because it can spare more. That's a fair way to share the cost of a bad year."
-    },
-    {
-      "id": "P-SOC",
-      "crisis": "Price crash",
-      "key": "SOC",
-      "persona": "Socialist",
-      "personaLabel": "Marx",
-      "premiseType": "moral_collective",
-      "cardType": "Moral — collective justice",
-      "explicitShift": -15,
-      "conclusionPos": -90,
-      "argument": "The whole valley comes first. Each farm should grow what it can, and each family should get what it needs. The government should buy crops at the old price, but only as much as the valley needs. It should set each farm's sales limit. Some seasons, you'll sell only part of your harvest. Seed will cost more, but no family will be left behind."
+      "argument": "A child needs supper whether her family owns ten fields or none. I think the farms should belong to everyone. Let the town take all the farms without paying the owners and run them together. Then we can give food to the families that need it most."
     }
   ],
   "strings": {
@@ -1088,8 +875,8 @@ window.CONTENT = {
       "nothingShort": "nothing",
       "feesTotal": "{coins} coins",
       "chartHeading": "Share of your harvest sales taken in taxes each year",
-      "chartKey": "Each year shows the community tax plus any crisis tax on harvest sales. A crisis tax lasts four seasons (one year).",
-      "colShort": "Crisis tax or fee (one year)",
+      "chartKey": "The chart counts taxes on harvest sales. The meeting table also shows taxes on corn profit, blight relief, and water sales.",
+      "colShort": "Crisis tax or fee",
       "colTown": "Town rules and jobs started (+) or stopped (−)",
       "colRate": "Community tax",
       "totTownRate": "Community tax at the end",
@@ -1127,7 +914,9 @@ window.CONTENT = {
       "waterTaxRate": "Well owners pay {amount} for every {units} units of water they sell.",
       "waterTaxNow": "{rate} This lasts {seasons} seasons.",
       "blightReliefNow": "For {seasons} seasons, farms the blight missed pay {pct} of their crop profits into the fund. A farm with no profit pays nothing. Farms that lost crops to blight share the money.",
-      "blightReliefEnded": "The blight fund from crisis {n} has ended. For {seasons} seasons, farms the blight missed paid {pct} of their crop profits to help farms that lost crops."
+      "blightReliefEnded": "The blight fund from crisis {n} has ended. For {seasons} seasons, farms the blight missed paid {pct} of their crop profits to help farms that lost crops.",
+      "cornFundNow": "This fall, you pay {pct} of your corn profit. If you have no profit, you pay 0. The fund gives every farm a check for {check}.",
+      "cornFundEnded": "The corn fund from meeting {n} has ended. Each farm got the same check."
     },
     "lines": [
       {
@@ -1276,12 +1065,20 @@ window.CONTENT = {
     "ruleSame": "This is the same rule the council passed in crisis {n} ({title}), so nothing changes on your farm.",
     "ruleStricterStays": "The rule from crisis {n} ({title}) stays in place. A freer policy doesn't end a stricter rule.",
     "ruleNoRuleStays": "This policy makes no lasting rule. So the rule from crisis {n} ({title}) stays in place.",
-    "replayWithoutLand": "This saved game included land meetings. We skipped them and played your other choices again. Some results may have changed.",
     "farmOwner": "Farm owner",
     "ownerFamily": "Your family",
     "ownerTown": "The town",
     "townFarmContext": "The town owns and runs the farms. You still speak for your family at the council. The farm rules tell the owner what it can do.",
     "ruleForOwner": "What the rule says to the farm owner",
-    "ownershipPending": "The town still owns the farm while you decide on this deal. Once you answer, the new rule takes effect and your family owns its farm again."
+    "replayUpdated": "Some meetings or deals in this saved game have changed. We skipped the old ones and played your other choices again. Some results may have changed.",
+    "cornAhead": "{coins} coins ahead",
+    "cornAheadOne": "1 coin ahead",
+    "cornShort": "{coins} coins short",
+    "cornShortOne": "1 coin short",
+    "cornEven": "even",
+    "noFamilyCornFund": "The town still owns the farms and keeps the corn money. Your family pays 0 coins into the fund and gets 0 coins from it.",
+    "cornExampleHeading": "What this could mean for your farm",
+    "cornExampleProfit": "Say you have {profit} left after paying your bills. You pay {tax} in corn tax and get {check} back. You finish {balance}.",
+    "cornExampleLoss": "Say you are {short} short on your bills. You pay {tax} in corn tax and get a check for {check}. You finish {balance}."
   }
 };

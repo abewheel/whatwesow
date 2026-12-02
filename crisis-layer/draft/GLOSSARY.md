@@ -2,7 +2,7 @@
 
 ## What the player chooses
 
-**Crisis and trigger.** A crisis is a problem the council meets to address. Four types recur in the draft simulator. They are drought, crop disease (blight), too much of one crop (oversupply), and a wider price crash as buyers have less money to spend. The trigger is the opening situation that gives people a reason to speak. A drying creek threatens crops. Whether the council should tax water sales is still an open question.
+**Crisis and trigger.** A crisis is a problem the council meets to address. Three types recur in the draft simulator. They are drought, crop disease (blight), and too much of one crop (oversupply). The trigger is the opening situation that gives people a reason to speak. A drying creek threatens crops. Whether the council should tax water sales is still an open question.
 
 **Hand and argument.** The hand is the four cards offered at a meeting. Picking a card chooses what the player says to the council. Each card gives a reason and names the policy the speaker wants.
 
@@ -24,14 +24,14 @@
 
 ## What happens on the farm
 
-**Immediate, temporary and standing effects.** The result describes what happens now. Each basket destroyed is a one-time loss. The rule requiring a share of the crop to be destroyed applies across the whole fall harvest. A water tax can run for four seasons. A standing rule continues between meetings. By default, the next decision on that same crisis can keep, replace or end it.
+**Immediate, temporary and standing effects.** The result describes what happens now. During oversupply the price of corn falls immediately. A corn profit tax applies that fall, while a water tax can run for four seasons. A standing rule continues between meetings. By default, the next decision on that same crisis can keep, replace or end it.
 
-**Optional deal.** The council can approve an offer that the farmer may accept or decline. At 83 in the oversupply crisis, each farmer can choose whether to destroy one basket out of eight. At 67 the council requires it. An old standing rule stays in place while the player decides on an offer.
+**Corn profit and equal checks.** Corn profit is the money left from corn sales after growing costs and bills. When the council creates a corn fund, farms with a profit pay the chosen share. A farm with a loss pays zero. Each policy sets a check in coins that is the same for every farm, including those that paid the tax. The player can pay more than the check in a good fall or use the check to cover bills in a hard fall.
 
-**Quota and collectivization.** A quota limits what a farmer may grow or sell. Even a strict limit can leave the family owning the farm. At 17 in the oversupply crisis, a family must destroy six of its eight baskets. Collectivization brings the farms under collective ownership. At 0 the town takes the farm and its harvest, pays the family nothing and keeps the proceeds from any sales. A later oversupply decision that ends the takeover returns ownership to the family.
+**Collectivization.** The town takes ownership of the farms and runs them together. At 17 in the oversupply crisis, families own their farms and pay half their corn profit. At 0 the town takes the farms and their harvests, pays the families nothing, gives out food by need, and keeps the proceeds from sales. A later oversupply decision that ends the takeover returns ownership to the families.
 
 ## A drought choice played two ways
 
 Start two games with the normal settings. At the first drought, choose Marx in both. He asks the council to take every well. The council moves toward his proposal and passes **Help every buyer pay for water** at 50. The wells stay privately owned. On eight units, the seller puts three coins into the fund. A buyer who sells no water pays six coins and the fund pays two.
 
-At blight, choose Rand in one game and Marx in the other. That meeting settles blight relief and shifts the shared mood. The first drought decision stays on the record. In both games, then choose Rand at oversupply, decline any offer, and choose Rand again when drought returns. The first council now allows tax-free water sales. The second passes a tax of one coin per eight to help water buyers. The different blight arguments changed what a later council would accept. Each new water rule took effect at the drought meeting.
+At blight, choose Rand in one game and Marx in the other. That meeting settles blight relief and shifts the shared mood. The first drought decision stays on the record. In both games, then choose Rand at oversupply and choose Rand again when drought returns. The first council now allows tax-free water sales. The second passes a tax of one coin per eight to help water buyers. The different blight arguments changed what a later council would accept. Each new water rule took effect at the drought meeting.
