@@ -62,6 +62,14 @@ Check both player roles with five farms of five tomato plots each. Four healthy 
 
 At 0, the board supplies the seed and controls planting. Preserve the harvest that actually grew and transfer one basket in five to the board. If a later blight vote ends this rule, restore farm choice and end the board's harvest share.
 
+### Too much of one crop
+
+The price of the affected crop falls by a quarter that fall. In the simulator's example, a basket of corn that sold for 4 coins now sells for 3. The growers hope cutting supply will raise the price. Agreeing to destroy corn carries no guaranteed price increase.
+
+At 100 the family can sell its whole harvest. At 83, ask whether the family agrees to destroy one basket out of eight. At 67, 50, 33 and 17, every farm must destroy one, two, four and six baskets out of eight, respectively. Apply the share to each farm's total fall harvest of the affected crop, round down to whole baskets, and count baskets already destroyed. This keeps the total the same whether a player harvests one plot at a time or several at once. Destroyed food earns no coins. These rules expire after fall.
+
+At 0, record the town as the owner of every farm, with zero payment to the families. Keep the fields in production. The council directs planting, takes the harvest, distributes food by need and receives the coins from crop sales. Use the standing ownership rule across subsequent meetings. When a later oversupply decision ends the takeover, return each farm to its family and apply the other crisis rules still in force.
+
 ## 1. The shape of a crisis
 
 1. The farm game decides a crisis fires (drought, blight, price crash, eminent domain, overproduction). The order in the prototype is fixed in `params.runOrder`. What We Sow keeps that order, fires one every four years, and picks the season from farm state (end of §4).

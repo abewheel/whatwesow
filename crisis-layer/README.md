@@ -2,6 +2,8 @@
 
 Open `index.html` by double-click. No server, no build step.
 
+For the seven-step draft simulator, the [designer glossary](draft/GLOSSARY.md) follows an argument from the player’s hand to the policy the council passes.
+
 Files:
 
 - `index.html` — the prototype's screens. It loads `content.js` and `engine.js`.

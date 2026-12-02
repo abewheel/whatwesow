@@ -242,7 +242,8 @@
         "deliveredPricePerUnit": 1,
         "unitsPerRegularPlot": 1,
         "unitsPerThirstyPlot": 2
-      }
+      },
+      "townFarmResult": "The town still owns your farm. Any water the farm buys or sells is for the town’s account. The new rule decides who controls the wells and how water bills are paid."
     },
     {
       "id": "Blight",
@@ -432,22 +433,23 @@
         "plotsPerFarm": 5,
         "salePerPlot": 21,
         "seedPerPlot": 9
-      }
+      },
+      "townFarmResult": "The town still owns your farm and its harvest. If this farm owes money to a relief fund, the town pays it. Any help for lost crops goes to the town-run farm."
     },
     {
       "id": "Overproduction",
       "title": "Too much of one crop",
-      "trigger": "Your farm had its best year ever. But there's now more of your top crop for sale than buyers want. Its price has dropped 25%. Other farmers blame you for their trouble selling crops. They want the council to act.",
+      "trigger": "Your farm grew more corn than ever. Other farms had a big harvest, too. Buyers used to pay 4 coins for a basket. Now there’s so much corn that they offer only 3. Some neighbors want farms to destroy good corn. They hope buyers will pay more if there’s less to buy. Say you grew 8 baskets. Who gets to decide what happens to them?",
       "lobby": "Growers' Association",
       "lobbyAsk": -30,
-      "note": "In the real game, trigger off farm value above a threshold.",
+      "note": "Corn is the example. The rule applies to the crop your farm grew the most of when the glut hit.",
       "policies": [
         {
           "pos": 90,
-          "name": "No new rules",
-          "immediate": "The council makes no new rules. Your top crop still sells for 25% less this fall. By spring, its price is back to normal.",
+          "name": "Let farmers sell all they grow",
+          "immediate": "You can offer all 8 baskets for sale. If buyers pay 3 coins for each one, you get 24 coins. You decide what to plant next time.",
           "drag": "None",
-          "modifier": "No effects. The crisis's own drop (top crop 25% less) runs this fall only.",
+          "modifier": "No baskets must be destroyed. Farmers choose how much to sell.",
           "effects": [],
           "tilesLost": 0,
           "offer": false,
@@ -455,31 +457,20 @@
         },
         {
           "pos": 60,
-          "name": "Farmers can choose to grow less together",
-          "immediate": "A group of farmers offers you a deal. Every farm in the group destroys its top crop on every plot after the first 5. From then on, no farm in the group grows that crop on more than 5 plots. In return, your top crop sells at its normal price this fall, not 25% less. You can say no.",
-          "drag": "You can grow your top crop on 5 plots at most. That's your part of the deal, and the council makes you keep it.",
-          "modifier": "Deal: top crop past 5 plots destroyed, normal price this fall, 5-plot cap stays",
+          "name": "Ask farms to destroy 1 basket out of 8",
+          "immediate": "The council asks each farm to destroy 1 basket out of every 8 this fall. You can say yes and offer 7 baskets for sale. You can say no and offer all 8. Buyers decide what they will pay.",
+          "drag": "None",
+          "modifier": "Accept the deal to destroy 1 basket out of 8 this fall. Decline and you may offer all 8.",
           "effects": [
             {
-              "type": "priceMult",
+              "type": "destroyHarvestShare",
               "crop": "top",
-              "mult": 1,
-              "onAccept": true,
-              "duration": "crisis"
-            },
-            {
-              "type": "destroyCrop",
-              "crop": "top",
-              "aboveTiles": 5,
-              "onAccept": true,
-              "duration": "once"
-            },
-            {
-              "type": "maxTilesPerCrop",
-              "crop": "top",
-              "tiles": 5,
-              "onAccept": true,
-              "duration": "standing"
+              "baskets": 1,
+              "perBaskets": 8,
+              "rounding": "down",
+              "basis": "farmHarvestThisFall",
+              "duration": "crisis",
+              "onAccept": true
             }
           ],
           "tilesLost": 0,
@@ -488,14 +479,18 @@
         },
         {
           "pos": 30,
-          "name": "Every farm holds back its extra crop",
-          "immediate": "This fall, every farm must hold back its extra crop, so it doesn't all go on sale at once. You get paid a season late for each sale of your top crop while more than 5 plots of it are still planted. You still get this fall's price, which is 25% less. The council collects no money and hands none out.",
+          "name": "Make farms destroy 1 basket out of 8",
+          "immediate": "You grew 8 baskets. You must destroy 1 this fall, even if a neighbor wants to buy it. You can offer the other 7 for sale. You get 0 coins for the basket you destroy.",
           "drag": "None",
-          "modifier": "Top-crop sales held a season while over 5 plots, this fall only. No money rule.",
+          "modifier": "Destroy 1 basket out of 8 this fall. You may sell the other 7.",
           "effects": [
             {
-              "type": "sellDelay",
-              "on": "excess",
+              "type": "destroyHarvestShare",
+              "crop": "top",
+              "baskets": 1,
+              "perBaskets": 8,
+              "rounding": "down",
+              "basis": "farmHarvestThisFall",
               "duration": "crisis"
             }
           ],
@@ -505,20 +500,18 @@
         },
         {
           "pos": 0,
-          "name": "Every farm pays the same fee for a council storehouse",
-          "immediate": "This fall, the council stores every farm's extra top crop, so it doesn't all go on sale at once. You get paid a season late for each sale of your top crop while more than 5 plots of it are still planted. For the next four seasons, every farm pays the same 2 coins each season to run the storehouse. Your top crop still sells for 25% less.",
+          "name": "Make farms destroy 2 baskets out of 8",
+          "immediate": "You grew 8 baskets. You must destroy 2 this fall. You can offer the other 6 for sale. You get 0 coins for the 2 you destroy.",
           "drag": "None",
-          "modifier": "Every farm pays 2 coins a season for 4 seasons for the storehouse; top-crop sales held a season while over 5 plots, this fall only.",
+          "modifier": "Destroy 2 baskets out of 8 this fall. You may sell the other 6.",
           "effects": [
             {
-              "type": "flatFee",
-              "coins": 2,
-              "seasons": 4,
-              "label": "Storehouse fee"
-            },
-            {
-              "type": "sellDelay",
-              "on": "excess",
+              "type": "destroyHarvestShare",
+              "crop": "top",
+              "baskets": 2,
+              "perBaskets": 8,
+              "rounding": "down",
+              "basis": "farmHarvestThisFall",
               "duration": "crisis"
             }
           ],
@@ -528,21 +521,19 @@
         },
         {
           "pos": -30,
-          "name": "Let the price fall, plus a floor for the neediest",
-          "immediate": "This policy adds no rules about what you plant. Your top crop still sells for 25% less this fall. The low price tells farms to grow less of it. For the next four seasons, the council takes 5% of the coins from every harvest you sell. After that, any farm that earned less than 100 coins in those four seasons gets half the difference between what it earned and 100 coins. That farm can spend those coins on anything.",
+          "name": "Make farms destroy half their crop",
+          "immediate": "You grew 8 baskets. The council makes you destroy half. That’s 4 baskets gone, and 4 you can offer for sale. You get 0 coins for the 4 you destroy.",
           "drag": "None",
-          "modifier": "5% harvest tax for 4 seasons; then half the gap below 100 coins paid out",
+          "modifier": "Destroy 4 baskets out of 8 this fall. You may sell the other 4.",
           "effects": [
             {
-              "type": "harvestTax",
-              "pct": 5,
-              "seasons": 4,
-              "label": "Crop floor tax"
-            },
-            {
-              "type": "incomeFloor",
-              "line": 100,
-              "share": 0.5
+              "type": "destroyHarvestShare",
+              "crop": "top",
+              "baskets": 4,
+              "perBaskets": 8,
+              "rounding": "down",
+              "basis": "farmHarvestThisFall",
+              "duration": "crisis"
             }
           ],
           "tilesLost": 0,
@@ -551,56 +542,18 @@
         },
         {
           "pos": -60,
-          "name": "The council limits planting and sales",
-          "immediate": "The council destroys your top crop on every plot after the first 5. From now on, the council limits how much each farm plants and sells, so every farm gets its turn. Starting now, the council also locks every crop at its normal price from before the drop. This fall, the council holds up your top crop's price, so your top crop sells for only 10% less than normal, not 25%. For the next four seasons, a tax takes a share of the coins from every harvest you sell and gives them to the council. It takes 10% of the first 4,000 of those coins in the four seasons, and 20% of every coin above 4,000. So a farm that sells a lot pays a bigger share. The tax pays to hold up your top crop's price this fall. The council keeps any coins left over.",
-          "drag": "You can't grow your top crop on more than 5 plots. One plot in five must stay empty each season. Breaking either rule costs a fine. Each season you can make about one sale for every two plots you have. Sales over that number earn nothing and don't count toward upgrades. Crop prices never go up, even when you improve your farm.",
-          "modifier": "Top crop past 5 plots destroyed; 5-plot cap, empty plots, fines, sales limit and price lock stay; harvest tax for 4 seasons, 10% of the first 4,000 coins sold and 20% above that; top crop only 10% off this fall",
+          "name": "Make farms destroy 6 baskets out of 8",
+          "immediate": "Your farm is still yours. But this fall, the council makes you destroy 6 of your 8 baskets. You can offer only 2 for sale, even if a buyer wants more. You get 0 coins for the 6 you destroy.",
+          "drag": "None",
+          "modifier": "Destroy 6 baskets out of 8 this fall. You may sell the other 2.",
           "effects": [
             {
-              "type": "destroyCrop",
+              "type": "destroyHarvestShare",
               "crop": "top",
-              "aboveTiles": 5,
-              "duration": "once"
-            },
-            {
-              "type": "maxTilesPerCrop",
-              "crop": "top",
-              "tiles": 5,
-              "duration": "standing"
-            },
-            {
-              "type": "fallow",
-              "share": 0.2,
-              "duration": "standing"
-            },
-            {
-              "type": "fine",
-              "perPlanting": 3,
-              "duration": "standing"
-            },
-            {
-              "type": "quota",
-              "varies": false,
-              "progress": false,
-              "duration": "standing"
-            },
-            {
-              "type": "priceFixed",
-              "level": "current",
-              "duration": "standing"
-            },
-            {
-              "type": "harvestTax",
-              "pct": 10,
-              "seasons": 4,
-              "label": "Crop price tax",
-              "pctOver": 20,
-              "overCoins": 4000
-            },
-            {
-              "type": "priceMult",
-              "crop": "top",
-              "mult": 0.9,
+              "baskets": 6,
+              "perBaskets": 8,
+              "rounding": "down",
+              "basis": "farmHarvestThisFall",
               "duration": "crisis"
             }
           ],
@@ -610,51 +563,34 @@
         },
         {
           "pos": -90,
-          "name": "Take the crop and any earnings above average",
-          "immediate": "The valley board takes all of your top crop now, on every plot, and hands the food out by need. From now on, that crop is banned.",
-          "drag": "At every harvest, you earn no more for a crop than the average farm in the valley does. The valley board takes anything above that and hands it out to the farms that need it most. Crop prices never go up. You can't upgrade your buildings. Each season, the board sets a limit on how many sales you can make, and the limit changes each season. Sales over the limit earn nothing and don't count toward upgrades. Planting the banned crop costs a fine.",
-          "modifier": "Top crop taken and banned; above-average take, frozen upgrades, changing sales limit, price lock and planting fine stay",
+          "name": "The town takes all the farms",
+          "immediate": "The town takes every farm, including your fields and all 8 baskets of corn. It pays you 0 coins. The council runs the farms together. It gives food to families that need it and keeps the coins from any crops it sells.",
+          "drag": "The town owns your farm. The council chooses what to plant, what to sell, and who gets the food. The town gets the money from crop sales.",
+          "modifier": "The town owns all the farms. The council chooses what to plant, what to sell, and who gets the harvest.",
           "effects": [
             {
-              "type": "destroyCrop",
-              "crop": "top",
-              "aboveTiles": 0,
-              "duration": "once"
-            },
-            {
-              "type": "banCrop",
-              "crop": "top",
+              "type": "transferFarmOwnership",
+              "owner": "town",
+              "compensation": 0,
               "duration": "standing"
             },
             {
-              "type": "confiscateAboveAverage",
+              "type": "cropChoiceLocked",
+              "duration": "standing"
+            },
+            {
+              "type": "collectiveHarvest",
               "fraction": 1,
-              "duration": "standing"
-            },
-            {
-              "type": "freezeUpgrades",
-              "duration": "standing"
-            },
-            {
-              "type": "fine",
-              "perPlanting": 3,
-              "duration": "standing"
-            },
-            {
-              "type": "quota",
-              "varies": true,
-              "progress": false,
-              "duration": "standing"
-            },
-            {
-              "type": "priceFixed",
-              "level": "current",
+              "salesDecidedBy": "town",
+              "saleIncomeTo": "town",
+              "distribution": "byNeed",
               "duration": "standing"
             }
           ],
           "tilesLost": 0,
           "offer": false,
-          "offerTiles": 0
+          "offerTiles": 0,
+          "endedText": "Your family owns its farm again. The town no longer takes your whole harvest."
         }
       ]
     },
@@ -827,7 +763,8 @@
           "offer": false,
           "offerTiles": 0
         }
-      ]
+      ],
+      "townFarmResult": "The town still owns the farm. Buyers pay the town for its crops. Your family gets 0 coins from those sales, whatever price the buyers pay."
     }
   ],
   "cards": [
@@ -937,7 +874,7 @@
       "cardType": "Moral — rights",
       "explicitShift": 10,
       "conclusionPos": 90,
-      "argument": "Your land and crops belong to you. You have the right to grow and sell as much as you want. Prices will stay low this fall, and neighbors may struggle to sell. But no farm has a right to another farm's buyers. The council should make no new rules. You should choose what to grow next year."
+      "argument": "I grew this corn. My neighbor wants to buy it for her family. The corn is mine and the coins are hers. If we both say yes, who has the right to make us throw good food away? Let me offer all 8 baskets for sale."
     },
     {
       "id": "O-LIB-M",
@@ -945,11 +882,11 @@
       "key": "LIB-M",
       "persona": "Libertarian",
       "personaLabel": "Friedman",
-      "premiseType": "practical_floor",
-      "cardType": "Practical — markets, plus a floor",
-      "explicitShift": -11,
-      "conclusionPos": -30,
-      "argument": "Low prices tell farmers to grow less of this crop. Let them switch to crops buyers want more. Prices guide those choices better than a council plan. But no family should lack money for basic needs. For four seasons, tax every harvest sale at 5%. Use the tax to help farms that earn too little. Let them spend the money as they choose. Every farm pays, but each still chooses what to plant."
+      "premiseType": "practical",
+      "cardType": "Practical — a voluntary deal",
+      "explicitShift": 11,
+      "conclusionPos": 60,
+      "argument": "All 8 baskets at 3 coins each would bring in 24 coins. If enough farms sell less corn, buyers might pay 4 coins again. Then even 7 baskets would bring in 28 coins. Let each farm decide whether to try it. Ask us to destroy 1 basket out of 8, and let us say no."
     },
     {
       "id": "O-PRO-M",
@@ -961,7 +898,7 @@
       "cardType": "Moral — fair shares",
       "explicitShift": -12,
       "conclusionPos": -60,
-      "argument": "Every farm deserves a chance to sell at a fair price. The council should limit how much each farm plants and sells. A tax on every harvest will help keep prices up. A farm that sells a lot should pay a bigger share of its coins, because it can spare more. The council will destroy this crop on your extra plots. Your prices won't rise, but every farm will get a chance to sell."
+      "argument": "My harvest was huge. My neighbor’s was small. If the price stays this low, she might not earn enough for next year’s seed. I think every farm should give up the same share to help neighbors stay in business. Make us all destroy 6 of every 8 baskets this fall, even on my farm."
     },
     {
       "id": "O-SOC",
@@ -973,7 +910,7 @@
       "cardType": "Moral — collective justice",
       "explicitShift": -15,
       "conclusionPos": -90,
-      "argument": "The whole valley comes first. No farm should get rich while its neighbors can't sell. The valley should take this crop and give it to families who need it. It should also take any money a farm earns above the average farm's earnings. You'll lose your top crop and earn less, but the valley's needs come first."
+      "argument": "Every family needs to eat, whether it owns a big field or no field at all. I think the farms should belong to all of us. Let the town take every farm without paying the owners and run the farms together. Then it can send food to the families that need it most."
     },
     {
       "id": "P-OBJ",
@@ -1097,7 +1034,7 @@
     "centerMoved": "In crisis {k} ({title}), the council's mood moved over to this policy: {policy}. That's when you said: “{argument}” {tail}",
     "centerHeld": "Since crisis {k} ({title}), the council's mood has been closest to this policy: {policy}. That's when you said: “{argument}” {tail}",
     "centerStart": "Since the game started, the council's mood has been closest to this policy: {policy}.",
-    "immediateHeading": "What happens to you",
+    "immediateHeading": "What happens now",
     "offerAccepted": "You took the deal.",
     "offerDeclined": "You said no to the deal.",
     "reportHeading": "How your game went",
@@ -1339,6 +1276,12 @@
     "ruleSame": "This is the same rule the council passed in crisis {n} ({title}), so nothing changes on your farm.",
     "ruleStricterStays": "The rule from crisis {n} ({title}) stays in place. A freer policy doesn't end a stricter rule.",
     "ruleNoRuleStays": "This policy makes no lasting rule. So the rule from crisis {n} ({title}) stays in place.",
-    "replayWithoutLand": "This saved game included land meetings. We skipped them and played your other choices again. Some results may have changed."
+    "replayWithoutLand": "This saved game included land meetings. We skipped them and played your other choices again. Some results may have changed.",
+    "farmOwner": "Farm owner",
+    "ownerFamily": "Your family",
+    "ownerTown": "The town",
+    "townFarmContext": "The town owns and runs the farms. You still speak for your family at the council. The farm rules tell the owner what it can do.",
+    "ruleForOwner": "What the rule says to the farm owner",
+    "ownershipPending": "The town still owns the farm while you decide on this deal. Once you answer, the new rule takes effect and your family owns its farm again."
   }
 }

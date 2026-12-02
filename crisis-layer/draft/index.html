@@ -156,6 +156,7 @@
   .meta .look { color: var(--ink); }
 
   .reveal p.line { margin: 0.8rem 0; }
+  .owner-rule { margin: 0.4rem 0 1rem; padding-left: 12px; border-left: 3px solid var(--rule); }
   .arith { font-variant-numeric: tabular-nums; }
   .attribution { border-left: 3px solid var(--ask); padding-left: 12px; }
   .offer { display: flex; gap: 10px; margin: 0.6rem 0; flex-wrap: wrap; }
@@ -486,6 +487,9 @@
   }
 
   // ---------- shared blocks ----------
+  const hadTownFarm = st => st.ledger.some(r => r.farmOwner === 'town');
+  const ownerLabel = st => st.farmOwner === 'town' ? DS.ownerTown : DS.ownerFamily;
+
   // The simulator has no farm of its own, so a two-rate tax is shown worked out for three sizes of farm.
   function threeFarms(e) {
     // "about" whenever the whole number printed is not the exact value.
@@ -501,7 +505,9 @@
   function farmBlock(st, justVoted) {
     const track = townTrack(st), n = st.ledger.length, town = townAfter(track, n - 1);
     let h = `<section class="farm"><h3>${t(S.farmHeading)}</h3><div class="tiles">` +
-      `<div>${t(S.tilesRemaining)}: <b>${st.tilesRemaining}</b></div></div>`;
+      `<div>${t(S.tilesRemaining)}: <b>${st.tilesRemaining}</b></div>`;
+    if (hadTownFarm(st)) h += `<div>${t(DS.farmOwner)}: <b>${t(ownerLabel(st))}</b></div>`;
+    h += '</div>';
 
     h += `<h4>${t(CS.taxHeading)}</h4>`;
     // `short` is the crisis tax on a farm's first coins; `shortOver` is the rate above a two-rate tax's line.
@@ -578,6 +584,7 @@
     const n = st.ledger.length, crisis = crisisAt(n);
     let h = `<h2>${t(S.crisisHeading, { n: n + 1, title: crisis.title })}</h2>`;
     h += `<p class="muted small">${t(CS.yearLine, { year: yearOf(n) })}</p>`;
+    if (st.farmOwner === 'town') h += `<p>${t(DS.townFarmContext)}</p>`;
     h += `<p>${esc(crisis.trigger)}</p>`;
     if (debug && crisis.note) h += `<p class="meta">note: ${esc(crisis.note)}</p>`;
     const prev = st.ledger.filter(r => r.crisisId === crisis.id).pop();
@@ -621,10 +628,17 @@
     h += `<h3>${t(S.decisionHeading)}</h3><p class="line">${esc(r.resolution)}</p>`;
     if (r.attribution) h += `<p class="line attribution">${esc(r.attribution)}</p>`;
 
-    h += `<h3>${esc(r.immediateHeading)}</h3><p>${esc(r.immediate)}</p>`;
-    // A worked example, for steps whose help and tax are easy to mix up.
-    const passed = E.policyAt(E.crisisById[rec.crisisId], rec.enactedPos);
+    const crisis = E.crisisById[rec.crisisId], passed = E.policyAt(crisis, rec.enactedPos);
+    const townResult = st.farmOwner === 'town' && crisis.townFarmResult;
+    h += `<h3>${esc(r.immediateHeading)}</h3>`;
+    if (townResult) {
+      h += `<p>${t(townResult)}</p><h4 id="owner-rule-label">${t(DS.ruleForOwner)}</h4><blockquote class="owner-rule" aria-labelledby="owner-rule-label">`;
+    } else if (st.farmOwner === 'town' && r.offer === 'pending' && st.config.rules === 'replace') {
+      h += `<p>${t(DS.ownershipPending)}</p>`;
+    }
+    h += `<p>${esc(r.immediate)}</p>`;
     if (passed.example) h += `<div class="example"><b>${t(passed.exampleHeading || WASTE.exampleHeading || '')}</b><p>${esc(passed.example)}</p></div>`;
+    if (townResult) h += '</blockquote>';
     if (debug) h += `<p class="meta">effects: ${esc(effectsText(r.effects))}</p>`;
     if (r.offer) {
       h += r.offer === 'pending'
@@ -821,6 +835,9 @@
      [fill(S.rightsNeeded, { pos: shown(st.config.spacing) }), 'needed']].forEach(([label, k]) => {
       h += `<tr><td>${esc(label)}</td><td>${esc(you[k])}</td><td>${esc(them[k])}</td></tr>`;
     });
+    if (hadTownFarm(st) || hadTownFarm(cfState)) {
+      h += `<tr><td>${t(DS.farmOwner)}</td><td>${t(ownerLabel(st))}</td><td>${t(ownerLabel(cfState))}</td></tr>`;
+    }
     h += '</table></div>';
     h += `<p class="muted small">${t(CS.averageNote, { years: yearsPlayed(st.ledger.length) })}</p>`;
     // The two tax rows above are ranges when either game had a two-rate crisis tax. The note explains them,

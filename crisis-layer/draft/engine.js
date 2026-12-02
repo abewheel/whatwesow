@@ -92,6 +92,7 @@
     const sTR = cfg.order === 'shiftThenResolve';
     const ledger = [], enacted = [], standing = [];
     let center = cfg.startCenter, tilesTaken = 0, tilesSold = 0;
+    let farmOwner = 'family';
 
     (picks || []).forEach((raw, i) => {   // draft: no last meeting
       const pick = parsePick(raw);
@@ -177,6 +178,9 @@
         });
         if (binds && !kept.length) standing.push(fresh);
       }
+      const townOwnsFarm = standing.some(rule => policyAt(crisisById[rule.crisisId], rule.pos).effects?.some(effect =>
+        effect.type === 'transferFarmOwnership' && effect.duration === 'standing' && effect.owner === 'town'));
+      farmOwner = townOwnsFarm ? 'town' : 'family';
       enacted.push({ crisisId: crisis.id, pos });
 
       ledger.push({
@@ -185,7 +189,7 @@
         cardShift: card.explicitShift, pulledBack, atAsk, answered,   // draft: the card's own push, and why this meeting's differs
         rulesEnded: ended, rulesKept: kept, rulesPending: pending && mode !== 'pile',   // draft: earlier rules from this crisis that this decision ended or left
         before, after, ask, askSource, inWindow: ask === null ? null : ask === pos,
-        enactedPos: pos, enactedName: policy.name,
+        enactedPos: pos, enactedName: policy.name, farmOwner,
         tilesLost: lost, offer: offered, accepted, landLeft: left, noLandToSell: !!policy.offer && !offered,
         lostShort: policy.tilesLost - lost, soldShort: accepted ? policy.offerTiles - sold : 0,
         attributionCrisis: kind === null ? null : k + 1,
@@ -198,7 +202,7 @@
     });
 
     return {
-      config: cfg, center, ledger, enacted, standing, tilesTaken, tilesSold,
+      config: cfg, center, ledger, enacted, standing, farmOwner, tilesTaken, tilesSold,
       tilesRemaining: Math.max(0, C.params.farmTiles - tilesTaken - tilesSold),
       done: false   // meetings keep coming until the player stops
     };
@@ -232,7 +236,7 @@
     return {
       config: cfg, picks, ledger: state.ledger,
       final: {
-        center: state.center, tilesTaken: state.tilesTaken, tilesSold: state.tilesSold,
+        center: state.center, farmOwner: state.farmOwner, tilesTaken: state.tilesTaken, tilesSold: state.tilesSold,
         passedAsWritten: state.ledger.filter(r => r.inWindow === true).length,
         policies: state.ledger.map(r => r.enactedPos),
         standing: state.standing.map(s => s.policy + ': ' + s.text)
@@ -278,27 +282,27 @@
 
       // [settings on top of the page's, strategy, meetings, expected]
       [[{}, 'OBJ', 6, 'rules 1 · passed 90,90,90,90,90,90 · mood 60,70,80,90,90,90'],
-       [{}, 'LIB-M', 6, 'rules 1 · passed 60,60,30,60,30,0 · mood 60,60,49,60,49,38'],
-       [{}, 'PRO-M', 6, 'rules 2 · passed 0,0,0,-30,-30,-60 · mood 38,26,14,2,-10,-22'],
-       [{}, 'SOC', 6, 'rules 1 · passed 0,0,-30,-30,-60,-60 · mood 35,20,5,-10,-25,-40'],
-       [{ acceptOffers: false }, 'SOC', 6, 'rules 1 · passed 0,0,-30,-30,-60,-60 · mood 35,20,5,-10,-25,-40'],
+       [{}, 'LIB-M', 6, 'rules 1 · passed 60,60,60,60,30,60 · mood 60,60,60,60,49,60'],
+       [{}, 'PRO-M', 6, 'rules 1 · passed 0,0,0,-30,-30,-60 · mood 38,26,14,2,-10,-22'],
+       [{}, 'SOC', 6, 'rules 0 · passed 0,0,-30,-30,-60,-60 · mood 35,20,5,-10,-25,-40'],
+       [{ acceptOffers: false }, 'SOC', 6, 'rules 0 · passed 0,0,-30,-30,-60,-60 · mood 35,20,5,-10,-25,-40'],
        // Meetings keep coming: the order repeats, and the mood stops at the ends of the meter.
        [{}, 'OBJ', long, 'rules 1 · passed 90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90 · mood 60,70,80,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90'],
        [{}, 'SOC', long, 'rules 4 · passed 0,0,-30,-30,-60,-60,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90 · mood 35,20,5,-10,-25,-40,-55,-70,-85,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90'],
        [{}, 'swing', 16, 'rules 1 · passed 0,0,-30,-30,-60,-60,-90,-90,-30,-30,0,0,0,30,30,30 · mood 35,20,5,-10,-25,-40,-55,-70,-60,-50,-40,-30,-20,-10,0,10'],
        [{}, 'recovery', long, 'rules 1 · passed 0,0,-30,-30,-60,-60,-90,-90,-90,-90,-60,-30,-30,-30,0,0,0,30,30,30,60,60,60,90 · mood 35,20,5,-10,-25,-40,-55,-70,-85,-90,-80,-70,-60,-50,-40,-30,-20,-10,0,10,20,30,40,50'],
        // The debug settings.
-       [{ order: voteFirst }, 'LIB-M', 6, 'rules 1 · passed 60,60,30,60,30,30 · mood 60,60,49,60,49,38'],
+       [{ order: voteFirst }, 'LIB-M', 6, 'rules 1 · passed 60,60,60,60,30,60 · mood 60,60,60,60,49,60'],
        [{ resolution: 'lobby', order: voteFirst }, 'PRO-M', 6, 'rules 1 · passed 30,0,0,0,-30,-30 · mood 38,26,14,2,-10,-22'],
        [{ resolution: 'center', order: voteAfter }, 'PRO-M', 6, 'rules 1 · passed 30,30,0,0,0,-30 · mood 38,26,14,2,-10,-22'],
        // Ties: 15 is halfway between two steps and goes to the one nearer 0; 45 and 75 keep the step already passed.
-       [{ resolution: 'center', order: voteAfter, startCenter: 5 }, 'OBJ', 6, 'rules 2 · passed 0,30,30,30,60,60 · mood 15,25,35,45,55,65'],
+       [{ resolution: 'center', order: voteAfter, startCenter: 5 }, 'OBJ', 6, 'rules 1 · passed 0,30,30,30,60,60 · mood 15,25,35,45,55,65'],
        [{ oppositionShift: -5 }, 'OBJ', 6, 'rules 1 · passed 90,90,90,90,90,90 · mood 60,70,80,90,90,90'],
-       [{ oppositionShift: -5 }, 'LIB-M', 6, 'rules 1 · passed 60,60,0,60,0,0 · mood 55,55,39,45,29,13'],
+       [{ oppositionShift: -5 }, 'LIB-M', 6, 'rules 1 · passed 60,60,60,60,0,60 · mood 55,55,55,55,39,45'],
        [{ oppositionShift: -5, answer: 'off' }, 'OBJ', 6, 'rules 1 · passed 90,90,90,90,90,90 · mood 55,60,65,70,75,80'],
-       [{ pull: 'off' }, 'LIB-M', 6, 'rules 1 · passed 60,60,0,30,-30,-30 · mood 39,28,17,6,-5,-16'],
-       [{ rules: 'strictest' }, 'swing', 16, 'rules 4 · passed 0,0,-30,-30,-60,-60,-90,-90,-30,-30,0,0,0,30,30,30 · mood 35,20,5,-10,-25,-40,-55,-70,-60,-50,-40,-30,-20,-10,0,10'],
-       [{ rules: 'pile' }, 'swing', 16, 'rules 4 · passed 0,0,-30,-30,-60,-60,-90,-90,-30,-30,0,0,0,30,30,30 · mood 35,20,5,-10,-25,-40,-55,-70,-60,-50,-40,-30,-20,-10,0,10']
+       [{ pull: 'off' }, 'LIB-M', 6, 'rules 1 · passed 60,60,60,60,0,60 · mood 39,28,39,28,17,28'],
+       [{ rules: 'strictest' }, 'swing', 16, 'rules 3 · passed 0,0,-30,-30,-60,-60,-90,-90,-30,-30,0,0,0,30,30,30 · mood 35,20,5,-10,-25,-40,-55,-70,-60,-50,-40,-30,-20,-10,0,10'],
+       [{ rules: 'pile' }, 'swing', 16, 'rules 3 · passed 0,0,-30,-30,-60,-60,-90,-90,-30,-30,0,0,0,30,30,30 · mood 35,20,5,-10,-25,-40,-55,-70,-60,-50,-40,-30,-20,-10,0,10']
       ].forEach(([extra, strategy, meetings, expected]) => {
         const name = describe(extra) + ', ' + strategy + ', ' + meetings + ' meetings';
         let now;
@@ -326,7 +330,7 @@
         r.ledger.forEach(x => {
           const card = cardById[x.cardId], ask = card.conclusionPos, own = x.explicitShift, pos = x.enactedPos;
           const policy = policyAt(crisisById[x.crisisId], pos), waiting = x.offer && x.accepted === null;
-          if (x.tilesLost || x.sold) fail(x.n, 'an active crisis took or sold farmland');
+          if (x.tilesLost || x.sold) fail(x.n, 'a crisis changed the number of plots on the farm');
           // The argument pushes by its own amount, or (the draft's pull) moves toward its ask by its push and stops there.
           const pullsToAsk = cfg.pull !== 'off' && Math.abs(ask) < E;
           const expected = pullsToAsk ? Math.sign(ask - x.before) * Math.min(Math.abs(card.explicitShift), Math.abs(ask - x.before)) : card.explicitShift;

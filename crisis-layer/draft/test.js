@@ -137,18 +137,83 @@ assert.deepEqual(sim.run('OBJ', {}, rotation.length * 2).ledger.map(record => re
 assert.ok(CONTENT.cards.every(card => rotation.includes(card.crisis)));
 console.log('PASS four active crises repeat in the six-meeting order');
 
-// The overproduction deal involves crops and only takes effect if the farmer agrees.
-for (const [choice, result] of [['O-OBJ', 'pending'], ['O-OBJ:decline', 'declined'], ['O-OBJ:accept', 'accepted']]) {
-  const state = Engine.replay(['D-SOC', 'B-OBJ', choice], { startCenter: 60, resolution: 'center', order: 'resolveThenShift' });
+const oversupply = Engine.crisisById.Overproduction;
+assert.deepEqual(oversupply.policies.map(p => p.pos).sort((a, b) => b - a), positions);
+checkCardTargets('Overproduction', ['D-SOC', 'B-OBJ'], { 'O-OBJ': 90, 'O-LIB-M': 60, 'O-PRO-M': -60, 'O-SOC': -90 });
+assert.equal(Engine.cardById['O-LIB-M'].explicitShift, 11);
+
+function passOversupplyAt(pos, choice = 'O-OBJ') {
+  // The first two speakers pull in opposite directions so the council stays closest to this step.
+  const state = Engine.replay(['D-SOC', 'B-OBJ', choice], { startCenter: pos, resolution: 'center', order: 'resolveThenShift' });
   const record = state.ledger[2];
-  const reveal = Engine.text.reveal(state);
-  assert.equal(record.enactedPos, 60);
-  assert.equal(reveal.offer, result);
-  const deal = Engine.policyAt(Engine.crisisById.Overproduction, 60);
-  assert.deepEqual(reveal.effects, result === 'accepted' ? deal.effects : []);
-  assert.equal(state.standing.some(rule => rule.crisisId === 'Overproduction'), result === 'accepted');
-  assert.equal(state.tilesRemaining, CONTENT.params.farmTiles);
+  assert.equal(record.enactedPos, pos);
+  return { state, reveal: Engine.text.reveal(state) };
 }
+
+const unrestricted = passOversupplyAt(90);
+assert.equal(unrestricted.state.farmOwner, 'family');
+assert.equal(unrestricted.reveal.offer, null);
+assert.deepEqual(unrestricted.reveal.effects, []);
+for (const [choice, result] of [['O-LIB-M', 'pending'], ['O-LIB-M:decline', 'declined']]) {
+  const { state, reveal } = passOversupplyAt(60, choice);
+  assert.equal(reveal.offer, result);
+  assert.equal(reveal.answer, CONTENT.strings.answer.practical);
+  assert.deepEqual(reveal.effects, []);
+  assert.equal(state.farmOwner, 'family');
+}
+
+// Baskets destroyed from full fall harvests of 3, 8 and 15 baskets; small harvests round down.
+for (const [pos, baskets, destroyed] of [
+  [60, 1, [0, 1, 1]], [30, 1, [0, 1, 1]], [0, 2, [0, 2, 3]], [-30, 4, [1, 4, 7]], [-60, 6, [2, 6, 11]]
+]) {
+  const voluntary = pos === 60;
+  const { state, reveal } = passOversupplyAt(pos, voluntary ? 'O-LIB-M:accept' : 'O-OBJ');
+  assert.equal(reveal.offer, voluntary ? 'accepted' : null);
+  assert.equal(state.farmOwner, 'family');
+  assert.ok(!state.standing.some(rule => rule.crisisId === 'Overproduction'));
+  const expected = {
+    type: 'destroyHarvestShare', crop: 'top', baskets, perBaskets: 8,
+    rounding: 'down', basis: 'farmHarvestThisFall', duration: 'crisis'
+  };
+  if (voluntary) expected.onAccept = true;
+  assert.deepEqual(reveal.effects, [expected]);
+  const [share] = reveal.effects;
+  assert.deepEqual([3, 8, 15].map(total => Math.floor(total * share.baskets / share.perBaskets)), destroyed);
+}
+
+const openWindow = { startCenter: 0, halfWidth: 180, order: CONTENT.params.proposalOrder };
+const takeoverPicks = ['D-SOC', 'B-SOC', 'O-SOC'];
+const beforeTakeover = Engine.replay(takeoverPicks.slice(0, 2), openWindow);
+assert.equal(beforeTakeover.farmOwner, 'family');
+assert.deepEqual(beforeTakeover.standing.map(rule => rule.crisisId), ['Drought', 'Blight']);
+const takeover = Engine.replay(takeoverPicks, openWindow);
+assert.equal(takeover.farmOwner, 'town');
+assert.deepEqual(takeover.ledger.map(record => record.farmOwner), ['family', 'family', 'town']);
+assert.deepEqual(takeover.standing.filter(rule => rule.crisisId !== 'Overproduction'), beforeTakeover.standing);
+assert.deepEqual(Engine.text.reveal(takeover).effects, [
+  { type: 'transferFarmOwnership', owner: 'town', compensation: 0, duration: 'standing' },
+  { type: 'cropChoiceLocked', duration: 'standing' },
+  { type: 'collectiveHarvest', fraction: 1, salesDecidedBy: 'town', saleIncomeTo: 'town', distribution: 'byNeed', duration: 'standing' }
+]);
+assert.equal(sim.run('SOC', openWindow, 3).final.farmOwner, 'town');
+
+// Other crises can change their own rules while the town still owns the farm.
+const intervening = [...takeoverPicks, 'D-OBJ', 'P-OBJ'];
+const stillTown = Engine.replay(intervening, openWindow);
+assert.equal(stillTown.farmOwner, 'town');
+assert.ok(!stillTown.standing.some(rule => rule.crisisId === 'Drought'));
+assert.ok(stillTown.standing.some(rule => rule.crisisId === 'Blight'));
+const restored = Engine.replay([...intervening, 'O-OBJ'], openWindow);
+assert.equal(restored.farmOwner, 'family');
+assert.deepEqual(restored.standing.filter(rule => rule.crisisId !== 'Overproduction'),
+  stillTown.standing.filter(rule => rule.crisisId !== 'Overproduction'));
+for (const [proposal, owner] of [['O-LIB-M', 'town'], ['O-LIB-M:accept', 'family'], ['O-LIB-M:decline', 'family']]) {
+  assert.equal(Engine.replay([...intervening, proposal], openWindow).farmOwner, owner);
+}
+for (const rules of ['strictest', 'pile']) {
+  assert.equal(Engine.replay([...intervening, 'O-OBJ'], { ...openWindow, rules }).farmOwner, 'town');
+}
+console.log('PASS all seven oversupply steps, voluntary cuts, basket shares and standing collective ownership');
 
 // Two towns make the same picks except at blight. Their next drought vote sees the different council moods.
 const pageSettings = { order: globalThis.CONTENT.params.proposalOrder };
