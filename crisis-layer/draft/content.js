@@ -439,17 +439,17 @@ window.CONTENT = {
     {
       "id": "Eminent domain",
       "title": "Land for the town",
-      "trigger": "The town is growing and needs space for more homes. The county wants to use farmland. Its plan includes the fields on the east edge of your farm.",
+      "trigger": "More families are moving to town. They need homes. The county has some land, but it also wants fields like yours for new houses. Who gets to decide if your fields are sold? For this example, think of a plot worth 10 coins.",
       "lobby": "County Board",
       "lobbyAsk": -30,
       "note": "Survey stakes appear; no farm effect until a policy passes.",
       "policies": [
         {
           "pos": 90,
-          "name": "The county builds only on its own land",
-          "immediate": "None",
+          "name": "Build on land the county already owns",
+          "immediate": "The county uses its own land for the new homes. You keep every plot. You can still sell land yourself if you want to.",
           "drag": "None",
-          "modifier": "No change to your farm.",
+          "modifier": "The county uses its land. You keep yours.",
           "effects": [],
           "tilesLost": 0,
           "offer": false,
@@ -457,10 +457,10 @@ window.CONTENT = {
         },
         {
           "pos": 60,
-          "name": "A home builder may buy land if the owner says yes",
-          "immediate": "The county marks the edges of farms as places for new homes. But the county buys no land itself. A home builder offers to buy 4 plots at the edge of your farm. The builder will pay 20% more than the plots are worth, with its own money. You can say no.",
+          "name": "Let a builder offer extra for your land",
+          "immediate": "The county points out spots for homes. A builder offers to buy up to 4 plots at the edge of your farm. For a plot worth 10 coins, the builder offers you 12. You can take the offer or keep your fields.",
           "drag": "None",
-          "modifier": "Offer from a home builder: sell 4 edge plots for 120% of what they are worth. The county spends nothing. Saying no changes nothing.",
+          "modifier": "A builder offers you 2 extra coins for every 10 coins your land is worth. You decide whether to sell.",
           "effects": [
             {
               "type": "sellTiles",
@@ -468,7 +468,8 @@ window.CONTENT = {
               "selection": "edge",
               "cashPerTile": 1.2,
               "onAccept": true,
-              "duration": "once"
+              "duration": "once",
+              "buyer": "homeBuilder"
             }
           ],
           "tilesLost": 0,
@@ -477,10 +478,10 @@ window.CONTENT = {
         },
         {
           "pos": 30,
-          "name": "The county sets the price of land for homes",
-          "immediate": "The county sets the price of farmland for homes. The price is what the land is worth, and no more. A home builder offers to pay that price for 4 plots at the edge of your farm. The builder uses its own money. You can say no. The county spends no money.",
+          "name": "Let the county set the sale price",
+          "immediate": "A builder offers to buy up to 4 plots at the edge of your farm. The county sets the price. For a plot worth 10 coins, the builder can pay you exactly 10. You can say no.",
           "drag": "None",
-          "modifier": "Offer from a home builder: sell 4 edge plots for what they are worth. The county sets the price and spends nothing. Saying no changes nothing.",
+          "modifier": "You decide whether to sell. The builder must pay the price the county sets.",
           "effects": [
             {
               "type": "sellTiles",
@@ -488,7 +489,9 @@ window.CONTENT = {
               "selection": "edge",
               "cashPerTile": 1,
               "onAccept": true,
-              "duration": "once"
+              "duration": "once",
+              "buyer": "homeBuilder",
+              "priceSetBy": "county"
             }
           ],
           "tilesLost": 0,
@@ -497,10 +500,10 @@ window.CONTENT = {
         },
         {
           "pos": 0,
-          "name": "The county sets the price, and its land office checks each sale",
-          "immediate": "The county sets the price of farmland for homes. The price is what the land is worth, and no more. A home builder offers to pay that price for 4 plots at the edge of your farm. The builder uses its own money. You can say no. The county's land office checks every land sale. For the next four seasons, every farm pays the same 2 coins each season to run the land office. You pay this fee whether or not you sell land.",
+          "name": "Let the county choose where homes can go",
+          "immediate": "The county marks which fields a builder may buy for homes. Up to 4 of your edge plots are on its map. For a marked plot worth 10 coins, the builder offers you 10. You can say no. You can’t offer a different field for this project.",
           "drag": "None",
-          "modifier": "Offer from a home builder: sell 4 edge plots for what they are worth. Every farm pays 2 coins a season for 4 seasons for the land office, sold or not.",
+          "modifier": "The county picks the sites and sets the price. You decide whether to sell a marked plot to the builder.",
           "effects": [
             {
               "type": "sellTiles",
@@ -508,13 +511,10 @@ window.CONTENT = {
               "selection": "edge",
               "cashPerTile": 1,
               "onAccept": true,
-              "duration": "once"
-            },
-            {
-              "type": "flatFee",
-              "coins": 2,
-              "seasons": 4,
-              "label": "Land office fee"
+              "duration": "once",
+              "buyer": "homeBuilder",
+              "priceSetBy": "county",
+              "countyMarkedSitesOnly": true
             }
           ],
           "tilesLost": 0,
@@ -523,10 +523,10 @@ window.CONTENT = {
         },
         {
           "pos": -30,
-          "name": "The county offers full price, plus a floor for the neediest",
-          "immediate": "The county offers to buy 4 plots at the edge of your farm. It will pay what they're worth. You can say no to the sale. For the next four seasons, the council takes 5% of the coins from every harvest you sell. After that, any farm that earned less than 100 coins in those four seasons gets half the difference between what it earned and 100 coins. That farm can spend those coins on anything.",
+          "name": "Let only the county buy land for these homes",
+          "immediate": "Only the county can buy the marked fields for this project. It offers to buy up to 4 of your edge plots. For a plot worth 10 coins, the county offers you 10. You can say no and keep farming.",
           "drag": "None",
-          "modifier": "Offer from the county: sell 4 edge plots for what they're worth. 5% harvest tax for 4 seasons, sold or not; farms under 100 coins get half the gap.",
+          "modifier": "The county is the only buyer for this project. You can take its full-price offer or keep the land.",
           "effects": [
             {
               "type": "sellTiles",
@@ -534,18 +534,11 @@ window.CONTENT = {
               "selection": "edge",
               "cashPerTile": 1,
               "onAccept": true,
-              "duration": "once"
-            },
-            {
-              "type": "harvestTax",
-              "pct": 5,
-              "seasons": 4,
-              "label": "Land floor tax"
-            },
-            {
-              "type": "incomeFloor",
-              "line": 100,
-              "share": 0.5
+              "duration": "once",
+              "buyer": "county",
+              "priceSetBy": "county",
+              "countyMarkedSitesOnly": true,
+              "countyOnlyBuyer": true
             }
           ],
           "tilesLost": 0,
@@ -554,31 +547,17 @@ window.CONTENT = {
         },
         {
           "pos": -60,
-          "name": "Take land at full price, partly paid by a tax",
-          "immediate": "The county takes 6 plots from all over your farm, wherever its plan needs them. The county pays you what the plots are worth. Most of those coins come from the families who buy the new homes. The rest come from a tax. For the next four seasons, the tax takes a share of the coins from every harvest you sell. It takes 10% of the first 4,000 of those coins in the four seasons, and 20% of every coin above 4,000. So a farm that sells a lot pays a bigger share. The council keeps any coins left over. Your farm's other plots are now part of the town's plan, so the county has to approve what you build.",
-          "drag": "The county must approve each new building or upgrade. So each one takes one season longer to build.",
-          "modifier": "Takes 6 plots from anywhere, paid at full worth, mostly by the new home buyers. Harvest tax for 4 seasons: 10% of the first 4,000 coins sold, 20% above that. Building takes one season longer, for good.",
+          "name": "Let the county take 6 plots and pay full price",
+          "immediate": "The county picks up to 6 of your plots for new homes. It can take them even if you say no. For each plot worth 10 coins, the county pays you 10. You keep the rest of your farm.",
+          "drag": "None",
+          "modifier": "The county takes up to 6 plots and pays you what they are worth.",
           "effects": [
             {
               "type": "removeTiles",
               "count": 6,
               "selection": "random",
               "cashPerTile": 1,
-              "duration": "once",
-              "mostlyPaidBy": "homeBuyers"
-            },
-            {
-              "type": "harvestTax",
-              "pct": 10,
-              "seasons": 4,
-              "label": "Land payment tax",
-              "pctOver": 20,
-              "overCoins": 4000
-            },
-            {
-              "type": "buildDelay",
-              "seasons": 1,
-              "duration": "standing"
+              "duration": "once"
             }
           ],
           "tilesLost": 6,
@@ -587,10 +566,10 @@ window.CONTENT = {
         },
         {
           "pos": -90,
-          "name": "Take the best land, pay nothing",
-          "immediate": "The county picks the land it wants. It takes your 8 best plots and pays you nothing. The county saves the rest of your farm for the town to grow into. So you can't add more buildings. Trees don't count. With less farmland left, the county also picks what you plant, so the town has enough food.",
-          "drag": "The county limits building on your farm. You can't build more of any kind of building than you have now. You also can't build any kind of building you don't have yet. Trees don't count. You need a permit to plant. Get the permit at the council office the season before you plant. Each season, the county picks the one crop you may plant. If you plant any other crop, or plant without a permit, you pay a fine.",
-          "modifier": "Takes your 8 best plots for nothing. For good: a building cap, planting permits, one crop a season, fines.",
+          "name": "Let the county take 8 plots without paying",
+          "immediate": "The county takes up to 8 of your best plots for new homes, even if you say no. It pays you 0 coins. You can still farm the plots you have left.",
+          "drag": "None",
+          "modifier": "The county takes up to 8 of your best plots. You get 0 coins.",
           "effects": [
             {
               "type": "removeTiles",
@@ -598,24 +577,6 @@ window.CONTENT = {
               "selection": "mostProductive",
               "cashPerTile": 0,
               "duration": "once"
-            },
-            {
-              "type": "buildingCap",
-              "duration": "standing"
-            },
-            {
-              "type": "permitDelay",
-              "on": "plant",
-              "duration": "standing"
-            },
-            {
-              "type": "cropChoiceLocked",
-              "duration": "standing"
-            },
-            {
-              "type": "fine",
-              "perPlanting": 3,
-              "duration": "standing"
             }
           ],
           "tilesLost": 8,
@@ -1127,7 +1088,7 @@ window.CONTENT = {
       "cardType": "Moral — rights",
       "explicitShift": 10,
       "conclusionPos": 90,
-      "argument": "The town needs more room, but that doesn't give it a right to take your land. If the county can take your fields for any good reason, nothing you own is safe. It should build only on land it already owns. You have the right to keep your farm."
+      "argument": "My family cleared these fields and planted them. A new family needs a home, but that doesn’t give anyone the right to take our farm. If a builder asks to buy my field, I get to say yes or no. The county has land of its own. It can build there."
     },
     {
       "id": "E-LIB-M",
@@ -1135,11 +1096,11 @@ window.CONTENT = {
       "key": "LIB-M",
       "persona": "Libertarian",
       "personaLabel": "Friedman",
-      "premiseType": "practical_floor",
-      "cardType": "Practical — markets, plus a floor",
-      "explicitShift": -11,
-      "conclusionPos": -30,
-      "argument": "The town has many places to build. The county should pay full price and buy only from owners who agree to sell. Other owners can keep farming. But no family should lack money for basic needs. For four seasons, tax every harvest sale at 5%. Use the tax to help farms that earn too little. Let them spend the money as they choose."
+      "premiseType": "practical",
+      "cardType": "Practical — willing sellers",
+      "explicitShift": 11,
+      "conclusionPos": 60,
+      "argument": "One farmer wants to keep growing corn. Another would love to sell a field and fix her barn. Let a builder offer 12 coins for a plot worth 10. If one farmer says no, the builder can ask the next one. That way families get homes where someone is willing to sell."
     },
     {
       "id": "E-PRO-M",
@@ -1151,7 +1112,7 @@ window.CONTENT = {
       "cardType": "Moral — fair shares",
       "explicitShift": -12,
       "conclusionPos": -60,
-      "argument": "Every family needs room to live, rich or poor. Space shouldn't go only to those who can pay the most. The county should take the land needed for homes and pay the owners full price. A tax on every harvest sale should help cover the cost. A farm that sells a lot should pay a bigger share of its coins, because it can spare more. Some farms will lose fields, but the town will share its space more fairly."
+      "argument": "My field is part of my family’s home. The children moving here need a place to call home, too. If the town needs my field, I think I should make room. I also deserve to be paid for what I lose. Let the county take up to 6 plots and pay each owner the full price."
     },
     {
       "id": "E-SOC",
@@ -1163,7 +1124,7 @@ window.CONTENT = {
       "cardType": "Moral — collective justice",
       "explicitShift": -15,
       "conclusionPos": -90,
-      "argument": "No family made this land. It belongs to all of us, and the whole valley comes first. The county should take the best land without paying for it. No family ever had the right to sell it. The county should also choose what farms grow so every family gets enough food. Some farmers will lose fields, but the valley's needs come first."
+      "argument": "Some children have no place to live. My family has good land near town. I think those children have as much right to a home here as I do. Let the county use up to 8 of our best plots for homes. It should spend its coins on the houses themselves."
     },
     {
       "id": "O-OBJ",
@@ -1274,7 +1235,7 @@ window.CONTENT = {
     "standingNone": "None yet.",
     "noImmediate": "Nothing changes for you right now.",
     "handHeading": "What do you say to the council?",
-    "handHint": "Pick the argument you agree with most.",
+    "handHint": "Pick the argument you would make. Your words can change which plans the council is willing to pass.",
     "revealOpposition": "The other side argued for more government control:",
     "argumentType": "{persona} · {type}",
     "axisControl": "← Communism (0)",
@@ -1364,7 +1325,9 @@ window.CONTENT = {
     "answerPastBack": "Your argument pulled the council closer to the policy you asked for.",
     "shiftOnly": "Now it {position}.",
     "shiftOnlyNone": "It still {position}.",
-    "shiftOnlyStopped": "But the mood can't go past the end of the meter, so it {position}."
+    "shiftOnlyStopped": "But the mood can't go past the end of the meter, so it {position}.",
+    "cardAskLabel": "What I’m asking for",
+    "decisionHeading": "What the council decided"
   },
   "communityTax": {
     "rule": "After each meeting, every town rule or job whose line is above the council's mood is in place. A rule or job stops when the mood reaches its line moving toward capitalism. That rule or job starts again if the mood falls back below its line. At 95 or higher there are no town rules and no community tax.",

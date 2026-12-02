@@ -278,27 +278,27 @@
 
       // [settings on top of the page's, strategy, meetings, expected]
       [[{}, 'OBJ', 8, 'taken 0 · sold 0 · rules 1 · passed 90,90,90,90,90,90,90,90 · mood 60,70,80,90,90,90,90,90'],
-       [{}, 'LIB-M', 8, 'taken 0 · sold 8 · rules 1 · passed 60,60,30,0,60,0,0,0 · mood 60,60,49,38,49,38,27,16'],
-       [{}, 'PRO-M', 8, 'taken 6 · sold 4 · rules 2 · passed 0,0,0,-30,-30,-60,-60,-60 · mood 38,26,14,2,-10,-22,-34,-46'],
-       [{}, 'SOC', 8, 'taken 8 · sold 4 · rules 2 · passed 0,0,-30,-30,-60,-60,-90,-90 · mood 35,20,5,-10,-25,-40,-55,-70'],
-       [{ acceptOffers: false }, 'SOC', 8, 'taken 8 · sold 0 · rules 2 · passed 0,0,-30,-30,-60,-60,-90,-90 · mood 35,20,5,-10,-25,-40,-55,-70'],
+       [{}, 'LIB-M', 8, 'taken 0 · sold 8 · rules 1 · passed 60,60,60,30,60,30,60,30 · mood 60,60,60,49,60,49,60,49'],
+       [{}, 'PRO-M', 8, 'taken 6 · sold 4 · rules 1 · passed 0,0,0,-30,-30,-60,-60,-60 · mood 38,26,14,2,-10,-22,-34,-46'],
+       [{}, 'SOC', 8, 'taken 8 · sold 4 · rules 1 · passed 0,0,-30,-30,-60,-60,-90,-90 · mood 35,20,5,-10,-25,-40,-55,-70'],
+       [{ acceptOffers: false }, 'SOC', 8, 'taken 8 · sold 0 · rules 1 · passed 0,0,-30,-30,-60,-60,-90,-90 · mood 35,20,5,-10,-25,-40,-55,-70'],
        // Meetings keep coming: the order repeats, and the mood stops at the ends of the meter.
        [{}, 'OBJ', long, 'taken 0 · sold 0 · rules 1 · passed 90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90 · mood 60,70,80,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90'],
-       [{}, 'SOC', long, 'taken 20 · sold 4 · rules 5 · passed 0,0,-30,-30,-60,-60,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90 · mood 35,20,5,-10,-25,-40,-55,-70,-85,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90'],
+       [{}, 'SOC', long, 'taken 20 · sold 4 · rules 4 · passed 0,0,-30,-30,-60,-60,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90 · mood 35,20,5,-10,-25,-40,-55,-70,-85,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90'],
        [{}, 'swing', 16, 'taken 8 · sold 12 · rules 1 · passed 0,0,-30,-30,-60,-60,-90,-90,-30,-30,0,0,0,30,30,30 · mood 35,20,5,-10,-25,-40,-55,-70,-60,-50,-40,-30,-20,-10,0,10'],
        [{}, 'late offer', long, 'taken 14 · sold 10 · rules 1 · passed 0,0,-30,-30,-60,-60,-90,-90,-90,-90,-60,-30,-30,-30,0,0,0,30,30,30,60,60,60,90 · mood 35,20,5,-10,-25,-40,-55,-70,-85,-90,-80,-70,-60,-50,-40,-30,-20,-10,0,10,20,30,40,50'],
        // The debug settings.
-       [{ order: voteFirst }, 'LIB-M', 8, 'taken 0 · sold 8 · rules 1 · passed 60,60,30,30,60,30,0,0 · mood 60,60,49,38,49,38,27,16'],
+       [{ order: voteFirst }, 'LIB-M', 8, 'taken 0 · sold 8 · rules 1 · passed 60,60,60,30,60,30,60,30 · mood 60,60,60,49,60,49,60,49'],
        [{ resolution: 'lobby', order: voteFirst }, 'PRO-M', 8, 'taken 0 · sold 8 · rules 1 · passed 30,0,0,0,-30,-30,-30,-30 · mood 38,26,14,2,-10,-22,-34,-46'],
        [{ resolution: 'center', order: voteAfter }, 'PRO-M', 8, 'taken 0 · sold 8 · rules 2 · passed 30,30,0,0,0,-30,-30,-60 · mood 38,26,14,2,-10,-22,-34,-46'],
        // Ties: 15 is halfway between two steps and goes to the one nearer 0; 45 and 75 keep the step already passed.
        [{ resolution: 'center', order: voteAfter, startCenter: 5 }, 'OBJ', 8, 'taken 0 · sold 8 · rules 1 · passed 0,30,30,30,60,60,60,90 · mood 15,25,35,45,55,65,75,85'],
        [{ oppositionShift: -5 }, 'OBJ', 8, 'taken 0 · sold 0 · rules 1 · passed 90,90,90,90,90,90,90,90 · mood 60,70,80,90,90,90,90,90'],
-       [{ oppositionShift: -5 }, 'LIB-M', 8, 'taken 0 · sold 8 · rules 1 · passed 60,60,0,0,60,0,-30,-30 · mood 55,55,39,23,29,13,-3,-19'],
+       [{ oppositionShift: -5 }, 'LIB-M', 8, 'taken 0 · sold 8 · rules 1 · passed 60,60,60,0,60,0,60,0 · mood 55,55,55,39,45,29,35,19'],
        [{ oppositionShift: -5, answer: 'off' }, 'OBJ', 8, 'taken 0 · sold 0 · rules 1 · passed 90,90,90,90,90,90,90,90 · mood 55,60,65,70,75,80,85,90'],
-       [{ pull: 'off' }, 'LIB-M', 8, 'taken 0 · sold 8 · rules 1 · passed 60,60,0,-30,30,-30,-30,-30 · mood 39,28,17,6,-5,-16,-27,-38'],
-       [{ rules: 'strictest' }, 'swing', 16, 'taken 8 · sold 12 · rules 3 · passed 0,0,-30,-30,-60,-60,-90,-90,-30,-30,0,0,0,30,30,30 · mood 35,20,5,-10,-25,-40,-55,-70,-60,-50,-40,-30,-20,-10,0,10'],
-       [{ rules: 'pile' }, 'swing', 16, 'taken 8 · sold 12 · rules 3 · passed 0,0,-30,-30,-60,-60,-90,-90,-30,-30,0,0,0,30,30,30 · mood 35,20,5,-10,-25,-40,-55,-70,-60,-50,-40,-30,-20,-10,0,10']
+       [{ pull: 'off' }, 'LIB-M', 8, 'taken 0 · sold 8 · rules 1 · passed 60,60,60,0,30,-30,30,-30 · mood 39,28,39,28,17,6,17,6'],
+       [{ rules: 'strictest' }, 'swing', 16, 'taken 8 · sold 12 · rules 2 · passed 0,0,-30,-30,-60,-60,-90,-90,-30,-30,0,0,0,30,30,30 · mood 35,20,5,-10,-25,-40,-55,-70,-60,-50,-40,-30,-20,-10,0,10'],
+       [{ rules: 'pile' }, 'swing', 16, 'taken 8 · sold 12 · rules 2 · passed 0,0,-30,-30,-60,-60,-90,-90,-30,-30,0,0,0,30,30,30 · mood 35,20,5,-10,-25,-40,-55,-70,-60,-50,-40,-30,-20,-10,0,10']
       ].forEach(([extra, strategy, meetings, expected]) => {
         const name = describe(extra) + ', ' + strategy + ', ' + meetings + ' meetings';
         let now;

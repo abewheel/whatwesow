@@ -130,6 +130,60 @@ assert.deepEqual(seedBoard.effects, [
 assert.equal(seedBoard.standing.length, 1);
 console.log('PASS blight donations, relief amounts and replanting at five tax rates, and board control at the endpoint');
 
+const housing = Engine.crisisById['Eminent domain'];
+assert.deepEqual(housing.policies.map(p => p.pos).sort((a, b) => b - a), positions);
+checkCardTargets(housing.id, ['D-SOC', 'B-OBJ'], { 'E-OBJ': 90, 'E-LIB-M': 60, 'E-PRO-M': -60, 'E-SOC': -90 });
+const builderArgument = Engine.replay(['D-OBJ', 'B-OBJ', 'E-LIB-M'], { order: CONTENT.params.proposalOrder });
+assert.equal(Engine.text.reveal(builderArgument).answer, CONTENT.strings.answer.practical);
+
+function passHousingAt(pos, pick = 'E-OBJ') {
+  // The two earlier speakers pull in opposite directions, leaving the nearest step at the requested position.
+  const state = Engine.replay(['D-SOC', 'B-OBJ', pick], { startCenter: pos, resolution: 'center', order: 'resolveThenShift' });
+  const record = state.ledger[2];
+  assert.equal(record.enactedPos, pos);
+  assert.equal(record.enactedName, Engine.policyAt(housing, pos).name);
+  assert.ok(!state.standing.some(rule => rule.crisisId === housing.id));
+  return { state, result: Engine.text.reveal(state) };
+}
+
+const countyLand = passHousingAt(90);
+assert.equal(countyLand.result.offer, null);
+assert.deepEqual(countyLand.result.effects, []);
+assert.equal(countyLand.state.tilesRemaining, globalThis.CONTENT.params.farmTiles);
+
+const housingOffers = [
+  [60, 1.2, { buyer: 'homeBuilder' }],
+  [30, 1, { buyer: 'homeBuilder', priceSetBy: 'county' }],
+  [0, 1, { buyer: 'homeBuilder', priceSetBy: 'county', countyMarkedSitesOnly: true }],
+  [-30, 1, { buyer: 'county', priceSetBy: 'county', countyMarkedSitesOnly: true, countyOnlyBuyer: true }]
+];
+for (const [pos, cashPerTile, terms] of housingOffers) {
+  const pending = passHousingAt(pos);
+  assert.equal(pending.result.offer, 'pending');
+  assert.deepEqual(pending.result.effects, []);
+  assert.equal(pending.state.tilesSold, 0);
+  const declined = passHousingAt(pos, 'E-OBJ:decline');
+  assert.equal(declined.result.offer, 'declined');
+  assert.deepEqual(declined.result.effects, []);
+  assert.equal(declined.state.tilesRemaining, globalThis.CONTENT.params.farmTiles);
+  const accepted = passHousingAt(pos, 'E-OBJ:accept');
+  assert.equal(accepted.result.offer, 'accepted');
+  assert.equal(accepted.state.tilesTaken, 0);
+  assert.equal(accepted.state.tilesSold, 4);
+  assert.deepEqual(accepted.result.effects, [{
+    type: 'sellTiles', count: 4, selection: 'edge', cashPerTile, onAccept: true, duration: 'once', ...terms
+  }]);
+}
+
+for (const [pos, plots, selection, cashPerTile] of [[-60, 6, 'random', 1], [-90, 8, 'mostProductive', 0]]) {
+  const { state, result } = passHousingAt(pos);
+  assert.equal(result.offer, null);
+  assert.equal(state.tilesTaken, plots);
+  assert.equal(state.tilesSold, 0);
+  assert.deepEqual(result.effects, [{ type: 'removeTiles', count: plots, selection, cashPerTile, duration: 'once' }]);
+}
+console.log('PASS housing uses county land, asks owners before sales, and takes land only at the two control steps');
+
 // Two towns make the same picks except at blight. Their next drought vote sees the different council moods.
 const pageSettings = { order: globalThis.CONTENT.params.proposalOrder };
 const firstDrought = Engine.replay(['D-OBJ'], pageSettings);

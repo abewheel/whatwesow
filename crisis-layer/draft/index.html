@@ -151,6 +151,8 @@
   .picked { background: var(--card); border: 1px solid var(--rule); border-left: 4px solid var(--ink); border-radius: 8px; padding: 14px 16px; margin: 1rem 0; }
   .picked .who { margin-top: 8px; font-size: 0.9rem; font-weight: 600; }
   .card .who { display: block; margin-top: 8px; font-size: 0.9rem; font-weight: 600; }
+  .card .request { display: block; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--rule); font-size: 0.95rem; }
+  .card .request-label { display: block; font-size: 0.85rem; color: var(--muted); }
   .meta { display: block; margin-top: 8px; font-size: 0.8rem; color: var(--muted); font-family: ui-monospace, Menlo, monospace; }
   .meta .look { color: var(--ink); }
 
@@ -582,7 +584,9 @@
     h += `<section class="hand"><h3>${t(S.handHeading)}</h3><p class="muted">${t(S.handHint)}</p>`;
     handFor(crisis.id, n).forEach(c => {
       // Simulator only: each choice names its thinker. The argument type stays hidden until the result screen.
-      h += `<button class="card" data-action="pick" data-id="${esc(c.id)}">${esc(c.argument)}<span class="who">${esc(c.personaLabel || c.persona)}</span>${cardMeta(c, n)}</button>`;
+      const request = E.policyAt(crisis, c.conclusionPos);
+      h += `<button class="card" data-action="pick" data-id="${esc(c.id)}">${esc(c.argument)}<span class="who">${esc(c.personaLabel || c.persona)}</span>` +
+        `<span class="request"><span class="request-label">${t(S.cardAskLabel)}</span>${esc(request.name)}</span>${cardMeta(c, n)}</button>`;
     });
     h += '</section>';
     h += '<div class="actions">' + (picks.length ? `<button class="btn secondary" data-action="report">${t(DS.stopGame)}</button>` : '') +
@@ -607,7 +611,7 @@
     }
     h += `<p class="line">${esc(answer)}</p>`;
     h += `<p class="line arith">${esc(r.shift)}</p>`;
-    h += `<p class="line">${esc(r.resolution)}</p>`;
+    h += `<h3>${t(S.decisionHeading)}</h3><p class="line">${esc(r.resolution)}</p>`;
     if (r.attribution) h += `<p class="line attribution">${esc(r.attribution)}</p>`;
 
     h += `<h3>${esc(r.immediateHeading)}</h3><p>${esc(r.immediate)}</p>`;
