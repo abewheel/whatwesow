@@ -255,8 +255,8 @@ window.CONTENT = {
       "policies": [
         {
           "pos": 90,
-          "name": "Let neighbors choose what to give",
-          "immediate": "If your crop stays healthy, you pay 0 coins in relief tax. You choose whether to help a neighbor. If your crop dies, you get 0 coins from the council. You can buy fresh seed with savings or gifts. A farm that caused the damage still owes its neighbor for what it ruined.",
+          "name": "Let neighbors choose whether and how to help",
+          "immediate": "If your crop stays healthy, you pay 0 coins in relief tax. You choose whether to help a neighbor and how. You could give seed or coins. If your crop dies, you get 0 coins from the council. You can buy fresh seed with savings or gifts. A farm that caused the damage still owes its neighbor for what it ruined.",
           "drag": "If your farm spreads blight to a neighbor, you must pay for the crop your neighbor lost.",
           "modifier": "No relief tax or fund payout. Neighbors can give freely. Farms pay for crop losses they cause.",
           "effects": [
@@ -1031,7 +1031,7 @@ window.CONTENT = {
       "cardType": "Moral — rights",
       "explicitShift": 10,
       "conclusionPos": 90,
-      "argument": "My neighbor spent 180 coins digging her well. When my tomatoes were drying up, her work gave me a way to save them. I had the right to ask for water. She had the right to name her price. We both said yes. What I paid her is hers. Let us keep our wells and trade water without a tax."
+      "argument": "My neighbor spent 180 coins digging her well. When my tomatoes were drying up, her work gave me a way to save them. I had the right to ask for water. She had the right to name her price. We both said yes. What I paid her is hers. She can choose whether to help the next farmer and how. Let us keep our wells and trade water without a tax."
     },
     {
       "id": "D-LIB-M",
@@ -1079,7 +1079,7 @@ window.CONTENT = {
       "cardType": "Moral — rights",
       "explicitShift": 10,
       "conclusionPos": 90,
-      "argument": "If my bad seed ruined your tomatoes, I owe you for what I destroyed. If the blight came from somewhere else, I still want to help you plant again. The harvest I worked for is mine, and giving you seed should be my choice. Let neighbors choose what to give, with no relief tax."
+      "argument": "If my bad seed ruined your tomatoes, I owe you for what I destroyed. If the blight came from somewhere else, I can choose whether to help and how. The harvest I worked for is mine. I’d give you seed so you can plant again. Let each neighbor make that choice, with no relief tax."
     },
     {
       "id": "B-LIB-M",
