@@ -266,39 +266,39 @@
       const plans = {
         swing: repeat(['SOC'], 8).concat(repeat(['OBJ'], 8)),   // all the way to control, then all the way back
         'swing twice': repeat(['SOC'], 8).concat(repeat(['OBJ'], 8), repeat(['SOC'], 8)),
-        'late offer': repeat(['SOC'], 10).concat(repeat(['OBJ'], 14)),   // an offer to buy more land than the farm has left
+        'recovery': repeat(['SOC'], 10).concat(repeat(['OBJ'], 14)),   // the mood recovers after a long swing toward control
         alternate: repeat(['SOC', 'OBJ'], long)
       };
       const plan = name => plans[name] || name;
       const describe = extra => Object.keys(extra).map(k => k + ' ' + extra[k]).join(', ') || 'page settings';
-      // Land taken and sold, lasting rules at the end, the step passed at each meeting, and the mood after each meeting.
-      const show = r => 'taken ' + r.final.tilesTaken + ' · sold ' + r.final.tilesSold + ' · rules ' + r.final.standing.length +
+      // Lasting rules at the end, the step passed at each meeting, and the mood after each meeting.
+      const show = r => 'rules ' + r.final.standing.length +
         ' · passed ' + r.final.policies.join(',') + ' · mood ' + r.ledger.map(x => x.after).join(',');
       let ok = true;
 
       // [settings on top of the page's, strategy, meetings, expected]
-      [[{}, 'OBJ', 8, 'taken 0 · sold 0 · rules 1 · passed 90,90,90,90,90,90,90,90 · mood 60,70,80,90,90,90,90,90'],
-       [{}, 'LIB-M', 8, 'taken 0 · sold 8 · rules 1 · passed 60,60,60,30,60,30,60,30 · mood 60,60,60,49,60,49,60,49'],
-       [{}, 'PRO-M', 8, 'taken 6 · sold 4 · rules 1 · passed 0,0,0,-30,-30,-60,-60,-60 · mood 38,26,14,2,-10,-22,-34,-46'],
-       [{}, 'SOC', 8, 'taken 8 · sold 4 · rules 1 · passed 0,0,-30,-30,-60,-60,-90,-90 · mood 35,20,5,-10,-25,-40,-55,-70'],
-       [{ acceptOffers: false }, 'SOC', 8, 'taken 8 · sold 0 · rules 1 · passed 0,0,-30,-30,-60,-60,-90,-90 · mood 35,20,5,-10,-25,-40,-55,-70'],
+      [[{}, 'OBJ', 6, 'rules 1 · passed 90,90,90,90,90,90 · mood 60,70,80,90,90,90'],
+       [{}, 'LIB-M', 6, 'rules 1 · passed 60,60,30,60,30,0 · mood 60,60,49,60,49,38'],
+       [{}, 'PRO-M', 6, 'rules 2 · passed 0,0,0,-30,-30,-60 · mood 38,26,14,2,-10,-22'],
+       [{}, 'SOC', 6, 'rules 1 · passed 0,0,-30,-30,-60,-60 · mood 35,20,5,-10,-25,-40'],
+       [{ acceptOffers: false }, 'SOC', 6, 'rules 1 · passed 0,0,-30,-30,-60,-60 · mood 35,20,5,-10,-25,-40'],
        // Meetings keep coming: the order repeats, and the mood stops at the ends of the meter.
-       [{}, 'OBJ', long, 'taken 0 · sold 0 · rules 1 · passed 90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90 · mood 60,70,80,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90'],
-       [{}, 'SOC', long, 'taken 20 · sold 4 · rules 4 · passed 0,0,-30,-30,-60,-60,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90 · mood 35,20,5,-10,-25,-40,-55,-70,-85,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90'],
-       [{}, 'swing', 16, 'taken 8 · sold 12 · rules 1 · passed 0,0,-30,-30,-60,-60,-90,-90,-30,-30,0,0,0,30,30,30 · mood 35,20,5,-10,-25,-40,-55,-70,-60,-50,-40,-30,-20,-10,0,10'],
-       [{}, 'late offer', long, 'taken 14 · sold 10 · rules 1 · passed 0,0,-30,-30,-60,-60,-90,-90,-90,-90,-60,-30,-30,-30,0,0,0,30,30,30,60,60,60,90 · mood 35,20,5,-10,-25,-40,-55,-70,-85,-90,-80,-70,-60,-50,-40,-30,-20,-10,0,10,20,30,40,50'],
+       [{}, 'OBJ', long, 'rules 1 · passed 90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90 · mood 60,70,80,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90'],
+       [{}, 'SOC', long, 'rules 4 · passed 0,0,-30,-30,-60,-60,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90 · mood 35,20,5,-10,-25,-40,-55,-70,-85,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90'],
+       [{}, 'swing', 16, 'rules 1 · passed 0,0,-30,-30,-60,-60,-90,-90,-30,-30,0,0,0,30,30,30 · mood 35,20,5,-10,-25,-40,-55,-70,-60,-50,-40,-30,-20,-10,0,10'],
+       [{}, 'recovery', long, 'rules 1 · passed 0,0,-30,-30,-60,-60,-90,-90,-90,-90,-60,-30,-30,-30,0,0,0,30,30,30,60,60,60,90 · mood 35,20,5,-10,-25,-40,-55,-70,-85,-90,-80,-70,-60,-50,-40,-30,-20,-10,0,10,20,30,40,50'],
        // The debug settings.
-       [{ order: voteFirst }, 'LIB-M', 8, 'taken 0 · sold 8 · rules 1 · passed 60,60,60,30,60,30,60,30 · mood 60,60,60,49,60,49,60,49'],
-       [{ resolution: 'lobby', order: voteFirst }, 'PRO-M', 8, 'taken 0 · sold 8 · rules 1 · passed 30,0,0,0,-30,-30,-30,-30 · mood 38,26,14,2,-10,-22,-34,-46'],
-       [{ resolution: 'center', order: voteAfter }, 'PRO-M', 8, 'taken 0 · sold 8 · rules 2 · passed 30,30,0,0,0,-30,-30,-60 · mood 38,26,14,2,-10,-22,-34,-46'],
+       [{ order: voteFirst }, 'LIB-M', 6, 'rules 1 · passed 60,60,30,60,30,30 · mood 60,60,49,60,49,38'],
+       [{ resolution: 'lobby', order: voteFirst }, 'PRO-M', 6, 'rules 1 · passed 30,0,0,0,-30,-30 · mood 38,26,14,2,-10,-22'],
+       [{ resolution: 'center', order: voteAfter }, 'PRO-M', 6, 'rules 1 · passed 30,30,0,0,0,-30 · mood 38,26,14,2,-10,-22'],
        // Ties: 15 is halfway between two steps and goes to the one nearer 0; 45 and 75 keep the step already passed.
-       [{ resolution: 'center', order: voteAfter, startCenter: 5 }, 'OBJ', 8, 'taken 0 · sold 8 · rules 1 · passed 0,30,30,30,60,60,60,90 · mood 15,25,35,45,55,65,75,85'],
-       [{ oppositionShift: -5 }, 'OBJ', 8, 'taken 0 · sold 0 · rules 1 · passed 90,90,90,90,90,90,90,90 · mood 60,70,80,90,90,90,90,90'],
-       [{ oppositionShift: -5 }, 'LIB-M', 8, 'taken 0 · sold 8 · rules 1 · passed 60,60,60,0,60,0,60,0 · mood 55,55,55,39,45,29,35,19'],
-       [{ oppositionShift: -5, answer: 'off' }, 'OBJ', 8, 'taken 0 · sold 0 · rules 1 · passed 90,90,90,90,90,90,90,90 · mood 55,60,65,70,75,80,85,90'],
-       [{ pull: 'off' }, 'LIB-M', 8, 'taken 0 · sold 8 · rules 1 · passed 60,60,60,0,30,-30,30,-30 · mood 39,28,39,28,17,6,17,6'],
-       [{ rules: 'strictest' }, 'swing', 16, 'taken 8 · sold 12 · rules 2 · passed 0,0,-30,-30,-60,-60,-90,-90,-30,-30,0,0,0,30,30,30 · mood 35,20,5,-10,-25,-40,-55,-70,-60,-50,-40,-30,-20,-10,0,10'],
-       [{ rules: 'pile' }, 'swing', 16, 'taken 8 · sold 12 · rules 2 · passed 0,0,-30,-30,-60,-60,-90,-90,-30,-30,0,0,0,30,30,30 · mood 35,20,5,-10,-25,-40,-55,-70,-60,-50,-40,-30,-20,-10,0,10']
+       [{ resolution: 'center', order: voteAfter, startCenter: 5 }, 'OBJ', 6, 'rules 2 · passed 0,30,30,30,60,60 · mood 15,25,35,45,55,65'],
+       [{ oppositionShift: -5 }, 'OBJ', 6, 'rules 1 · passed 90,90,90,90,90,90 · mood 60,70,80,90,90,90'],
+       [{ oppositionShift: -5 }, 'LIB-M', 6, 'rules 1 · passed 60,60,0,60,0,0 · mood 55,55,39,45,29,13'],
+       [{ oppositionShift: -5, answer: 'off' }, 'OBJ', 6, 'rules 1 · passed 90,90,90,90,90,90 · mood 55,60,65,70,75,80'],
+       [{ pull: 'off' }, 'LIB-M', 6, 'rules 1 · passed 60,60,0,30,-30,-30 · mood 39,28,17,6,-5,-16'],
+       [{ rules: 'strictest' }, 'swing', 16, 'rules 4 · passed 0,0,-30,-30,-60,-60,-90,-90,-30,-30,0,0,0,30,30,30 · mood 35,20,5,-10,-25,-40,-55,-70,-60,-50,-40,-30,-20,-10,0,10'],
+       [{ rules: 'pile' }, 'swing', 16, 'rules 4 · passed 0,0,-30,-30,-60,-60,-90,-90,-30,-30,0,0,0,30,30,30 · mood 35,20,5,-10,-25,-40,-55,-70,-60,-50,-40,-30,-20,-10,0,10']
       ].forEach(([extra, strategy, meetings, expected]) => {
         const name = describe(extra) + ', ' + strategy + ', ' + meetings + ' meetings';
         let now;
@@ -314,7 +314,7 @@
         { oppositionShift: -5 }, { oppositionShift: -5, pull: 'off', answer: 'off' }, { rules: 'strictest' }, { rules: 'pile' },
         { acceptOffers: false }, { acceptOffers: null }, { extreme: 60 }, { extreme: 120 }, { startCenter: 150 },
         { startCenter: -150, order: voteFirst }];
-      const strategies = cardsFor(C.params.runOrder[0]).map(c => c.key).concat(['swing twice', 'late offer', 'alternate']);
+      const strategies = cardsFor(C.params.runOrder[0]).map(c => c.key).concat(['swing twice', 'recovery', 'alternate']);
       const near = (a, b) => Math.abs(a - b) < 1e-9;
       const problems = [];
       setups.forEach(extra => strategies.forEach(strategy => {
@@ -326,10 +326,7 @@
         r.ledger.forEach(x => {
           const card = cardById[x.cardId], ask = card.conclusionPos, own = x.explicitShift, pos = x.enactedPos;
           const policy = policyAt(crisisById[x.crisisId], pos), waiting = x.offer && x.accepted === null;
-          // Land: never more taken or sold than the farm has, no offer for land it doesn't have, no sale before an answer.
-          if (x.tilesLost < 0 || x.sold < 0 || x.tilesLost + x.sold > x.landLeft) fail(x.n, 'took or sold land the farm did not have (' + x.landLeft + ' left)');
-          if (x.offer && policy.offerTiles > 0 && x.landLeft - x.tilesLost <= 0) fail(x.n, 'offered to buy land the farm does not have');
-          if (waiting && x.sold) fail(x.n, 'sold land before the player answered');
+          if (x.tilesLost || x.sold) fail(x.n, 'an active crisis took or sold farmland');
           // The argument pushes by its own amount, or (the draft's pull) moves toward its ask by its push and stops there.
           const pullsToAsk = cfg.pull !== 'off' && Math.abs(ask) < E;
           const expected = pullsToAsk ? Math.sign(ask - x.before) * Math.min(Math.abs(card.explicitShift), Math.abs(ask - x.before)) : card.explicitShift;
@@ -372,7 +369,7 @@
       if (problems.length > 10) console.log('     …and ' + (problems.length - 10) + ' more');
       ok = ok && !problems.length;
       console.log((problems.length ? 'FAIL ' : 'PASS ') + 'checks on ' + setups.length * strategies.length + ' runs of ' + long + ' meetings: ' +
-        'how each argument and the other side move the mood, the ends of the meter, what the council passes, land and deals, ' +
+        'how each argument and the other side move the mood, the ends of the meter, what the council passes, crop deals, ' +
         'and which lasting rules stand');
       console.log(ok ? 'sim.tests(): all draft tests pass' : 'sim.tests(): FAILED');
       return ok;

@@ -14,9 +14,11 @@ Three files cross over. Nothing else in this folder is needed by the farm game.
 
 ## Pending migration from the seven-step simulator
 
+The draft has four crises. Its six meetings are drought, crop disease, too much of one crop, drought, prices drop, and too much of one crop, in that order. Use this rotation when porting the draft. The land meetings in the current farm schedule have been retired from the simulator.
+
 ### One council mood for every crisis
 
-Carry the same council mood into every meeting. Moving toward statism in a blight debate shifts the range of policies the council will accept for drought, crop disease, land, and every other crisis. Movement toward freedom works the same way. For example, a blight argument can put a stricter water tax within reach. Enact a water policy only when drought actually comes up for a vote. At the blight meeting, apply the enacted blight effects. Existing drought rules continue on their own terms, including their expiry dates. Save the shared mood through the existing picks and replay logic.
+Carry the same council mood into every meeting. Moving toward statism in a blight debate shifts the range of policies the council will accept in all four crises. Movement toward freedom works the same way. For example, a blight argument can put a stricter water tax within reach. Enact a water policy only when drought actually comes up for a vote. At the blight meeting, apply the enacted blight effects. Existing drought rules continue on their own terms, including their expiry dates. Save the shared mood through the existing picks and replay logic.
 
 ### Drought
 

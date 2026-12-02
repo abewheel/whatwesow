@@ -130,7 +130,6 @@
   .tiles div { font-variant-numeric: tabular-nums; }
   .tiles b { font-size: 1.15rem; }
   .farm ul { margin: 0.2rem 0 0.4rem; padding-left: 1.2rem; }
-  .gone { color: var(--warn); font-weight: 600; }
   .taxline { font-variant-numeric: tabular-nums; }
   .taxline b { font-size: 1.15rem; }
   .town-box { border-left: 3px solid var(--town); padding-left: 12px; }
@@ -213,6 +212,7 @@
 <button id="debugToggle" class="debug-toggle" type="button" data-action="toggle-debug" aria-pressed="false">Debug: off</button>
 <div class="page">
   <p class="draft-note">Draft for review: the seven-step meter, the community tax, and meetings that keep coming until you stop. The farm game is unchanged. <a href="../index.html">Open the current simulator</a>.</p>
+  <p id="replayNotice" role="status" hidden></p>
   <div id="bar"></div>
   <div id="debug"></div>
   <main id="screen"></main>
@@ -274,6 +274,7 @@
   const HASH_KEYS = [['startCenter', 'start'], ['halfWidth', 'half'], ['oppositionShift', 'opp'], ['spacing', 'spacing'], ['extreme', 'extreme']];
   // The two parts of the long-game fix, each 'on' or 'off' (draft engine).
   const HASH_FLAGS = [['pull', 'pull', ['on', 'off']], ['answer', 'answer', ['on', 'off']], ['rules', 'rules', ['replace', 'strictest', 'pile']]];
+  const retiredLandCards = new Set(['E-OBJ', 'E-LIB-M', 'E-PRO-M', 'E-SOC']);
 
   function writeHash() {
     const d = defaultsFor(config.resolution), parts = [];
@@ -305,9 +306,18 @@
     });
     HASH_FLAGS.forEach(([k, h, vals]) => { if (vals.indexOf(q[h]) >= 0) config[k] = q[h]; });
     picks = [];
-    (q.picks ? q.picks.split(',') : []).some(p => {
-      try { E.replay(picks.concat([p]), config); picks.push(p); return false; } catch (e) { return true; }
-    });
+    let skippedLand = false;
+    for (const pick of q.picks ? q.picks.split(',') : []) {
+      if (retiredLandCards.has(E.parsePick(pick).cardId)) {
+        skippedLand = true;
+        continue;
+      }
+      try { E.replay(picks.concat([pick]), config); } catch (e) { break; }
+      picks.push(pick);
+    }
+    const notice = $('replayNotice');
+    notice.textContent = skippedLand ? DS.replayWithoutLand : '';
+    notice.hidden = !skippedLand;
     const st = E.replay(picks, config), last = st.ledger[st.ledger.length - 1];
     view = last && last.offer && last.accepted === null ? 'reveal' : q.report === '1' && last ? 'report' : 'crisis';
   }
@@ -491,10 +501,7 @@
   function farmBlock(st, justVoted) {
     const track = townTrack(st), n = st.ledger.length, town = townAfter(track, n - 1);
     let h = `<section class="farm"><h3>${t(S.farmHeading)}</h3><div class="tiles">` +
-      `<div>${t(S.tilesRemaining)}: <b>${st.tilesRemaining}</b></div>` +
-      `<div>${t(S.tilesTaken)}: <b>${st.tilesTaken}</b></div>` +
-      `<div>${t(S.tilesSold)}: <b>${st.tilesSold}</b></div></div>`;
-    if (st.tilesRemaining === 0) h += `<p class="gone">${t(S.farmGone)}</p>`;
+      `<div>${t(S.tilesRemaining)}: <b>${st.tilesRemaining}</b></div></div>`;
 
     h += `<h4>${t(CS.taxHeading)}</h4>`;
     // `short` is the crisis tax on a farm's first coins; `shortOver` is the rate above a two-rate tax's line.
@@ -560,9 +567,9 @@
   const effectsText = list => (list && list.length ? list.map(e => Object.keys(e).map(k => k === 'type' ? e.type : k + '=' + e[k]).join(' ')).join('; ') : 'none');
 
   function policyTable(crisis) {
-    return '<h3>Policies (debug)</h3><div class="scroll"><table><tr><th>Pos</th><th>Policy</th><th>Effects</th><th>Tiles lost</th><th>Offer</th></tr>' +
+    return '<h3>Policies (debug)</h3><div class="scroll"><table><tr><th>Pos</th><th>Policy</th><th>Effects</th><th>Offer</th></tr>' +
       crisis.policies.slice().sort((a, b) => b.pos - a.pos).map(p =>
-        `<tr><td class="num">${fmt(p.pos)}</td><td>${esc(p.name)}</td><td><code>${esc(effectsText(p.effects))}</code></td><td class="num">${p.tilesLost}</td><td>${p.offer ? 'yes, ' + p.offerTiles + ' tiles' : ''}</td></tr>`
+        `<tr><td class="num">${fmt(p.pos)}</td><td>${esc(p.name)}</td><td><code>${esc(effectsText(p.effects))}</code></td><td>${p.offer ? 'yes' : ''}</td></tr>`
       ).join('') + '</table></div>';
   }
 
@@ -615,10 +622,6 @@
     if (r.attribution) h += `<p class="line attribution">${esc(r.attribution)}</p>`;
 
     h += `<h3>${esc(r.immediateHeading)}</h3><p>${esc(r.immediate)}</p>`;
-    // The farm can't lose or sell more land than it has left.
-    if (rec.lostShort > 0) h += `<p><b>${rec.tilesLost ? t(DS.landPartlyTaken, { n: rec.tilesLost }) : t(DS.noLandToTake)}</b></p>`;
-    if (rec.noLandToSell) h += `<p><b>${t(DS.noLandToSell)}</b></p>`;
-    if (rec.soldShort > 0) h += `<p><b>${t(DS.landPartlySold, { n: rec.sold })}</b></p>`;
     // A worked example, for steps whose help and tax are easy to mix up.
     const passed = E.policyAt(E.crisisById[rec.crisisId], rec.enactedPos);
     if (passed.example) h += `<div class="example"><b>${t(passed.exampleHeading || WASTE.exampleHeading || '')}</b><p>${esc(passed.example)}</p></div>`;
@@ -704,7 +707,7 @@
       // True when a tax row prints two numbers (in a very long game the two can round to the same one).
       showsRange: average !== pctText(mean('total')) || highest !== pctText(most('total')),
       passed: cfg.resolution === 'center' ? '—' : String(st.ledger.filter(r => r.inWindow === true).length),
-      taken: st.tilesTaken, sold: st.tilesSold, center: fill(DS.moodEnd, { value: shown(st.center) }), needed,
+      center: fill(DS.moodEnd, { value: shown(st.center) }), needed,
       townRate: pctText(town.rate),
       townList: town.list.length ? listText(town.list) : CS.nothingShort,
       townRules: town.rules.length ? town.rules.map(l => l.short).join(', ') : town.on.length ? CS.noneShort : CT.freedom.short,
@@ -713,13 +716,9 @@
     };
   }
 
-  function tilesCell(r) {
-    const bits = [];
-    if (r.tilesLost) bits.push(r.tilesLost + ' tiles taken');
-    if (r.sold) bits.push(r.sold + ' tiles sold');
-    if (r.offer && r.accepted === false) bits.push('offer turned down');
-    if (r.offer && r.accepted === null) bits.push('offer not answered');
-    return bits.join(', ') || '—';
+  function dealLine(r) {
+    if (!r.offer) return '';
+    return `<br><span class="muted small">${esc(E.text.offerResult(r) || 'Deal not answered yet.')}</span>`;
   }
 
   function shortCell(r) {
@@ -790,7 +789,7 @@
   function runCell(r, town) {
     const card = E.cardById[r.cardId];
     return `${esc(sideOf(card))}<br>Mood moved ${esc(moved(r.moved))}, and now ${esc(position(r.after))}<br>` +
-      `Passed: ${esc(r.enactedName)}${r.tilesLost || r.sold ? ' · ' + tilesCell(r) : ''}<br>` +
+      `Passed: ${esc(r.enactedName)}${dealLine(r)}<br>` +
       `${t(CS.reportTownCell, { pct: pctText(town.rate) })}`;
   }
 
@@ -805,20 +804,20 @@
     h += `<h3>${t(S.reportTrajectory)}</h3>` + trajectory(st, cf);
     h += `<h3>${t(CS.chartHeading)}</h3>` + taxChart(st, cfState);
 
-    h += `<h3>${t(S.reportYourRun)}</h3><div class="scroll"><table><tr><th>Year</th><th>Crisis</th><th>Who you sided with</th><th>Passed</th><th>${t(CS.colShort)}</th><th>${t(CS.colTown)}</th><th>${t(CS.colRate)}</th><th>Your land</th></tr>`;
+    h += `<h3>${t(S.reportYourRun)}</h3><div class="scroll"><table><tr><th>Year</th><th>Crisis</th><th>Who you sided with</th><th>Passed</th><th>${t(CS.colShort)}</th><th>${t(CS.colTown)}</th><th>${t(CS.colRate)}</th></tr>`;
     st.ledger.forEach((r, i) => {
       const town = youTrack.rows[i];
       h += `<tr><td class="num">${yearOf(i)}</td><td>${r.n}. ${esc(r.crisisTitle)}</td><td>${esc(sideOf(E.cardById[r.cardId]))}</td>` +
-        `<td>${esc(r.enactedName)}${r.ask !== null && !r.inWindow ? '<br><span class="muted small">asked for ' + esc(E.policyAt(crisisOf(r), r.ask).name) + '</span>' : ''}</td>` +
+        `<td>${esc(r.enactedName)}${r.ask !== null && !r.inWindow ? '<br><span class="muted small">asked for ' + esc(E.policyAt(crisisOf(r), r.ask).name) + '</span>' : ''}${dealLine(r)}</td>` +
         `<td>${esc(shortCell(r))}</td>` +
-        `<td>${townChangeCell(town)}</td><td class="num">${pctText(town.rate)}</td><td>${tilesCell(r)}</td></tr>`;
+        `<td>${townChangeCell(town)}</td><td class="num">${pctText(town.rate)}</td></tr>`;
     });
     h += '</table></div>';
 
     h += '<h3>Totals</h3><div class="scroll"><table>';
     h += `<tr><th></th><th>${t(S.reportYourRun)}</th><th>${t(S.reportCounterfactual)}</th></tr>`;
     [[CS.totTownRate, 'townRate'], [CS.totTownList, 'townList'], [CS.totTownRules, 'townRules'], [CS.totAverage, 'average'], [CS.totHighest, 'highest'], [CS.totFees, 'fees'],
-     [S.reportPassed, 'passed'], [S.reportTaken, 'taken'], [S.reportSold, 'sold'], [S.reportFinal, 'center'],
+     [S.reportPassed, 'passed'], [S.reportFinal, 'center'],
      [fill(S.rightsNeeded, { pos: shown(st.config.spacing) }), 'needed']].forEach(([label, k]) => {
       h += `<tr><td>${esc(label)}</td><td>${esc(you[k])}</td><td>${esc(them[k])}</td></tr>`;
     });
@@ -833,7 +832,7 @@
     h += `<tr><th>Crisis</th><th>${t(S.reportYourRun)}</th><th>${t(S.reportCounterfactual)}</th></tr>`;
     st.ledger.forEach((r, i) => { h += `<tr><td>${r.n}. ${esc(r.crisisTitle)}</td><td>${runCell(r, youTrack.rows[i])}</td><td>${runCell(cf.ledger[i], themTrack.rows[i])}</td></tr>`; });
     h += '</table></div>';
-    h += `<p class="muted small">${t(S.reportOffersNote)}</p>`;
+    if (cf.ledger.some(r => r.offer)) h += `<p class="muted small">${t(S.reportOffersNote)}</p>`;
     h += '<div class="actions"><button class="btn secondary" data-action="undo">Undo</button><button class="btn secondary" data-action="restart">Restart</button></div>';
     return h;
   }
@@ -858,7 +857,7 @@
   function renderLedger(st) {
     if (!debug) { $('ledger').innerHTML = ''; return; }
     const cols = ['n', 'crisisId', 'cardId', 'persona', 'premiseType', 'cardShift', 'explicitShift', 'oppositionShift', 'net', 'before', 'after',
-      'ask', 'askSource', 'inWindow', 'enactedPos', 'enactedName', 'tilesLost', 'offer', 'accepted', 'attributionCrisis'];
+      'ask', 'askSource', 'inWindow', 'enactedPos', 'enactedName', 'offer', 'accepted', 'attributionCrisis'];
     const track = townTrack(st);
     const cell = v => v === null ? '—' : typeof v === 'number' ? fmt(v) : esc(v);
     $('ledger').innerHTML = '<h3>Ledger (debug)</h3><div class="scroll"><table class="wide"><tr>' + cols.map(c => `<th>${c}</th>`).join('') + '<th>townLinesOn</th><th>townRate</th></tr>' +
@@ -882,7 +881,12 @@
     writeHash();
   }
 
-  function go(nextView) { view = nextView; render(); window.scrollTo(0, 0); }
+  function go(nextView) {
+    $('replayNotice').hidden = true;
+    view = nextView;
+    render();
+    window.scrollTo(0, 0);
+  }
 
   function setDecision(decision) {
     const last = picks.length - 1;

@@ -9,11 +9,9 @@
     "runOrder": [
       "Drought",
       "Blight",
-      "Eminent domain",
       "Overproduction",
       "Drought",
       "Price crash",
-      "Eminent domain",
       "Overproduction"
     ],
     "farmTiles": 24,
@@ -435,155 +433,6 @@
         "salePerPlot": 21,
         "seedPerPlot": 9
       }
-    },
-    {
-      "id": "Eminent domain",
-      "title": "Land for the town",
-      "trigger": "More families are moving to town. They need homes. The county has some land, but it also wants fields like yours for new houses. Who gets to decide if your fields are sold? For this example, think of a plot worth 10 coins.",
-      "lobby": "County Board",
-      "lobbyAsk": -30,
-      "note": "Survey stakes appear; no farm effect until a policy passes.",
-      "policies": [
-        {
-          "pos": 90,
-          "name": "Build on land the county already owns",
-          "immediate": "The county uses its own land for the new homes. You keep every plot. You can still sell land yourself if you want to.",
-          "drag": "None",
-          "modifier": "The county uses its land. You keep yours.",
-          "effects": [],
-          "tilesLost": 0,
-          "offer": false,
-          "offerTiles": 0
-        },
-        {
-          "pos": 60,
-          "name": "Let a builder offer extra for your land",
-          "immediate": "The county points out spots for homes. A builder offers to buy up to 4 plots at the edge of your farm. For a plot worth 10 coins, the builder offers you 12. You can take the offer or keep your fields.",
-          "drag": "None",
-          "modifier": "A builder offers you 2 extra coins for every 10 coins your land is worth. You decide whether to sell.",
-          "effects": [
-            {
-              "type": "sellTiles",
-              "count": 4,
-              "selection": "edge",
-              "cashPerTile": 1.2,
-              "onAccept": true,
-              "duration": "once",
-              "buyer": "homeBuilder"
-            }
-          ],
-          "tilesLost": 0,
-          "offer": true,
-          "offerTiles": 4
-        },
-        {
-          "pos": 30,
-          "name": "Let the county set the sale price",
-          "immediate": "A builder offers to buy up to 4 plots at the edge of your farm. The county sets the price. For a plot worth 10 coins, the builder can pay you exactly 10. You can say no.",
-          "drag": "None",
-          "modifier": "You decide whether to sell. The builder must pay the price the county sets.",
-          "effects": [
-            {
-              "type": "sellTiles",
-              "count": 4,
-              "selection": "edge",
-              "cashPerTile": 1,
-              "onAccept": true,
-              "duration": "once",
-              "buyer": "homeBuilder",
-              "priceSetBy": "county"
-            }
-          ],
-          "tilesLost": 0,
-          "offer": true,
-          "offerTiles": 4
-        },
-        {
-          "pos": 0,
-          "name": "Let the county choose where homes can go",
-          "immediate": "The county marks which fields a builder may buy for homes. Up to 4 of your edge plots are on its map. For a marked plot worth 10 coins, the builder offers you 10. You can say no. You can’t offer a different field for this project.",
-          "drag": "None",
-          "modifier": "The county picks the sites and sets the price. You decide whether to sell a marked plot to the builder.",
-          "effects": [
-            {
-              "type": "sellTiles",
-              "count": 4,
-              "selection": "edge",
-              "cashPerTile": 1,
-              "onAccept": true,
-              "duration": "once",
-              "buyer": "homeBuilder",
-              "priceSetBy": "county",
-              "countyMarkedSitesOnly": true
-            }
-          ],
-          "tilesLost": 0,
-          "offer": true,
-          "offerTiles": 4
-        },
-        {
-          "pos": -30,
-          "name": "Let only the county buy land for these homes",
-          "immediate": "Only the county can buy the marked fields for this project. It offers to buy up to 4 of your edge plots. For a plot worth 10 coins, the county offers you 10. You can say no and keep farming.",
-          "drag": "None",
-          "modifier": "The county is the only buyer for this project. You can take its full-price offer or keep the land.",
-          "effects": [
-            {
-              "type": "sellTiles",
-              "count": 4,
-              "selection": "edge",
-              "cashPerTile": 1,
-              "onAccept": true,
-              "duration": "once",
-              "buyer": "county",
-              "priceSetBy": "county",
-              "countyMarkedSitesOnly": true,
-              "countyOnlyBuyer": true
-            }
-          ],
-          "tilesLost": 0,
-          "offer": true,
-          "offerTiles": 4
-        },
-        {
-          "pos": -60,
-          "name": "Let the county take 6 plots and pay full price",
-          "immediate": "The county picks up to 6 of your plots for new homes. It can take them even if you say no. For each plot worth 10 coins, the county pays you 10. You keep the rest of your farm.",
-          "drag": "None",
-          "modifier": "The county takes up to 6 plots and pays you what they are worth.",
-          "effects": [
-            {
-              "type": "removeTiles",
-              "count": 6,
-              "selection": "random",
-              "cashPerTile": 1,
-              "duration": "once"
-            }
-          ],
-          "tilesLost": 6,
-          "offer": false,
-          "offerTiles": 0
-        },
-        {
-          "pos": -90,
-          "name": "Let the county take 8 plots without paying",
-          "immediate": "The county takes up to 8 of your best plots for new homes, even if you say no. It pays you 0 coins. You can still farm the plots you have left.",
-          "drag": "None",
-          "modifier": "The county takes up to 8 of your best plots. You get 0 coins.",
-          "effects": [
-            {
-              "type": "removeTiles",
-              "count": 8,
-              "selection": "mostProductive",
-              "cashPerTile": 0,
-              "duration": "once"
-            }
-          ],
-          "tilesLost": 8,
-          "offer": false,
-          "offerTiles": 0
-        }
-      ]
     },
     {
       "id": "Overproduction",
@@ -1079,54 +928,6 @@
       "argument": "Your children worked beside you just as mine did beside me. Blight struck your field and spared mine. Why should that decide which children eat? The valley should share the harvest so every family has food. Let one board supply the seed, choose what we plant, and take 1 basket out of every 5 for the families that need it most."
     },
     {
-      "id": "E-OBJ",
-      "crisis": "Eminent domain",
-      "key": "OBJ",
-      "persona": "Objectivist",
-      "personaLabel": "Rand",
-      "premiseType": "moral_rights",
-      "cardType": "Moral — rights",
-      "explicitShift": 10,
-      "conclusionPos": 90,
-      "argument": "My family cleared these fields and planted them. A new family needs a home, but that doesn’t give anyone the right to take our farm. If a builder asks to buy my field, I get to say yes or no. The county has land of its own. It can build there."
-    },
-    {
-      "id": "E-LIB-M",
-      "crisis": "Eminent domain",
-      "key": "LIB-M",
-      "persona": "Libertarian",
-      "personaLabel": "Friedman",
-      "premiseType": "practical",
-      "cardType": "Practical — willing sellers",
-      "explicitShift": 11,
-      "conclusionPos": 60,
-      "argument": "One farmer wants to keep growing corn. Another would love to sell a field and fix her barn. Let a builder offer 12 coins for a plot worth 10. If one farmer says no, the builder can ask the next one. That way families get homes where someone is willing to sell."
-    },
-    {
-      "id": "E-PRO-M",
-      "crisis": "Eminent domain",
-      "key": "PRO-M",
-      "persona": "Progressive",
-      "personaLabel": "Roosevelt",
-      "premiseType": "moral_fair_share",
-      "cardType": "Moral — fair shares",
-      "explicitShift": -12,
-      "conclusionPos": -60,
-      "argument": "My field is part of my family’s home. The children moving here need a place to call home, too. If the town needs my field, I think I should make room. I also deserve to be paid for what I lose. Let the county take up to 6 plots and pay each owner the full price."
-    },
-    {
-      "id": "E-SOC",
-      "crisis": "Eminent domain",
-      "key": "SOC",
-      "persona": "Socialist",
-      "personaLabel": "Marx",
-      "premiseType": "moral_collective",
-      "cardType": "Moral — collective justice",
-      "explicitShift": -15,
-      "conclusionPos": -90,
-      "argument": "Some children have no place to live. My family has good land near town. I think those children have as much right to a home here as I do. Let the county use up to 8 of our best plots for homes. It should spend its coins on the houses themselves."
-    },
-    {
       "id": "O-OBJ",
       "crisis": "Overproduction",
       "key": "OBJ",
@@ -1227,10 +1028,7 @@
     "crisisHeading": "Crisis {n}: {title}",
     "facedBefore": "This crisis has happened before. Last time, the council passed: {policy}.",
     "farmHeading": "Your farm",
-    "tilesRemaining": "Plots left",
-    "tilesTaken": "Taken by the council",
-    "tilesSold": "Sold",
-    "farmGone": "Your farm is gone. Every plot has been taken or sold. The council still meets, and its mood can still move.",
+    "tilesRemaining": "Farm plots",
     "standingHeading": "Rules from past crises you still have to follow",
     "standingNone": "None yet.",
     "noImmediate": "Nothing changes for you right now.",
@@ -1309,8 +1107,6 @@
     "reportCounterfactual": "Same crises, standing up for your rights every time",
     "reportSideBySide": "Your game next to the rights-every-time game",
     "reportPassed": "Times what you asked for passed",
-    "reportTaken": "Plots taken by the council",
-    "reportSold": "Plots sold",
     "reportFinal": "The council's mood at the end",
     "rightsNeeded": "Rights arguments it would take for the council to be open to freer policies again",
     "rightsNeverEnough": "Never. A rights argument isn't strong enough to beat the other side.",
@@ -1532,10 +1328,6 @@
     "rightsShort": "You stood up for your rights. That moved the council's mood toward capitalism, but not far enough for the council to pass what you asked for.",
     "nextCrisis": "Next crisis",
     "stopGame": "Stop and see how my game went",
-    "noLandToTake": "Your farm has no land left, so this policy takes no land from you.",
-    "landPartlyTaken": "Your farm had only {n} plots left, so the county took only those.",
-    "noLandToSell": "Your farm has no land left, so there's nothing to sell.",
-    "landPartlySold": "Your farm had only {n} plots left, so you sold those.",
     "standingFrom": "From crisis {n} ({title})",
     "chartUp": "↑ capitalism (100)",
     "chartDown": "↓ communism (0)",
@@ -1546,6 +1338,7 @@
     "ruleEnded": "The rule from crisis {n} ({title}) ends now. This policy replaces it.",
     "ruleSame": "This is the same rule the council passed in crisis {n} ({title}), so nothing changes on your farm.",
     "ruleStricterStays": "The rule from crisis {n} ({title}) stays in place. A freer policy doesn't end a stricter rule.",
-    "ruleNoRuleStays": "This policy makes no lasting rule. So the rule from crisis {n} ({title}) stays in place."
+    "ruleNoRuleStays": "This policy makes no lasting rule. So the rule from crisis {n} ({title}) stays in place.",
+    "replayWithoutLand": "This saved game included land meetings. We skipped them and played your other choices again. Some results may have changed."
   }
 }
