@@ -3,17 +3,6 @@ const assert = require('node:assert/strict');
 globalThis.CONTENT = require('./content.json');
 const { Engine, sim } = require('./engine.js');
 
-// The general tax settles once per turn on gross earnings from every source.
-assert.equal(Engine.communityTaxForTurn({ cropSales: 10, animalProductSales: 10 }, 5), 1);
-assert.equal(Engine.communityTaxForTurn({ cropSales: 10 }, 5), 0);
-assert.equal(Engine.communityTaxForTurn({ animalProductSales: 10 }, 5), 0);
-const earned = { cropSales: 10, fruitSales: 15, animalProductSales: 15, honeySales: 12,
-  waterSales: 8, marketIncome: 35, otherEarnings: 5 };
-const unearnedCoins = { openingBalance: 300, loan: 50, cornCheck: 10, blightCheck: 9, waterDiscount: 4 };
-assert.equal(Engine.communityTaxForTurn({ ...earned, ...unearnedCoins }, 5), 5);
-assert.equal(Engine.communityTaxForTurn(unearnedCoins, 5), 0);
-assert.equal(Engine.communityTaxForTurn(earned, 0), 0);
-
 // A one-step voting window lets us inspect the actual result and lasting rules at each position.
 // [position, seller's tax per eight units, seller's net receipts for eight units]
 const waterTaxes = [[90, 0, 8], [60, 1, 7], [30, 2, 6], [0, 3, 5], [-30, 4, 4], [-60, 6, 2]];
@@ -32,10 +21,28 @@ function passDroughtAt(pos) {
   return Engine.text.reveal(state);
 }
 
-// With the whole spectrum open, each card should enact the policy its speaker asks for.
+const speakerPremises = {
+  Rand: 'moral_rights',
+  Friedman: 'moral_safety_net',
+  Warren: 'moral_wealth_gap',
+  Marx: 'moral_collective'
+};
+
+// With the whole spectrum open, each speaker's argument should lead to the requested policy.
 function checkCardTargets(crisisId, previousPicks, expected) {
-  const cardTargets = Engine.hand(crisisId, previousPicks.length).map(card => {
+  const hand = Engine.hand(crisisId, previousPicks.length);
+  assert.deepEqual(hand.map(card => card.personaLabel).sort(), Object.keys(speakerPremises).sort());
+  const marx = hand.find(card => card.personaLabel === 'Marx');
+  const cardTargets = hand.map(card => {
     const vote = Engine.replay([...previousPicks, card.id], { startCenter: 0, halfWidth: 180, order: 'resolveThenShift' });
+    const premise = speakerPremises[card.personaLabel];
+    const reveal = Engine.text.reveal(vote);
+    assert.equal(card.premiseType, premise);
+    assert.ok(CONTENT.strings.premiseLabel[premise] && CONTENT.strings.answer[premise] && CONTENT.strings.answerPast[premise]);
+    assert.equal(reveal.argument, card.argument);
+    assert.equal(reveal.label, card.personaLabel + ' · ' + CONTENT.strings.premiseLabel[premise]);
+    assert.equal(reveal.answer, CONTENT.strings.answer[premise]);
+    assert.equal(reveal.opposition?.argument, card === marx ? undefined : marx.argument);
     return [card.id, vote.ledger[previousPicks.length].enactedPos];
   });
   assert.deepEqual(Object.fromEntries(cardTargets), expected);
@@ -158,8 +165,7 @@ const smallBlightFund = passBlightAt(60).effects[0];
 const blightTax = profit => Engine.blightFundForFarm({ hit: false, profit }, smallBlightFund).tax;
 assert.equal(blightTax(10 + 10), 1);
 assert.equal(blightTax(10) + blightTax(10), 0);
-// Gross town earnings include water and animal goods; the blight tax uses only crop earnings after growing costs.
-assert.equal(Engine.communityTaxForTurn({ cropSales: 21, waterSales: 8, animalProductSales: 11 }, 5), 2);
+// The blight tax uses crop earnings after growing costs.
 assert.equal(blightTax(21 - 9), 0);
 
 const seedBoard = passBlightAt(-90);
@@ -183,9 +189,9 @@ assert.deepEqual(oversupply.policies.map(p => p.pos).sort((a, b) => b - a), posi
 checkCardTargets('Overproduction', ['D-SOC', 'B-OBJ'], { 'O-OBJ': 90, 'O-LIB-M': 60, 'O-PRO-M': -60, 'O-SOC': -90 });
 assert.equal(Engine.cardById['O-LIB-M'].explicitShift, 11);
 
-function passOversupplyAt(pos, choice = 'O-OBJ') {
+function passOversupplyAt(pos) {
   // The first two speakers pull in opposite directions so the council stays closest to this step.
-  const state = Engine.replay(['D-SOC', 'B-OBJ', choice], { startCenter: pos, resolution: 'center', order: 'resolveThenShift' });
+  const state = Engine.replay(['D-SOC', 'B-OBJ', 'O-OBJ'], { startCenter: pos, resolution: 'center', order: 'resolveThenShift' });
   const record = state.ledger[2];
   assert.equal(record.enactedPos, pos);
   return { state, reveal: Engine.text.reveal(state) };
@@ -195,7 +201,6 @@ const unrestricted = passOversupplyAt(90);
 assert.equal(unrestricted.state.farmOwner, 'family');
 assert.equal(unrestricted.reveal.offer, null);
 assert.deepEqual(unrestricted.reveal.effects, []);
-assert.equal(passOversupplyAt(60, 'O-LIB-M').reveal.answer, CONTENT.strings.answer.practical);
 const cornExample = oversupply.cornFundExample;
 assert.deepEqual(cornExample, { profit: 80, short: 4 });
 

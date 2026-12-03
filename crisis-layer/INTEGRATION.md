@@ -16,21 +16,34 @@ Three files cross over. Nothing else in this folder is needed by the farm game.
 
 The draft has three crises. Its five meetings are drought, crop disease, too much of one crop, drought, and too much of one crop, in that order. Use this rotation when porting the draft. Land and market-crash meetings have been retired from the simulator.
 
+Use the four authored arguments at every meeting, including repeat droughts and oversupply meetings. Carry each speaker’s proposal, moral reason and result text together. This keeps Friedman’s reason for a small tax, Warren’s objection to the gap between farms, Marx’s choice to put town needs first and Rand’s defense of the owner’s own interests recognizable in the hand, results and report. [Draft cards](draft/content.json) · [Character standards](draft/GLOSSARY.md#what-the-player-chooses)
+
 ### One council mood for every crisis
 
 Carry the same council mood into every meeting. Moving toward statism in a blight debate shifts the range of policies the council will accept in all three crises. Movement toward freedom works the same way. For example, a blight argument can put a stricter water tax within reach. Enact a water policy only when drought actually comes up for a vote. At the blight meeting, apply the enacted blight effects. Existing drought rules continue on their own terms, including their expiry dates. Save the shared mood through the existing picks and replay logic.
 
-### Collect tax at End Turn
+When porting the draft, use the mood to set the council’s voting window. Omit the separate town tax and the automatic town rules and services tied to mood thresholds, including planting permits, fire brigade, school and family help. Every tax on the farm’s End Turn receipt should trace back to an enacted crisis policy.
+
+### Open a crisis turn before farm work
+
+1. Settle the previous season at End Turn using the rules that were in force during that season. Save its receipt and advance the calendar.
+2. If a crisis is due in the new season, apply its opening event and hold the council vote before the player can plant, harvest, buy, sell or end the turn. Save the pending meeting so reloading returns the player to the vote.
+3. Apply the policy the council passes and let the player work. The new rule covers eligible activity from the first action of this turn. Count this season as the first of any fixed duration.
+4. At this season’s End Turn, settle the new policy on this season’s transactions. A four-season policy covers this End Turn and the next three. A one-fall corn tax settles at this fall’s End Turn.
+
+For example, a farmer sells 8 units of water in spring under free trade and pays 0 coins at spring End Turn. Summer opens with a drought vote that passes the 1-in-8 water tax. Selling 8 units in summer costs 1 coin at summer End Turn.
+
+### Collect crisis taxes at End Turn
 
 Each policy settles from the player's own farm records. The story can mention neighbors and a town fund. Payouts need no roster, fund balance, or cost for running the fund. Show the coins the player pays and receives.
 
 If the town already owns the player's farm, post water trades, relief payments and taxes to the town-run farm's account. The family has no personal charge or check for that farm.
 
-Credit sales at their full value during the season. When the player presses **End Turn**, total the income earned that season, including the market income due at season close. The general community tax uses all earned farm income before costs. Count crop and fruit sales, animal products, honey, water sales and market earnings. A sale held for later payment counts once, in the season it was earned. Starting coins, loans, gifts, relief checks and water-bill discounts are outside earned income.
+Credit sales at their full value and record each sale once in the season it was earned. At **End Turn**, charge only the crisis taxes active for that season. If none apply, the farm owes zero tax. Keep relief checks and water-bill discounts separate from the taxable sales or profit on the receipt.
 
-Use the departing season's rates. Each tax has its own base. The water seller tax uses water sales. Blight uses a healthy farm's positive crop profit. Oversupply uses positive corn profit. For profit, match seed, water and other growing costs to the crop sold in that season, even if the player bought the seed earlier. Total each base across all the season's sales, apply its rate once, and round down to whole coins. Drop each tax's leftover fraction at season close. For example, at 5%, two 10-coin earnings in one season make a 1-coin bill. One 10-coin earning in each of two seasons makes a 0-coin bill each season.
+Use the departing season's rates. Each tax has its own base. The water seller tax uses water sales. Blight uses a healthy farm's positive crop profit. Oversupply uses positive corn profit. For profit, match seed, water and other growing costs to the crop sold in that season, even if the player bought the seed earlier. Total each base across all the season's sales, apply its rate once, and round down to whole coins. Drop each tax's leftover fraction at season close. For example, with a 5% blight tax, two sales with 10 coins of crop profit each in one season make a 1-coin bill. The same sales in separate seasons each make a 0-coin bill.
 
-Save the season's running totals with the farm. At End Turn, apply the taxes once, record any amount the player cannot pay as owed, and reset the totals together with the move to the next turn. This lets a mid-season reload preserve the earnings and a retried season close preserve the payment. Apply a new council decision from the next meeting only after closing the turn that just ended.
+Save the season's running totals with the farm. At End Turn, apply the taxes once, record any amount the player cannot pay as owed, and reset the totals together with the move to the next turn. This lets a mid-season reload preserve the earnings and a retried season close preserve the payment.
 
 ### Drought
 

@@ -2,7 +2,7 @@
 
 Open `index.html` by double-click. No server, no build step.
 
-Open the [seven-step draft simulator](draft/index.html) and expand **Test a turn** to try the tax rules. Choose **Example town · 15%**, enter 10 coins from crops and 10 from other earnings, and press **End Turn**. The town tax on those 20 coins is 3 coins. After a council vote, the tester also uses the crisis policy that passed. The [designer glossary](draft/GLOSSARY.md) follows an argument from the player’s hand to the council’s decision.
+Open the [seven-step draft simulator](draft/index.html). In a new run with the default settings, the first drought opens the turn. Choose **Friedman**, then open **Test a turn**, enter 8 units of water sold, and press **End Turn**. The water tax passed at the start of this turn costs 1 coin on those 8 coins of sales. This is the first of four turns under the policy. The [designer glossary](draft/GLOSSARY.md) follows an argument from the player’s hand to the council’s decision.
 
 Files:
 

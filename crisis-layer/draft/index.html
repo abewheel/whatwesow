@@ -19,8 +19,6 @@
     --center: #1d1c1a;
     --warn: #a3322a;
     --code: #f1eee7;
-    --town: #7a4fa0;
-    --town-bg: rgba(122, 79, 160, 0.10);
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
@@ -37,15 +35,12 @@
       --center: #ece9e3;
       --warn: #e2766d;
       --code: #2a2925;
-      --town: #c4a3e6;
-      --town-bg: rgba(196, 163, 230, 0.14);
     }
   }
   :root[data-theme="dark"] {
     --bg: #181715; --ink: #ece9e3; --muted: #a39e95; --rule: #3a3833; --card: #22211e;
     --card-hover: #2c2a26; --band: rgba(120, 160, 210, 0.22); --band-edge: #8fb1db;
     --ask: #e0a060; --enacted: #6cc28f; --center: #ece9e3; --warn: #e2766d; --code: #2a2925;
-    --town: #c4a3e6; --town-bg: rgba(196, 163, 230, 0.14);
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
@@ -95,30 +90,6 @@
   .names .is-ask { color: var(--ask); }
   .names .is-enacted { color: var(--enacted); font-weight: 600; }
   .names .tag { display: block; font-weight: 600; }
-  /* town row: rules and jobs at their own lines; the shaded part, from the mood to the capitalism end, is in force */
-  .town-track { --rail: 74px; --far: 0px; --lw: 12%; position: relative; height: calc(var(--rail) * 2 + 4px); }
-  /* On phones the labels spread over four rows, so no word has to break. */
-  @media (max-width: 600px) { .town-track { --rail: 112px; --far: 46px; --lw: 28%; } }
-  .town-rail { position: absolute; left: 0; right: 0; top: var(--rail); border-top: 1px solid var(--rule); }
-  .town-zone { position: absolute; top: calc(var(--rail) - 6px); height: 12px; background: var(--town-bg); border-top: 1px solid var(--town); border-bottom: 1px solid var(--town); }
-  .town-dot { position: absolute; top: calc(var(--rail) - 5px); width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; border: 2px solid var(--muted); background: var(--bg); box-sizing: border-box; }
-  .town-dot.is-rule, .town-dot.is-paid { border-color: var(--town); background: var(--town); }
-  .town-dot.is-new { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--town); }
-  .town-dot.is-stopped { border-style: dashed; border-color: var(--town); }
-  .town-label { position: absolute; transform: translateX(-50%); width: max-content; max-width: var(--lw); text-align: center; font-size: 0.7rem; line-height: 1.2; color: var(--muted); }
-  .town-label.high { bottom: calc(var(--rail) + 12px); }
-  .town-label.low { top: calc(var(--rail) + 12px); }
-  .town-label.high.far { bottom: calc(var(--rail) + 12px + var(--far)); }
-  .town-label.low.far { top: calc(var(--rail) + 12px + var(--far)); }
-  .town-label.far::after { content: ""; position: absolute; left: 50%; height: calc(var(--far) - 2px); border-left: 1px dotted var(--muted); }
-  .town-label.high.far::after { top: 100%; }
-  .town-label.low.far::after { bottom: 100%; }
-  .town-label.is-rule, .town-label.is-paid { color: var(--town); font-weight: 600; }
-  .town-label.is-new { outline: 2px dashed var(--town); outline-offset: 2px; }
-  .town-label.is-stopped { text-decoration: line-through; }
-  .town-label .price, .town-label .at { display: block; font-variant-numeric: tabular-nums; }
-  .town-label .at { font-weight: 400; }
-  .town-mood { position: absolute; top: calc(var(--rail) - 8px); height: 16px; width: 0; border-left: 2px solid var(--center); box-shadow: 0 0 0 1px var(--bg); }
   .legend { font-size: 0.85rem; margin: 10px 0 0; }
   .legend span.ask { color: var(--ask); font-weight: 600; }
   .legend span.enacted { color: var(--enacted); font-weight: 600; }
@@ -130,10 +101,6 @@
   .tiles div { font-variant-numeric: tabular-nums; }
   .tiles b { font-size: 1.15rem; }
   .farm ul { margin: 0.2rem 0 0.4rem; padding-left: 1.2rem; }
-  .taxline { font-variant-numeric: tabular-nums; }
-  .taxline b { font-size: 1.15rem; }
-  .town-box { border-left: 3px solid var(--town); padding-left: 12px; }
-  .ended { color: var(--muted); }
   .example { background: var(--card); border: 1px solid var(--rule); border-radius: 8px; padding: 10px 14px; margin: 0.8rem 0; }
   .example b { font-size: 0.8rem; color: var(--muted); }
   .example p { margin: 0.3rem 0 0; }
@@ -149,7 +116,7 @@
   .turn-tester .actions { margin: 12px 0 0; }
   .turn-tester .btn { min-height: 44px; }
   .turn-tester h4 { margin-top: 0.5rem; }
-  #turnReceipt { border-left: 3px solid var(--town); padding-left: 12px; }
+  #turnReceipt { border-left: 3px solid var(--band-edge); padding-left: 12px; }
   #turnReceipt dl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; margin: 4px 0; font-variant-numeric: tabular-nums; }
   #turnReceipt dd { margin: 0; text-align: right; }
 
@@ -203,15 +170,10 @@
   .traj .you { fill: none; stroke: var(--band-edge); stroke-width: 2.5; }
   .traj .you-dot { fill: var(--band-edge); }
   .traj .cf { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 4; }
-  .traj .tax { fill: none; stroke: var(--town); stroke-width: 2.5; }
-  .traj .tax-dot { fill: var(--town); }
-  .traj .tax-cf { fill: none; stroke: var(--town); stroke-width: 1.5; stroke-dasharray: 6 4; opacity: 0.7; }
   .key { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 0.85rem; color: var(--muted); }
   .key i { display: inline-block; width: 22px; height: 0; vertical-align: middle; margin-right: 6px; }
   .key .k-you { border-top: 3px solid var(--band-edge); }
   .key .k-cf { border-top: 2px dashed var(--muted); }
-  .key .k-tax { border-top: 3px solid var(--town); }
-  .key .k-tax-cf { border-top: 2px dashed var(--town); }
   .error { color: var(--warn); border: 1px solid var(--warn); border-radius: 6px; padding: 10px 14px; }
 
   @media (max-width: 560px) {
@@ -224,9 +186,9 @@
 <body>
 <button id="debugToggle" class="debug-toggle" type="button" data-action="toggle-debug" aria-pressed="false">Debug: off</button>
 <div class="page">
-  <p class="draft-note">Draft for review: the seven-step meter, the community tax, and meetings that keep coming until you stop. The farm game is unchanged. <a href="../index.html">Open the current simulator</a>.</p>
+  <p class="draft-note">Draft simulator for drought, crop disease, and too much of one crop. <a href="../index.html">Open the farm’s current simulator</a>.</p>
   <p id="replayNotice" role="status" hidden></p>
-  <details id="turnTester" class="turn-tester"><summary>Test a turn</summary><div id="turnBody"></div></details>
+  <details id="turnTester" class="turn-tester" hidden><summary>Test a turn</summary><div id="turnBody"></div></details>
   <div id="bar"></div>
   <div id="debug"></div>
   <main id="screen"></main>
@@ -244,15 +206,12 @@
 <script id="ui">
 (function () {
   'use strict';
-  const C = window.CONTENT, E = window.Engine, S = C.strings, CT = C.communityTax, CS = CT.strings;
+  const C = window.CONTENT, E = window.Engine, S = C.strings;
   // Meetings keep coming until the player stops; the crisis order repeats.
   const ORDER = C.params.runOrder, CYCLE = ORDER.length, DS = C.draftStrings || {};
   const crisisAt = n => E.crisisById[ORDER[n % CYCLE]];
   const DEBUG_KEY = 'discourseLayer.draft.debug';
   const FIRST_YEAR = C.params.firstMeetingYear, EVERY = C.params.yearsBetweenMeetings;
-  // A game of n meetings counts the years up to when meeting n + 1 would have come.
-  const yearsPlayed = n => FIRST_YEAR + EVERY * n;
-
   // The game votes after the mood moves; the engine's own default for this rule votes first.
   function defaultsFor(rule) {
     const d = E.defaults(rule);
@@ -268,20 +227,13 @@
 
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const { fill, fmt, shown, amount, position, moved } = E.text;
+  const { fill, fmt, shown, position, moved } = E.text;
   // Step labels on the 0-100 meter are whole numbers: 0, 17, 33, 50, 67, 83, 100.
   const stepLabel = r => String(Math.round(Number(shown(r))));
   const t = (tpl, vars) => esc(fill(tpl, vars || {}));
   const sideOf = card => E.text.label(card) + (debug ? ' (' + card.cardType + ')' : '');
   const pctText = n => Math.round(n * 10) / 10 + '%';
-  const coinsText = n => Math.round(n).toLocaleString('en-US');
   const coinAmount = n => n.toLocaleString('en-US') + (n === 1 ? ' coin' : ' coins');
-  // A two-rate harvest tax takes `pct` on the first `overCoins` coins over four seasons,
-  // then `pctOver` on every coin above that. Other harvest taxes have one rate, `pct`.
-  const twoRate = e => e.pctOver > e.pct && e.overCoins > 0;
-  const overOf = e => (twoRate(e) ? e.pctOver : e.pct);
-  const taxOn = (e, sold) => Math.min(sold, e.overCoins) * e.pct / 100 + Math.max(0, sold - e.overCoins) * e.pctOver / 100;
-
   function readDebug() { try { return localStorage.getItem(DEBUG_KEY) === '1'; } catch (e) { return false; } }
   function writeDebug() { try { localStorage.setItem(DEBUG_KEY, debug ? '1' : '0'); } catch (e) { /* storage unavailable */ } }
 
@@ -298,6 +250,7 @@
     HASH_KEYS.forEach(([k, h]) => { if (config[k] !== d[k]) parts.push(h + '=' + config[k]); });
     HASH_FLAGS.forEach(([k, h]) => { if (config[k] !== d[k]) parts.push(h + '=' + config[k]); });
     if (picks.length) parts.push('picks=' + picks.join(','));
+    if (view === 'reveal' && picks.length) parts.push('result=1');
     if (view === 'report' && picks.length) parts.push('report=1');
     const hash = parts.length ? '#' + parts.join('&') : '';
     lastHash = hash;
@@ -340,7 +293,12 @@
     notice.textContent = updated ? DS.replayUpdated : '';
     notice.hidden = !updated;
     const st = E.replay(picks, config), last = st.ledger[st.ledger.length - 1];
-    view = last && last.offer && last.accepted === null ? 'reveal' : q.report === '1' && last ? 'report' : 'crisis';
+    view = 'crisis';
+    if (last) {
+      if (last.offer && last.accepted === null) view = 'reveal';
+      else if (q.report === '1') view = 'report';
+      else if (q.result === '1') view = 'reveal';
+    }
   }
 
   // ---------- helpers ----------
@@ -351,114 +309,27 @@
   const range = (c, hw) => fmt(c - hw) + ' to ' + fmt(c + hw);
   const yearOf = i => FIRST_YEAR + EVERY * i;
 
-  // ---------- town rules and jobs ----------
-  // Each town rule or job has a line on the 0-100 meter. It is in force while the council's mood is below its line:
-  // it stops when the mood moves past the line toward capitalism, and starts again if the mood falls back below it.
-  // A line with a pct is a job the community tax pays for; a line marked `rule` is a rule every farm follows, with no tax.
-  // The town reads the mood after each meeting, the same mood that meeting's vote used. At the line counts as past it.
-  const LINES = CT.lines.slice().sort((a, b) => b.line - a.line);
-  const onMeter = (n, cfg) => (n + cfg.extreme) * 50 / cfg.extreme;   // unrounded 0-100
-  const toEngine = (line, cfg) => line * cfg.extreme / 50 - cfg.extreme;
-  // The mood is compared at the one decimal the page prints, so "in force" and "sits at" never disagree.
-  function townAt(mood, cfg) {
-    const m = Math.round(onMeter(mood, cfg) * 10) / 10, on = LINES.filter(l => m < l.line - 1e-9);
-    const list = on.filter(l => l.pct), rules = on.filter(l => l.rule);
-    // What stops next if the mood rises: the lowest line still above it.
-    const next = on.length ? on[on.length - 1] : null;
-    return { mood, on, list, rules, next, rate: list.reduce((a, l) => a + l.pct, 0) };
-  }
-  function townTrack(st) {
-    const cfg = st.config;
-    const start = Object.assign(townAt(cfg.startCenter, cfg), { added: [], addedRules: [], lifted: [], liftedRules: [] });
-    let prev = start;
-    const rows = st.ledger.map(r => {
-      const now = townAt(r.after, cfg), was = prev.on;
-      const started = now.on.filter(l => was.indexOf(l) < 0), stopped = was.filter(l => now.on.indexOf(l) < 0);
-      prev = now;
-      return Object.assign(now, {
-        added: started.filter(l => l.pct), addedRules: started.filter(l => l.rule),
-        lifted: stopped.filter(l => l.pct), liftedRules: stopped.filter(l => l.rule)
-      });
-    });
-    return { start, rows };
-  }
-  // The town after meeting i (0-based); before the first meeting when i < 0.
-  const townAfter = (track, i) => (i < 0 ? track.start : track.rows[i]);
-  // A lasting crisis rule may ask the farm for the same kind of thing as a town rule (crop rotation, permits,
-  // bare plots, building waits). This finds the meeting that made the first such rule, if any.
-  function overlapFrom(l, st) {
-    const kinds = (l.effects || []).map(e => e.type);
-    const s = st.standing.find(s => (E.policyAt(E.crisisById[s.crisisId], s.pos).effects || [])
-      .some(e => e.duration === 'standing' && kinds.indexOf(e.type) >= 0));
-    return s ? st.ledger[s.n - 1] : null;   // each lasting rule knows the meeting that made it
-  }
-  // When a town rule stops, or while one is in force, name that crisis so the two rules aren't misread.
-  const overlapNote = (tpl, l, st) => { const r = overlapFrom(l, st); return r ? ' ' + fill(tpl, { n: r.n, title: r.crisisTitle }) : ''; };
-  const stillByCrisis = (l, st) => overlapNote(CS.stillByCrisis, l, st);
-
   // In the alternate lasting-rule modes, a later corn vote can leave the collective in place.
   const keptCollective = rec => rec.farmOwner === 'town' && rec.crisisId === 'Overproduction' &&
     !E.effectsFor(rec).some(e => e.type === 'transferFarmOwnership');
   const townAccount = rec => rec.farmOwner === 'town' && E.crisisById[rec.crisisId].townFarmResult;
 
-  // Short taxes and fees the vote at this record added (none if an offer they depend on was refused).
-  function crisisMoney(rec) {
-    const fx = E.effectsFor(rec);
-    return {
-      harvestTaxes: fx.filter(e => e.type === 'harvestTax'),
-      waterTaxes: fx.filter(e => e.type === 'waterSalesTax'),
-      waterHelp: fx.find(e => e.type === 'waterHelp'),
-      blightFunds: fx.filter(e => e.type === 'blightReliefFund'),
-      cornFunds: fx.filter(e => e.type === 'cornProfitFund' && rec.farmOwner !== 'town'),
-      fees: fx.filter(e => e.type === 'flatFee')
-    };
-  }
   function waterRate(tax, help) {
-    const seller = fill(CS.waterTaxRate, { amount: coinAmount(tax.coinsPerBatch), units: tax.unitsPerBatch });
+    const seller = fill(DS.waterTaxRate, { amount: coinAmount(tax.coinsPerBatch), units: tax.unitsPerBatch });
     if (!help) return seller;
-    return seller + ' ' + fill(help.salesBelow === undefined ? CS.waterBuyerRate : CS.waterBuyerLowRate, {
+    return seller + ' ' + fill(help.salesBelow === undefined ? DS.waterBuyerRate : DS.waterBuyerLowRate, {
       amount: coinAmount(help.coinsPerBatch), units: help.unitsPerBatch,
       limit: help.salesBelow, seasons: help.lookbackSeasons
     });
   }
   const blightReliefLine = (tpl, e, n) => fill(tpl, { pct: pctText(e.pct), seasons: e.seasons, check: e.checkCoins, n });
   const cornFundLine = (tpl, e, n) => fill(tpl, { pct: pctText(e.pct), check: coinAmount(e.checkCoins), n });
-  // A step that pays for two jobs lists them one by one, and a list of three or more gets a comma before "and",
-  // so "food and housing" never runs into the "and" before it.
-  const listText = list => {
-    const names = list.reduce((a, s) => a.concat(s.listNames || [s.service]), []);
-    if (names.length < 2) return names.join('');
-    return names.slice(0, -1).join(', ') + (names.length > 2 ? ', and ' : ' and ') + names[names.length - 1];
-  };
-
-  // The tax goes down when the mood reaches the lowest job's line.
-  function townTaxLines(town) {
-    return town.list.length
-      ? [fill(CS.pays, { list: listText(town.list) }), fill(CS.rate, { pct: pctText(town.rate), line: town.list[town.list.length - 1].line })]
-      : [CS.paysNothing];
-  }
-  const townOnText = town => (town.on.length ? town.on.map(l => l.line).join(',') : 'none');
-  const nextLine = town => fill(CS.nextLift, { name: town.next.short, line: town.next.line, mood: shown(town.mood) });
-  // The rules in force, with the fire rules counted on this farm and any crisis rule that asks the same (one covers both),
-  // then the next rule to stop (the lowest one in force). At 95 or higher, complete freedom.
-  function townRuleLines(town, st) {
-    if (!town.on.length) return [CT.freedom.text];
-    if (!town.rules.length) return [CS.rulesNone];
-    const plots = st.tilesRemaining, last = town.rules[town.rules.length - 1];
-    return town.rules.map(l => {
-      const bare = l.bareEvery ? Math.floor(plots / l.bareEvery) : 0;
-      return l.ruleNow + (bare ? ' ' + fill(CS.bareCount, { bare, plots }) : '') + overlapNote(l.alsoText || CS.alsoByCrisis, l, st);
-    }).concat([fill(CS.nextRule, { name: last.short, line: last.line, mood: shown(town.mood) })]);
-  }
-
   // ---------- window bar ----------
   function renderBar(st) {
     const cfg = st.config, hw = cfg.halfWidth, pct = pctOn(cfg);
-    const track = townTrack(st);
-    let crisis = null, rec = null, center = st.center, town = townAfter(track, st.ledger.length - 1), townBefore = null;
+    let crisis = null, rec = null, center = st.center;
     if (view === 'reveal' && st.ledger.length) {
       rec = st.ledger[st.ledger.length - 1]; crisis = E.crisisById[rec.crisisId]; center = rec.before;
-      townBefore = townAfter(track, st.ledger.length - 2);
     } else if (view === 'crisis') crisis = crisisAt(st.ledger.length);
 
     const rs = E.rungs(cfg);
@@ -477,7 +348,7 @@
     // The row of policies needs the seven steps every crisis has.
     const evenSteps = cfg.spacing > 0 && rs.length === 7;
     if (crisis && evenSteps) {
-      h += `<div class="row-label">${t(CS.rowPolicies)}</div><div class="names">`;
+      h += `<div class="row-label">${t(DS.rowPolicies)}</div><div class="names">`;
       rs.forEach(r => {
         const p = E.policyAt(crisis, r);
         const isAsk = rec && rec.ask === r, isEn = rec && rec.enactedPos === r;
@@ -489,31 +360,16 @@
       });
       h += '</div>';
     }
-    // The town's rules and jobs sit at their own lines, not at the policy steps. The shaded part, from the
-    // council's mood to the capitalism end, holds everything in force. Labels alternate above and below the rail.
-    h += `<div class="row-label">${t(CS.rowTown)}</div><div class="town-track"><div class="town-rail"></div>`;
-    h += `<div class="town-zone" style="left:${pct(town.mood)}%;width:${Math.max(0, pct(cfg.extreme) - pct(town.mood))}%"></div>`;
-    LINES.forEach((l, i) => {
-      const x = pct(toEngine(l.line, cfg)), on = town.on.indexOf(l) >= 0;
-      const wasOn = townBefore ? townBefore.on.indexOf(l) >= 0 : on;
-      const cls = (on ? (l.pct ? ' is-paid' : ' is-rule') : ' is-off') + (on && !wasOn ? ' is-new' : '') + (!on && wasOn ? ' is-stopped' : '');
-      h += `<div class="town-dot${cls}" style="left:${x}%"></div>` +
-        `<div class="town-label ${i % 2 ? 'low' : 'high'}${i % 4 >= 2 ? ' far' : ''}${cls}" style="left:${x}%">${esc(l.tag || l.short)}` +
-        (l.pct ? `<span class="price">+${l.pct}%</span>` : '') + `<span class="at">${l.line}</span></div>`;
-    });
-    h += `<div class="town-mood" style="left:${pct(town.mood)}%" title="council's mood"></div></div>`;
-
     let legend;
     if (rec) {
       legend = t(S.legendBefore) + ' ' + t(cfg.order === 'shiftThenResolve' ? S.decidedAfter : S.decidedBefore);
       if (rec.ask !== null) legend += ` <span class="ask">${t(S.legendAsked, { policy: E.policyAt(crisis, rec.ask).name })}</span>`;
       legend += ` <span class="enacted">${t(S.legendPassed, { policy: rec.enactedName })}</span>`;
-      if (debug) legend += `<br><span class="meta">window ${range(rec.before, hw)} (center ${fmt(rec.before)}) → ${range(rec.after, hw)} (center ${fmt(rec.after)}) · ask ${fmt(rec.ask)} · enacted ${fmt(rec.enactedPos)} · town lines in force ${townOnText(track.rows[rec.n - 1])}</span>`;
+      if (debug) legend += `<br><span class="meta">window ${range(rec.before, hw)} (center ${fmt(rec.before)}) → ${range(rec.after, hw)} (center ${fmt(rec.after)}) · ask ${fmt(rec.ask)} · enacted ${fmt(rec.enactedPos)}</span>`;
     } else {
       legend = t(S.legendNow);
-      if (debug) legend += `<br><span class="meta">window ${range(center, hw)}, center ${fmt(center)} · town lines in force ${townOnText(town)}</span>`;
+      if (debug) legend += `<br><span class="meta">window ${range(center, hw)}, center ${fmt(center)}</span>`;
     }
-    legend += ' ' + t(CS.legendTown);
     h += `<p class="legend">${legend}</p>`;
     $('bar').innerHTML = `<div class="bar">${h}</div>`;
   }
@@ -521,17 +377,6 @@
   // ---------- shared blocks ----------
   const hadTownFarm = st => st.ledger.some(r => r.farmOwner === 'town');
   const ownerLabel = st => st.farmOwner === 'town' ? DS.ownerTown : DS.ownerFamily;
-
-  // The simulator has no farm of its own, so a two-rate tax is shown worked out for three sizes of farm.
-  function threeFarms(e) {
-    // "about" whenever the whole number printed is not the exact value.
-    const whole = (v, print) => (Math.abs(v - Math.round(v)) < 1e-6 ? print(Math.round(v)) : fill(CS.about, { pct: print(Math.round(v)) }));
-    const text = (CT.exampleFarms || []).filter(sold => sold > 0).map((sold, i) => {
-      const tax = taxOn(e, sold);
-      return fill(i ? CS.threeFarmsNext : CS.threeFarmsFirst, { coins: coinsText(sold), tax: whole(tax, coinsText), share: whole(tax / sold * 100, n => n + '%') });
-    }).join(' ');
-    return text ? `<div class="example"><b>${t(CS.threeFarmsHeading, { label: e.label })}</b><p>${esc(text)}</p></div>` : '';
-  }
 
   function waterExample(crisis, effects) {
     const units = effects.find(e => e.type === 'waterSalesTax').unitsPerBatch;
@@ -571,65 +416,32 @@
       outcome(DS.cornExampleProfit, profit) + outcome(DS.cornExampleLoss, -short) + '</div>';
   }
 
-  // `justVoted` is true on the result screen: the last vote's short taxes start now.
+  // Each active crisis has at most one fund. The same policy supplies the farm and report wording.
+  function crisisFundLine(rec, ended = false) {
+    if (keptCollective(rec)) return DS.noFamilyCornFund;
+    const ownerNote = townAccount(rec);
+    if (ownerNote) return ownerNote;
+    const effects = E.effectsFor(rec);
+    const waterTax = effects.find(e => e.type === 'waterSalesTax');
+    if (waterTax) {
+      if (ended) return fill(DS.shortTaxEnded, { label: waterTax.label.toLowerCase(), n: rec.n, title: rec.crisisTitle });
+      return fill(DS.waterTaxNow, { seasons: waterTax.seasons, rate: waterRate(waterTax, effects.find(e => e.type === 'waterHelp')) });
+    }
+    const blight = effects.find(e => e.type === 'blightReliefFund');
+    if (blight) return blightReliefLine(ended ? DS.blightReliefEnded : DS.blightReliefNow, blight, rec.n);
+    const corn = effects.find(e => e.type === 'cornProfitFund');
+    return corn ? cornFundLine(ended ? DS.cornFundEnded : DS.cornFundNow, corn, rec.n) : '';
+  }
+
   function farmBlock(st, justVoted) {
-    const track = townTrack(st), n = st.ledger.length, town = townAfter(track, n - 1);
     let h = `<section class="farm"><h3>${t(S.farmHeading)}</h3><div class="tiles">` +
       `<div>${t(S.tilesRemaining)}: <b>${st.tilesRemaining}</b></div>`;
     if (hadTownFarm(st)) h += `<div>${t(DS.farmOwner)}: <b>${t(ownerLabel(st))}</b></div>`;
     h += '</div>';
 
-    h += `<h4>${t(CS.taxHeading)}</h4>`;
-    // `short` is the crisis tax on a farm's first coins; `shortOver` is the rate above a two-rate tax's line.
-    let short = 0, shortOver = 0, line = 0;
-    const lines = [], boxes = [];
-    const rec = st.ledger[n - 1];
-    if (rec) {
-      const money = crisisMoney(rec);
-      const ownerNote = townAccount(rec);
-      money.harvestTaxes.forEach(e => {
-        if (justVoted) { short += e.pct; shortOver += overOf(e); if (twoRate(e)) { line = e.overCoins; boxes.push(threeFarms(e)); } }
-        lines.push(!justVoted ? `<span class="ended">${t(CS.shortTaxEnded, { label: e.label, n: rec.n, title: rec.crisisTitle })}</span>`
-          : twoRate(e) ? t(CS.shortTaxNowTwo, { label: e.label, pct: pctText(e.pct), pctOver: pctText(e.pctOver), line: coinsText(e.overCoins) })
-          : t(CS.shortTaxNow, { label: e.label, pct: pctText(e.pct) }));
-      });
-      if (ownerNote) {
-        lines.push(esc(ownerNote));
-      } else {
-        money.waterTaxes.forEach(e => {
-          lines.push(justVoted ? t(CS.waterTaxNow, { seasons: e.seasons, rate: waterRate(e, money.waterHelp) })
-            : `<span class="ended">${t(CS.shortTaxEnded, { label: e.label.toLowerCase(), n: rec.n, title: rec.crisisTitle })}</span>`);
-        });
-        money.blightFunds.forEach(e => {
-          lines.push(justVoted ? esc(blightReliefLine(CS.blightReliefNow, e))
-            : `<span class="ended">${esc(blightReliefLine(CS.blightReliefEnded, e, rec.n))}</span>`);
-        });
-      }
-      money.cornFunds.forEach(e => {
-        lines.push(justVoted ? esc(cornFundLine(CS.cornFundNow, e))
-          : `<span class="ended">${esc(cornFundLine(CS.cornFundEnded, e, rec.n))}</span>`);
-      });
-      money.fees.forEach(e => {
-        lines.push(justVoted ? t(CS.feeNow, { label: e.label, coins: e.coins })
-          : `<span class="ended">${t(CS.feeEnded, { label: e.label, n: rec.n, title: rec.crisisTitle })}</span>`);
-      });
-    }
-    if (shortOver > short) {
-      // Two totals: the share on the first coins, and the share on coins above the line. The sentence comes from the
-      // content with two placeholders, which are swapped for the bold numbers after escaping.
-      const bold = v => `<b>${esc(pctText(v))}</b>`;
-      h += `<p class="taxline">${t(CS.totalNowTwo, { low: '\u0001', high: '\u0002', line: coinsText(line) }).split('\u0001').join(bold(town.rate + short)).split('\u0002').join(bold(town.rate + shortOver))}` +
-        ` <span class="muted small">(${t(CS.totalSplitTwo, { town: pctText(town.rate), short: pctText(short), shortOver: pctText(shortOver) })})</span></p>`;
-    } else {
-      h += `<p class="taxline">${t(CS.totalNow)}: <b>${pctText(town.rate + short)}</b>` +
-        (short ? ` <span class="muted small">(${t(CS.totalSplit, { town: pctText(town.rate), short: pctText(short) })})</span>` : '') + '</p>';
-    }
-    h += '<div class="town-box">' + townTaxLines(town).map(l => `<p>${esc(l)}</p>`).join('') + '</div>';
-    if (lines.length) h += '<ul>' + lines.map(l => `<li>${l}</li>`).join('') + '</ul>';
-    h += boxes.join('');
-
-    h += `<h4>${t(CS.rulesHeading)}</h4><div class="town-box">` + townRuleLines(town, st).map((l, i, a) =>
-      `<p${town.rules.length && i === a.length - 1 ? ' class="muted"' : ''}>${esc(l)}</p>`).join('') + '</div>';
+    const rec = st.ledger[st.ledger.length - 1];
+    const fund = rec && crisisFundLine(rec, !justVoted);
+    if (fund) h += `<h4>${t(DS.taxHeading)}</h4><p>${esc(fund)}</p>`;
 
     h += `<h4>${t(S.standingHeading)}</h4>`;
     // Each lasting rule is named by the meeting that made it, not by its policy's name, which may mention a fee that has ended.
@@ -643,9 +455,8 @@
   function cardMeta(card, n) {
     if (!debug) return '';
     const st = E.replay(picks.concat([card.id]), config), r = st.ledger[n];
-    const town = townTrack(st).rows[n];
     return `<span class="meta">${esc(card.persona)} · ${esc(card.cardType)} · ${card.premiseType} · push ${fmt(card.explicitShift)} · moves ${fmt(r.explicitShift)}${r.answered ? ', answers the other side' : ''} · concludes ${fmt(card.conclusionPos)}<br>` +
-      `<span class="look">→ window ${fmt(r.after)}, enacts ${esc(r.enactedName)} (${fmt(r.enactedPos)}), community tax ${pctText(town.rate)}</span></span>`;
+      `<span class="look">→ window ${fmt(r.after)}, enacts ${esc(r.enactedName)} (${fmt(r.enactedPos)})</span></span>`;
   }
 
   const effectsText = list => (list && list.length ? list.map(e => Object.keys(e).map(k => k === 'type' ? e.type : k + '=' + e[k]).join(' ')).join('; ') : 'none');
@@ -661,7 +472,7 @@
   function renderCrisis(st) {
     const n = st.ledger.length, crisis = crisisAt(n);
     let h = `<h2>${t(S.crisisHeading, { n: n + 1, title: crisis.title })}</h2>`;
-    h += `<p class="muted small">${t(CS.yearLine, { year: yearOf(n) })}</p>`;
+    h += `<p class="muted small">${t(DS.yearLine, { year: yearOf(n) })}</p>`;
     if (st.farmOwner === 'town') h += `<p>${t(DS.townFarmContext)}</p>`;
     h += `<p>${esc(crisis.trigger)}</p>`;
     if (debug && crisis.note) h += `<p class="meta">note: ${esc(crisis.note)}</p>`;
@@ -691,17 +502,14 @@
   function renderReveal(st) {
     const rec = st.ledger[st.ledger.length - 1], card = E.cardById[rec.cardId];
     const r = E.text.reveal(st);
-    const track = townTrack(st), town = townAfter(track, rec.n - 1);
     const debugTag = c => (debug ? ' (' + c.cardType + ')' : '');
-    // A rights card that falls short didn't win the argument; say what did happen.
-    const answer = rec.premiseType === 'moral_rights' && rec.inWindow === false && C.draftStrings.rightsShort ? C.draftStrings.rightsShort : r.answer;
     let h = `<div class="reveal"><h2>${esc(r.heading)}</h2>`;
     h += `<div class="picked">${esc(r.argument)}<div class="who">${esc(r.label + debugTag(card))}</div></div>`;
     // The case for control is made every crisis; the player only sees it here, after choosing.
     if (r.opposition) {
       h += `<p class="line">${esc(r.opposition.lead)}</p><div class="picked opposing">${esc(r.opposition.argument)}<div class="who">${esc(r.opposition.label + debugTag(oppositionFor(rec.crisisId)))}</div></div>`;
     }
-    h += `<p class="line">${esc(answer)}</p>`;
+    h += `<p class="line">${esc(r.answer)}</p>`;
     h += `<p class="line arith">${esc(r.shift)}</p>`;
     h += `<h3>${t(S.decisionHeading)}</h3><p class="line">${esc(r.resolution)}</p>`;
     if (r.attribution) h += `<p class="line attribution">${esc(r.attribution)}</p>`;
@@ -740,23 +548,6 @@
       (rec.rulesKept || []).forEach(x => { h += `<p>${t(keptLine[x.why] || DS.ruleSame, { n: x.n, title: titleOf(x.n) })}</p>`; });
     }
 
-    // The town: what the council's new mood started or stopped.
-    h += `<h3>${t(CS.townHeading)}</h3><div class="town-box">`;
-    const started = town.addedRules.length + town.added.length, stopped = town.liftedRules.length + town.lifted.length;
-    if (started || stopped) {
-      h += `<p>${t(rec.after > rec.before ? CS.movedUp : CS.moved)}</p>`;
-      town.addedRules.forEach(s => { h += `<p>${esc(s.ruleNew)}</p>`; });
-      town.added.forEach(s => { h += `<p>${t(CS.added, { service: s.service, why: s.why })}</p>`; });
-      town.liftedRules.forEach(s => { h += `<p>${esc(s.ruleOff + stillByCrisis(s, st))}</p>`; });
-      town.lifted.forEach(s => { h += `<p>${esc(s.offText)}</p>`; });
-      if (town.added.length || town.lifted.length) h += `<p><b>${esc(town.list.length ? fill(CS.rateNow, { pct: pctText(town.rate) }) : CS.rateGone)}</b></p>`;
-      if (!town.on.length) h += `<p><b>${esc(CT.freedom.text)}</b></p>`;
-    } else {
-      h += `<p>${t(CS.nothingChanged)}</p>`;
-    }
-    if (town.next) h += `<p class="muted">${esc(nextLine(town))}</p>`;
-    h += '</div>';
-
     h += farmBlock(st, true);
     const waiting = rec.offer && rec.accepted === null ? 'disabled' : '';
     h += `<div class="actions"><button class="btn" data-action="next" ${waiting}>${t(DS.nextCrisis)}</button>` +
@@ -768,53 +559,20 @@
   // ---------- end report ----------
   const OBJ_SHIFT = (C.cards.find(c => c.key === 'OBJ') || { explicitShift: 0 }).explicitShift;
 
-  // A year in the council report can include several seasons at the same town rate.
-  function taxYears(st) {
-    const track = townTrack(st), count = st.ledger.length;
-    return Array.from({ length: yearsPlayed(count) }, (_, year) => {
-      const lastMeeting = year < FIRST_YEAR ? -1 : Math.min(count - 1, Math.floor((year - FIRST_YEAR) / EVERY));
-      return townAfter(track, lastMeeting).rate;
-    });
-  }
-
   function totalsOf(st) {
     const cfg = st.config;
     // A rights pick nets its own push, plus the other side's unless it answers it (draft engine, 'answer').
     const denom = OBJ_SHIFT + (cfg.answer !== 'off' ? 0 : cfg.oppositionShift);
     const needed = denom > 0 ? String(Math.max(0, Math.ceil((cfg.spacing - cfg.halfWidth - st.center) / denom))) : S.rightsNeverEnough;
-    const track = townTrack(st), town = townAfter(track, st.ledger.length - 1);
-    const years = taxYears(st);
-    const fees = st.ledger.reduce((a, r) => a + crisisMoney(r).fees.reduce((b, e) => b + e.coins * (e.seasons || 4), 0), 0);
-    const average = pctText(years.reduce((total, rate) => total + rate, 0) / years.length);
-    const highest = pctText(years.reduce((highest, rate) => Math.max(highest, rate), 0));
     return {
       passed: cfg.resolution === 'center' ? '—' : String(st.ledger.filter(r => r.inWindow === true).length),
-      center: fill(DS.moodEnd, { value: shown(st.center) }), needed,
-      townRate: pctText(town.rate),
-      townList: town.list.length ? listText(town.list) : CS.nothingShort,
-      townRules: town.rules.length ? town.rules.map(l => l.short).join(', ') : town.on.length ? CS.noneShort : CT.freedom.short,
-      average, highest,
-      fees: fees ? fill(CS.feesTotal, { coins: fees }) : '0'
+      center: fill(DS.moodEnd, { value: shown(st.center) }), needed
     };
   }
 
   function dealLine(r) {
     if (!r.offer) return '';
     return `<br><span class="muted small">${esc(E.text.offerResult(r) || 'Deal not answered yet.')}</span>`;
-  }
-
-  function shortCell(r) {
-    if (keptCollective(r)) return DS.noFamilyCornFund;
-    if (townAccount(r)) return townAccount(r);
-    const m = crisisMoney(r);
-    const taxBit = e => (twoRate(e) ? fill(CS.reportTwoCell, { label: e.label, pct: pctText(e.pct), pctOver: pctText(e.pctOver), line: coinsText(e.overCoins) }) : e.label + ' ' + pctText(e.pct));
-    const bits = m.harvestTaxes.map(taxBit).concat(
-      m.waterTaxes.map(e => waterRate(e, m.waterHelp)),
-      m.blightFunds.map(e => blightReliefLine(CS.blightReliefNow, e)),
-      m.cornFunds.map(e => cornFundLine(CS.cornFundNow, e)),
-      m.fees.map(e => e.label + ' ' + e.coins + ' coins a season')
-    );
-    return bits.length ? bits.join(', ') : '—';
   }
 
   function trajectory(st, cf) {
@@ -839,39 +597,11 @@
       `</div><p class="muted small">${t(S.reportTrajectoryKey)}</p></div>`;
   }
 
-  // The general town tax has the same rate for all earned income.
-  function taxChart(st, cfState) {
-    const W = 640, H = 220, L = 44, R = 16, T = 12, B = 28;
-    const you = taxYears(st), them = taxYears(cfState);
-    const top = Math.max(10, Math.ceil(you.concat(them).reduce((highest, rate) => Math.max(highest, rate), 0) / 10) * 10);
-    const lastYear = you.length, yearStep = [5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000].find(n => n * 12 >= lastYear) || 10000;
-    const x = yr => L + yr * (W - L - R) / lastYear;
-    const y = v => T + (top - v) / top * (H - T - B);
-    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t(CS.chartHeading)}">`;
-    for (let v = 0; v <= top; v += 10) s += `<line class="grid-line" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="axis-text" x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}%</text>`;
-    for (let yr = 0; yr <= lastYear; yr += yearStep) s += `<text class="axis-text" x="${x(yr)}" y="${H - 8}" text-anchor="middle">${yr === 0 ? 'year 0' : yr}</text>`;
-    const steps = rates => rates.map((rate, year) => `${x(year)},${y(rate)} ${x(year + 1)},${y(rate)}`).join(' ');
-    s += `<polyline class="tax-cf" points="${steps(them)}"/>`;
-    s += `<polyline class="tax" points="${steps(you)}"/>`;
-    s += '</svg>';
-    return `<div class="traj">${s}<div class="key"><span><i class="k-tax"></i>${t(S.reportYourRun)}</span><span><i class="k-tax-cf"></i>${t(S.reportCounterfactual)}</span></div>` +
-      `<p class="muted small">${t(CS.chartKey)}</p></div>`;
-  }
-
-  // What a meeting started (+) and stopped (−) in the town.
-  function townChangeCell(town) {
-    const bits = [];
-    if (town.addedRules.length || town.added.length) bits.push('+ ' + esc(town.addedRules.concat(town.added).map(s => s.short).join(', ')));
-    if (town.liftedRules.length || town.lifted.length) bits.push('− ' + esc(town.liftedRules.concat(town.lifted).map(s => s.short).join(', ')));
-    return bits.join('<br>') || '—';
-  }
-
-  function runCell(r, town) {
+  function runCell(r) {
     const card = E.cardById[r.cardId];
     return `${esc(sideOf(card))}<br>Mood moved ${esc(moved(r.moved))}, and now ${esc(position(r.after))}<br>` +
-      `Passed: ${esc(r.enactedName)}${dealLine(r)}<br>` +
-      (keptCollective(r) ? t(DS.noFamilyCornFund) + '<br>' : '') +
-      `${t(CS.reportTownCell, { pct: pctText(town.rate) })}`;
+      `Passed: ${esc(r.enactedName)}${dealLine(r)}` +
+      (keptCollective(r) ? '<br>' + t(DS.noFamilyCornFund) : '');
   }
 
   function renderReport(st) {
@@ -879,26 +609,21 @@
     const cf = window.sim.run('OBJ', Object.assign({}, config, { acceptOffers: true }), st.ledger.length);
     const cfState = E.replay(cf.picks, cf.config);
     const you = totalsOf(st), them = totalsOf(cfState);
-    const youTrack = townTrack(st), themTrack = townTrack(cfState);
     const crisisOf = r => E.crisisById[r.crisisId];
     let h = `<h2>${t(S.reportHeading)}</h2>`;
     h += `<h3>${t(S.reportTrajectory)}</h3>` + trajectory(st, cf);
-    h += `<h3>${t(CS.chartHeading)}</h3>` + taxChart(st, cfState);
 
-    h += `<h3>${t(S.reportYourRun)}</h3><div class="scroll"><table><tr><th>Year</th><th>Crisis</th><th>Who you sided with</th><th>Passed</th><th>${t(CS.colShort)}</th><th>${t(CS.colTown)}</th><th>${t(CS.colRate)}</th></tr>`;
+    h += `<h3>${t(S.reportYourRun)}</h3><div class="scroll"><table><tr><th>Year</th><th>Crisis</th><th>Who you sided with</th><th>Passed</th><th>${t(DS.colShort)}</th></tr>`;
     st.ledger.forEach((r, i) => {
-      const town = youTrack.rows[i];
       h += `<tr><td class="num">${yearOf(i)}</td><td>${r.n}. ${esc(r.crisisTitle)}</td><td>${esc(sideOf(E.cardById[r.cardId]))}</td>` +
         `<td>${esc(r.enactedName)}${r.ask !== null && !r.inWindow ? '<br><span class="muted small">asked for ' + esc(E.policyAt(crisisOf(r), r.ask).name) + '</span>' : ''}${dealLine(r)}</td>` +
-        `<td>${esc(shortCell(r))}</td>` +
-        `<td>${townChangeCell(town)}</td><td class="num">${pctText(town.rate)}</td></tr>`;
+        `<td>${esc(crisisFundLine(r) || '—')}</td></tr>`;
     });
     h += '</table></div>';
 
     h += '<h3>Totals</h3><div class="scroll"><table>';
     h += `<tr><th></th><th>${t(S.reportYourRun)}</th><th>${t(S.reportCounterfactual)}</th></tr>`;
-    [[CS.totTownRate, 'townRate'], [CS.totTownList, 'townList'], [CS.totTownRules, 'townRules'], [CS.totAverage, 'average'], [CS.totHighest, 'highest'], [CS.totFees, 'fees'],
-     [S.reportPassed, 'passed'], [S.reportFinal, 'center'],
+    [[S.reportPassed, 'passed'], [S.reportFinal, 'center'],
      [fill(S.rightsNeeded, { pos: shown(st.config.spacing) }), 'needed']].forEach(([label, k]) => {
       h += `<tr><td>${esc(label)}</td><td>${esc(you[k])}</td><td>${esc(them[k])}</td></tr>`;
     });
@@ -906,11 +631,10 @@
       h += `<tr><td>${t(DS.farmOwner)}</td><td>${t(ownerLabel(st))}</td><td>${t(ownerLabel(cfState))}</td></tr>`;
     }
     h += '</table></div>';
-    h += `<p class="muted small">${t(CS.averageNote, { years: yearsPlayed(st.ledger.length) })}</p>`;
 
     h += `<h3>${t(S.reportSideBySide)}</h3><div class="scroll"><table>`;
     h += `<tr><th>Crisis</th><th>${t(S.reportYourRun)}</th><th>${t(S.reportCounterfactual)}</th></tr>`;
-    st.ledger.forEach((r, i) => { h += `<tr><td>${r.n}. ${esc(r.crisisTitle)}</td><td>${runCell(r, youTrack.rows[i])}</td><td>${runCell(cf.ledger[i], themTrack.rows[i])}</td></tr>`; });
+    st.ledger.forEach((r, i) => { h += `<tr><td>${r.n}. ${esc(r.crisisTitle)}</td><td>${runCell(r)}</td><td>${runCell(cf.ledger[i])}</td></tr>`; });
     h += '</table></div>';
     if (cf.ledger.some(r => r.offer)) h += `<p class="muted small">${t(S.reportOffersNote)}</p>`;
     h += '<div class="actions"><button class="btn secondary" data-action="undo">Undo</button><button class="btn secondary" data-action="restart">Restart</button></div>';
@@ -918,28 +642,36 @@
   }
 
   // The turn tester uses the council's enacted rules and its own sample earnings.
-  const TC = C.turnCalculator, exampleTownRate = 15;
+  const TC = C.turnCalculator;
   let sampleKey, samplePolicy, sample;
-  function resetSample(rateMode = 'current') {
-    sample = { n: 1, closed: false, rateMode, hit: false, waterSeasons: [], receipt: null };
+  function resetSample() {
+    sample = { n: 1, closed: false, hit: false, waterSeasons: [], receipt: null };
   }
 
   function syncTurnTester(st) {
-    const afterVote = view !== 'crisis' && st.ledger.length > 0;
-    const key = JSON.stringify([config, picks, afterVote]);
+    const tester = $('turnTester'), last = st.ledger.at(-1);
+    tester.hidden = view === 'crisis' || !last || (last.offer && last.accepted === null);
+    if (tester.hidden) {
+      tester.open = false;
+      $('turnBody').replaceChildren();
+      samplePolicy = null;
+      sample = null;
+      sampleKey = null;
+      return;
+    }
+    const key = JSON.stringify([config, picks]);
     if (key === sampleKey) return;
-    const last = afterVote ? st.ledger[st.ledger.length - 1] : null;
     sampleKey = key;
     samplePolicy = {
-      rate: townAt(st.center, st.config).rate,
-      name: last ? last.enactedName : '',
-      effects: last ? E.effectsFor(last) : [],
+      title: last.crisisTitle,
+      name: last.enactedName,
+      effects: E.effectsFor(last),
       publicFarm: st.farmOwner === 'town',
       publicWells: st.standing.some(s => E.policyAt(E.crisisById[s.crisisId], s.pos).effects
         .some(e => e.type === 'transferWellOwnership'))
     };
     resetSample();
-    $('turnTester').open = false;
+    tester.open = false;
     renderSample();
   }
 
@@ -958,12 +690,10 @@
     const help = currentSampleRule('waterHelp'), blight = currentSampleRule('blightReliefFund'), corn = currentSampleRule('cornProfitFund');
     let h = '';
     if (!sample.closed) {
-      h += `<p class="small">${esc(TC.intro)}</p><h4 tabindex="-1" id="turnTitle">${t(TC.season, { n: sample.n })}</h4>`;
+      h += `<p class="small">${t(TC.intro, { title: samplePolicy.title })}</p><h4 tabindex="-1" id="turnTitle">${t(TC.season, { n: sample.n })}</h4>`;
       h += `<p class="small">${drought || blight || corn ? t(TC.context, { rule: samplePolicy.name }) : t(TC.noTax)}</p>`;
       if (samplePolicy.publicWells) h += `<p class="small">${t(TC.publicWells)}</p>`;
-      h += `<form id="turnForm"><div class="turn-inputs"><label>${t(TC.townRate)}<select name="rateMode">` +
-        `<option value="current">${t(TC.current, { rate: pctText(samplePolicy.rate) })}</option>` +
-        `<option value="example"${sample.rateMode === 'example' ? ' selected' : ''}>${t(TC.example, { rate: pctText(exampleTownRate) })}</option></select></label>`;
+      h += '<form id="turnForm"><div class="turn-inputs">';
       if (corn) h += sampleInput('corn', TC.corn, 10);
       h += sampleInput('crops', corn ? TC.otherCrops : TC.crops, corn ? 0 : 10);
       if (!samplePolicy.publicWells) h += sampleInput('water', TC.water);
@@ -1016,7 +746,7 @@
 
   $('turnBody').addEventListener('submit', e => {
     e.preventDefault();
-    if (sample.closed) return;
+    if (!sample || sample.closed) return;
     const form = e.target, values = {};
     for (const input of form.querySelectorAll('input:enabled')) {
       const amount = input.valueAsNumber;
@@ -1026,18 +756,14 @@
       }
       values[input.name] = amount;
     }
-    sample.rateMode = form.elements.rateMode.value;
-    const rate = sample.rateMode === 'example' ? exampleTownRate : samplePolicy.rate;
     const cropSales = values.crops + (values.corn || 0), waterSales = values.water || 0;
     const totalEarned = cropSales + waterSales + values.other;
     if (!Number.isSafeInteger(totalEarned * 100)) {
       $('turnError').textContent = TC.rangeError;
       $('turnError').hidden = false; form.elements.crops.focus(); return;
     }
-    const earnings = { cropSales, waterSales, otherEarnings: values.other };
-    const townTax = E.communityTaxForTurn(earnings, rate);
-    const rows = [[TC.totalEarned, totalEarned], [fill(TC.townTax, { rate: pctText(rate) }), townTax]];
-    let totalTax = townTax;
+    const rows = [[TC.totalEarned, totalEarned]];
+    let totalTax = 0;
     if (currentSampleRule('waterSalesTax') && !samplePolicy.publicWells) {
       const before = E.waterFundForFarm(sample.waterSeasons, samplePolicy.effects);
       sample.waterSeasons.push({ unitsSold: waterSales, unitsBought: values.bought || 0, cropSalesLastFourSeasons: values.priorSales || 0 });
@@ -1081,19 +807,17 @@
       `<label>rules (lasting crisis rules)${sel('rules', ['replace', 'strictest', 'pile'])}</label>` +
       '</div><div class="actions"><button class="btn secondary" data-action="restart">Restart</button>' +
       '<button class="btn secondary" data-action="undo">Undo</button></div>' +
-      '<p class="muted small">The address bar holds the picks and any changed settings; copy it to share this run. The row of policies needs seven steps (spacing 30, extreme 90). Town lines are on the 0-100 meter and follow the extreme. ' + esc(DS.debugUnits) + '</p></section>';
+      '<p class="muted small">The address bar holds the picks and any changed settings; copy it to share this run. The row of policies needs seven steps (spacing 30, extreme 90). ' + esc(DS.debugUnits) + '</p></section>';
   }
 
   function renderLedger(st) {
     if (!debug) { $('ledger').innerHTML = ''; return; }
     const cols = ['n', 'crisisId', 'cardId', 'persona', 'premiseType', 'cardShift', 'explicitShift', 'oppositionShift', 'net', 'before', 'after',
       'ask', 'askSource', 'inWindow', 'enactedPos', 'enactedName', 'offer', 'accepted', 'attributionCrisis'];
-    const track = townTrack(st);
     const cell = v => v === null ? '—' : typeof v === 'number' ? fmt(v) : esc(v);
-    $('ledger').innerHTML = '<h3>Ledger (debug)</h3><div class="scroll"><table class="wide"><tr>' + cols.map(c => `<th>${c}</th>`).join('') + '<th>townLinesOn</th><th>townRate</th></tr>' +
-      st.ledger.map((r, i) => '<tr>' + cols.map(c => `<td>${c === 'n' ? r.n : cell(r[c])}</td>`).join('') +
-        `<td>${townOnText(track.rows[i])}</td><td>${pctText(track.rows[i].rate)}</td></tr>`).join('') +
-      (st.ledger.length ? '' : `<tr><td colspan="${cols.length + 2}" class="muted">No picks yet.</td></tr>`) + '</table></div>';
+    $('ledger').innerHTML = '<h3>Ledger (debug)</h3><div class="scroll"><table class="wide"><tr>' + cols.map(c => `<th>${c}</th>`).join('') + '</tr>' +
+      st.ledger.map(r => '<tr>' + cols.map(c => `<td>${c === 'n' ? r.n : cell(r[c])}</td>`).join('') + '</tr>').join('') +
+      (st.ledger.length ? '' : `<tr><td colspan="${cols.length}" class="muted">No picks yet.</td></tr>`) + '</table></div>';
   }
 
   // ---------- render ----------
@@ -1133,7 +857,7 @@
         if (!sample.closed) break;
         sample.n++; sample.closed = false; renderSample(); $('turnTitle').focus(); break;
       case 'sample-restart':
-        resetSample(sample.rateMode); renderSample(); $('turnTitle').focus(); break;
+        resetSample(); renderSample(); $('turnTitle').focus(); break;
       case 'pick': picks.push(el.dataset.id); go('reveal'); break;
       case 'accept': setDecision('accept'); break;
       case 'decline': setDecision('decline'); break;

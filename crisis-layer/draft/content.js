@@ -1,5 +1,5 @@
 window.CONTENT = {
-  "_draft": "Draft for the crisis simulator only: the seven-step meter with the community tax. The farm game reads ../content.json, not this file. Regenerate content.js after editing: node -e \"const c=require('./content.json');require('fs').writeFileSync('content.js','window.CONTENT = '+JSON.stringify(c,null,2)+';\\n')\"",
+  "_draft": "Draft for the crisis simulator only: the seven-step policy spectrum and shared council mood. The farm game reads ../content.json, not this file. Regenerate content.js after editing: node -e \"const c=require('./content.json');require('fs').writeFileSync('content.js','window.CONTENT = '+JSON.stringify(c,null,2)+';\\n')\"",
   "params": {
     "startCenter": 50,
     "halfWidth": 40,
@@ -587,10 +587,10 @@ window.CONTENT = {
       "persona": "Objectivist",
       "personaLabel": "Rand",
       "premiseType": "moral_rights",
-      "cardType": "Moral — rights",
+      "cardType": "Moral — self-interest and rights",
       "explicitShift": 10,
       "conclusionPos": 90,
-      "argument": "My neighbor spent 180 coins digging her well. When my tomatoes were drying up, her work gave me a way to save them. I had the right to ask for water. She had the right to name her price. We both said yes. What I paid her is hers. She can choose whether to help the next farmer and how. Let us keep our wells and trade water without a tax."
+      "argument": "If I spend 180 coins to dig a well, I have a right to that well and what I earn from it. Let me use my water or sell it to a neighbor with no water tax."
     },
     {
       "id": "D-LIB-M",
@@ -598,23 +598,23 @@ window.CONTENT = {
       "key": "LIB-M",
       "persona": "Libertarian",
       "personaLabel": "Friedman",
-      "premiseType": "practical_floor",
-      "cardType": "Practical — markets, plus a floor",
+      "premiseType": "moral_safety_net",
+      "cardType": "Moral and practical — help and freedom to earn",
       "explicitShift": -11,
       "conclusionPos": 60,
-      "argument": "A neighbor can water one regular plot for 1 coin. Digging a well costs 180. Let neighbors keep their wells and trade. For four seasons, have sellers put 1 of every 8 coins from water sales into a fund. If you buy water, sell none, and took in less than 100 coins from crops over the last four seasons, the fund pays 1 coin for every 8 units you buy. That leaves you more to spend on seed."
+      "argument": "We should help neighbors buy water and keep the tax small so people still have a reason to dig wells. Let sellers pay 1 of every 8 coins from water sales to help buyers who earned less from crops."
     },
     {
       "id": "D-PRO-M",
       "crisis": "Drought",
       "key": "PRO-M",
       "persona": "Progressive",
-      "personaLabel": "Roosevelt",
-      "premiseType": "moral_fair_share",
-      "cardType": "Moral — fair shares",
+      "personaLabel": "Warren",
+      "premiseType": "moral_wealth_gap",
+      "cardType": "Moral — helping neighbors and narrowing the gap",
       "explicitShift": -12,
       "conclusionPos": -30,
-      "argument": "Today my well is full and yours is dry. If our places were switched, I’d want my family to have a fair chance to save its crop. I should accept my share of that cost while I’m the one with water to sell. Let us keep our wells. For four seasons, put 4 of every 8 coins from water sales into the fund. That’s a 50% tax. On an 8-coin water bill, the fund pays 3 and the buyer pays 5."
+      "argument": "It bothers me that a drought can make one family rich from selling water while the family next door can barely buy it. Let’s tax water sales at 50% to help families that only buy water pay their bills."
     },
     {
       "id": "D-SOC",
@@ -623,10 +623,10 @@ window.CONTENT = {
       "persona": "Socialist",
       "personaLabel": "Marx",
       "premiseType": "moral_collective",
-      "cardType": "Moral — collective justice",
+      "cardType": "Moral — one plan for all the farms",
       "explicitShift": -15,
       "conclusionPos": -90,
-      "argument": "The farmer dug the well, but the water runs under all our fields. When there’s one bucket left, whose crop will die first? That family should get the bucket. The valley should decide where it goes. Let the council take every well without paying the owners. End water sales and send water first to the farms that need it most."
+      "argument": "Every farm needs water, so the wells should belong to all of us. Let the town take every well without paying its owner and give the water to the farms that need it most."
     },
     {
       "id": "B-OBJ",
@@ -635,10 +635,10 @@ window.CONTENT = {
       "persona": "Objectivist",
       "personaLabel": "Rand",
       "premiseType": "moral_rights",
-      "cardType": "Moral — rights",
+      "cardType": "Moral — self-interest and rights",
       "explicitShift": 10,
       "conclusionPos": 90,
-      "argument": "If my bad seed ruined your tomatoes, I owe you for what I destroyed. If the blight came from somewhere else, I can choose whether to help and how. The harvest I worked for is mine. I’d give you seed so you can plant again. Let each neighbor make that choice, with no relief tax."
+      "argument": "If my crop stays healthy, I have the right to save its profit for my own family. Skip the blight tax and let me choose whether and how to help a neighbor replant."
     },
     {
       "id": "B-LIB-M",
@@ -646,23 +646,23 @@ window.CONTENT = {
       "key": "LIB-M",
       "persona": "Libertarian",
       "personaLabel": "Friedman",
-      "premiseType": "practical_floor",
-      "cardType": "Practical — markets, plus a floor",
+      "premiseType": "moral_safety_net",
+      "cardType": "Moral and practical — help and freedom to earn",
       "explicitShift": -11,
       "conclusionPos": 60,
-      "argument": "It takes 9 coins to replant one tomato plot. A small fund can help a family buy seed in time for planting. Farmers can still choose what to grow. For four seasons, have healthy farms put 5 coins out of every 100 coins of crop profit into the fund. Give a family that lost its crop one check for up to 9 coins."
+      "argument": "We should help neighbors buy seed, and growing a healthy crop should still pay. Let healthy farms pay 5% of their crop profit so each farm hit by blight can get up to 9 coins."
     },
     {
       "id": "B-PRO-M",
       "crisis": "Blight",
       "key": "PRO-M",
       "persona": "Progressive",
-      "personaLabel": "Roosevelt",
-      "premiseType": "moral_fair_share",
-      "cardType": "Moral — fair shares",
+      "personaLabel": "Warren",
+      "premiseType": "moral_wealth_gap",
+      "cardType": "Moral — helping neighbors and narrowing the gap",
       "explicitShift": -12,
       "conclusionPos": -60,
-      "argument": "When we planted, none of us knew whose field would get sick. I’d want the valley to stand by my family if we lost everything. Now my crop is healthy and yours is gone. It’s my turn to keep that promise. For four seasons, have healthy farms put half their crop profit into a fund for the families that lost crops."
+      "argument": "Why should one farm get so far ahead just because blight missed its fields and struck the farm next door? Let healthy farms pay half their crop profit so each farm hit by blight can get up to 90 coins."
     },
     {
       "id": "B-SOC",
@@ -671,10 +671,10 @@ window.CONTENT = {
       "persona": "Socialist",
       "personaLabel": "Marx",
       "premiseType": "moral_collective",
-      "cardType": "Moral — collective justice",
+      "cardType": "Moral — one plan for all the farms",
       "explicitShift": -15,
       "conclusionPos": -90,
-      "argument": "Your children worked beside you just as mine did beside me. Blight struck your field and spared mine. Why should that decide which children eat? The valley should share the harvest so every family has food. Let one board supply the seed, choose what we plant, and take 1 basket out of every 5 for the families that need it most."
+      "argument": "When blight ruins your crop, the whole town loses part of its harvest. What our town needs should come before what I want to plant in my field. Let the town supply the seed, choose what we plant, and take 1 in 5 baskets for families in need."
     },
     {
       "id": "O-OBJ",
@@ -683,10 +683,10 @@ window.CONTENT = {
       "persona": "Objectivist",
       "personaLabel": "Rand",
       "premiseType": "moral_rights",
-      "cardType": "Moral — rights",
+      "cardType": "Moral — self-interest and rights",
       "explicitShift": 10,
       "conclusionPos": 90,
-      "argument": "My family paid for the seed and did the work. The coins we earned are ours. My neighbor is short on rent, and I’d like to help her. I want to choose whether to give her coins, lend her coins, or say no. Every family should have that choice."
+      "argument": "I grew this corn to pay my bills and build the farm I want. Skip the corn tax and let me choose whether to use what I earned to help a neighbor pay rent."
     },
     {
       "id": "O-LIB-M",
@@ -694,23 +694,23 @@ window.CONTENT = {
       "key": "LIB-M",
       "persona": "Libertarian",
       "personaLabel": "Friedman",
-      "premiseType": "practical",
-      "cardType": "Practical — a small safety net",
+      "premiseType": "moral_safety_net",
+      "cardType": "Moral and practical — help and freedom to earn",
       "explicitShift": 11,
       "conclusionPos": 60,
-      "argument": "A farm that closes this fall can’t plant next spring. A few coins now could help it pay the rent and stay open. Let’s start small. Take 5 coins out of every 100 in corn profit. Give every farm the same check and let each farmer decide what to plant next."
+      "argument": "We should help neighbors with rent and leave farmers enough of what they earn to try a crop that sells better. Let’s tax corn profit at 5% this fall and send every farm a 1-coin check."
     },
     {
       "id": "O-PRO-M",
       "crisis": "Overproduction",
       "key": "PRO-M",
       "persona": "Progressive",
-      "personaLabel": "Roosevelt",
-      "premiseType": "moral_fair_share",
-      "cardType": "Moral — fair shares",
+      "personaLabel": "Warren",
+      "premiseType": "moral_wealth_gap",
+      "cardType": "Moral — helping neighbors and narrowing the gap",
       "explicitShift": -12,
       "conclusionPos": -60,
-      "argument": "My neighbor sold every basket she grew. She’s still short on rent. If that were my family, I’d want the town to stand by us. This year my farm can do more, so it should. Let every farm put half its corn profit into the fund. Then give every family the same check."
+      "argument": "It seems unfair that one family can pile up coins while another sells every basket and still owes rent. Let’s tax corn profit at 50% this fall and send every farm a 10-coin check."
     },
     {
       "id": "O-SOC",
@@ -719,10 +719,10 @@ window.CONTENT = {
       "persona": "Socialist",
       "personaLabel": "Marx",
       "premiseType": "moral_collective",
-      "cardType": "Moral — collective justice",
+      "cardType": "Moral — one plan for all the farms",
       "explicitShift": -15,
       "conclusionPos": -90,
-      "argument": "A child needs supper whether her family owns ten fields or none. I think the farms should belong to everyone. Let the town take all the farms without paying the owners and run them together. Then we can give food to the families that need it most."
+      "argument": "When we have too much corn, I can win your buyers by charging less. Then you cut your price, and we both earn less per basket. We should run the farms together and grow what the town needs. Let the town take all the farms without paying their owners and give each family the food it needs."
     }
   ],
   "strings": {
@@ -734,7 +734,7 @@ window.CONTENT = {
     "standingNone": "None yet.",
     "noImmediate": "Nothing changes for you right now.",
     "handHeading": "What do you say to the council?",
-    "handHint": "Pick the argument you would make. Your words can change which plans the council is willing to pass.",
+    "handHint": "Pick the argument you would make. The council votes before you work on your farm this turn.",
     "revealOpposition": "The other side argued for more government control:",
     "argumentType": "{persona} · {type}",
     "axisControl": "← Communism (0)",
@@ -754,31 +754,28 @@ window.CONTENT = {
     "positionLean": "sits {amount} from the middle",
     "positionCenter": "sits right in the middle",
     "premiseLabel": {
-      "moral_rights": "Your rights",
-      "practical": "What works",
+      "moral_rights": "What I earn is mine",
       "moral_common_good": "What's best for everyone",
       "moral_positive_right": "Everyone is owed the basics",
-      "moral_collective": "The group comes first",
-      "practical_floor": "Markets work, plus a floor",
-      "moral_fair_share": "A fair share for everyone"
+      "moral_collective": "One plan for all the farms",
+      "moral_safety_net": "Help neighbors and keep work worth doing",
+      "moral_wealth_gap": "Close the gap between farms"
     },
     "answer": {
-      "moral_rights": "You stood up for your rights. You said the choice is yours to make. The council heard both sides, and you won that argument.",
-      "practical": "You showed that what you asked for would work. But you never said why it was right. So the council heard only one argument about right and wrong. That was the argument for more government control.",
+      "moral_rights": "You said farmers have a right to build the life they want and keep what they earn. Each family gets to choose whether and how to help.",
       "moral_common_good": "You argued about what's best for everyone. The other side said more government control is best for the whole valley. So the other side won the argument with the same reason you gave.",
       "moral_positive_right": "You argued for more government control yourself.",
-      "moral_collective": "You argued for more government control yourself. You said the group comes first, so the valley should hand out what each farm needs.",
-      "practical_floor": "You said people do well when they can buy and sell. You also said the council could take some of what farms earn to help another family. The next question was how much it could take.",
-      "moral_fair_share": "You argued for more government control yourself. You said what the valley has should be shared fairly. The other side agreed and only asked to share more."
+      "moral_collective": "You said the town should make one plan for all the farms. Each farm should follow that plan, even when its family would choose something else.",
+      "moral_safety_net": "You said neighbors should help each other through hard times. You wanted a small tax so farmers still have a reason to do the work and earn the coins.",
+      "moral_wealth_gap": "You said it was unfair for some farms to pull so far ahead while others struggled. You wanted a tax to close that gap and help those neighbors."
     },
     "answerPast": {
-      "moral_rights": "You stood up for your rights.",
-      "practical": "You said what you asked for would work. But you never said why it was right.",
+      "moral_rights": "You said each family has a right to keep what it earns and choose whether to share.",
       "moral_common_good": "You argued about what's best for everyone. But the other side won the argument with that same reason.",
       "moral_positive_right": "You argued for more government control yourself.",
-      "moral_collective": "You argued for more government control yourself.",
-      "practical_floor": "You said people do well when they can buy and sell. You also said the council could take some of what farms earn to help another family.",
-      "moral_fair_share": "You argued for more government control yourself."
+      "moral_collective": "You said each farm should follow a plan for the whole town.",
+      "moral_safety_net": "You said neighbors should lend a hand and keep the tax small so work still pays.",
+      "moral_wealth_gap": "You wanted to help struggling families and close the gap between farms."
     },
     "oppositionAnswered": "The other side",
     "oppositionUnanswered": "The other side, which no one answered,",
@@ -798,7 +795,7 @@ window.CONTENT = {
     "centerMoved": "In crisis {k} ({title}), the council's mood moved over to this policy: {policy}. That's when you said: “{argument}” {tail}",
     "centerHeld": "Since crisis {k} ({title}), the council's mood has been closest to this policy: {policy}. That's when you said: “{argument}” {tail}",
     "centerStart": "Since the game started, the council's mood has been closest to this policy: {policy}.",
-    "immediateHeading": "What happens now",
+    "immediateHeading": "What happens this turn",
     "offerAccepted": "You took the deal.",
     "offerDeclined": "You said no to the deal.",
     "reportHeading": "How your game went",
@@ -826,203 +823,7 @@ window.CONTENT = {
     "cardAskLabel": "What I’m asking for",
     "decisionHeading": "What the council decided"
   },
-  "communityTax": {
-    "rule": "After each meeting, every town rule or job whose line is above the council's mood is in place. A rule or job stops when the mood reaches its line moving toward capitalism. That rule or job starts again if the mood falls back below its line. At 95 or higher there are no town rules and no community tax.",
-    "strings": {
-      "rowPolicies": "What the council could pass",
-      "rowTown": "The town's jobs and rules",
-      "legendTown": "On the bottom row, the short line is the council's mood now. The town rules and jobs to its right, in the purple strip, are in place. When the mood moves toward capitalism and reaches a rule or job, that rule or job stops. If the mood falls back below it, the rule or job starts again. Only the jobs with a % add to your community tax.",
-      "taxHeading": "Taxes and fees",
-      "totalNow": "Town tax on what your farm earns this turn",
-      "totalSplit": "{town} community tax + {short} crisis tax",
-      "pays": "The town pays for {list}.",
-      "rate": "When you end a turn, the town takes {pct} of all the coins your farm earned that season. The rate goes down when the council’s mood reaches {line}.",
-      "paysNothing": "The town pays for nothing, so there is no community tax.",
-      "shortTaxNow": "{label}: {pct} of every harvest you sell for the next four seasons. Then it ends.",
-      "shortTaxEnded": "The {label} from crisis {n} ({title}) has ended.",
-      "feeNow": "{label}: {coins} coins each season for the next four seasons. Then it ends.",
-      "feeEnded": "The {label} from crisis {n} ({title}) has ended.",
-      "yearLine": "Year {year}",
-      "townHeading": "Your town",
-      "moved": "The council's mood moved toward communism. Here's what changed in the town.",
-      "added": "Now the town also pays for {service}, {why}.",
-      "rateNow": "When you end a turn, your town tax is {pct} of all the coins your farm earned that season.",
-      "same": "The town pays for the same jobs as before. Your community tax stays {pct}.",
-      "stillNone": "The town still pays for nothing, so there is still no community tax.",
-      "nothingShort": "nothing",
-      "feesTotal": "{coins} coins",
-      "chartHeading": "Town tax rate over the years",
-      "chartKey": "The lines show the town’s tax rate on all farm earnings at End Turn. The table below shows each crisis tax.",
-      "colShort": "Crisis tax or fee",
-      "colTown": "Town rules and jobs started (+) or stopped (−)",
-      "colRate": "Community tax",
-      "totTownRate": "Community tax at the end",
-      "totTownList": "What the town pays for at the end",
-      "totAverage": "Average town tax rate over the years you played",
-      "totHighest": "Highest town tax rate in one year",
-      "totFees": "Crisis fees paid",
-      "averageNote": "Each of the {years} years you played counts once in the average. What you pay at End Turn depends on how much your farm earned that season.",
-      "reportTownCell": "Community tax: {pct}",
-      "noTax": "no tax",
-      "rulesHeading": "The town's rules for your farm",
-      "rulesNone": "None.",
-      "rateGone": "There is no community tax now.",
-      "movedUp": "The council's mood moved toward capitalism. Here's what changed in the town.",
-      "sameRules": "The town's rules for your farm stay the same.",
-      "nothingChanged": "Nothing in the town changed.",
-      "nextLift": "Next to stop: {name}, when the council's mood reaches {line}. Now it sits at {mood}.",
-      "bareCount": "On your farm that is {bare} of your {plots} plots.",
-      "totTownRules": "The town's rules at the end",
-      "noneShort": "none",
-      "stillByCrisis": "But your farm still has to follow a rule from crisis {n} ({title}) that asks for something like this. That rule is in the list of rules from past crises.",
-      "nextRule": "Next town rule to stop: {name}, when the council's mood reaches {line}. Now it sits at {mood}.",
-      "alsoByCrisis": "A rule from crisis {n} ({title}) asks something like this too.",
-      "shortTaxNowTwo": "{label}: {pct} of the first {line} coins your harvests bring in over the next four seasons, and {pctOver} of every coin above {line}. Then it ends.",
-      "totalNowTwo": "Share of your harvest sales you pay now: {low} of the first {line} coins your harvests bring in over these four seasons. On every coin above {line}, you pay {high}.",
-      "totalSplitTwo": "{town} community tax + {short} or {shortOver} crisis tax",
-      "threeFarmsHeading": "What the {label} takes from three farms",
-      "threeFarmsFirst": "Over the four seasons, a farm that gets {coins} coins for its harvests pays {tax} coins. That is {share}.",
-      "threeFarmsNext": "A farm that gets {coins} coins pays {tax} coins. That is {share}.",
-      "about": "about {pct}",
-      "reportTwoCell": "{label} {pct}, then {pctOver} above {line} coins",
-      "waterTaxRate": "Well owners pay {amount} for every {units} units of water they sell.",
-      "waterTaxNow": "{rate} The water tax is due at End Turn for {seasons} seasons.",
-      "blightReliefNow": "For {seasons} seasons, a healthy farm pays {pct} of that turn’s crop profit at End Turn. If your crops earned no profit, you pay 0. If blight hit your crop, you pay 0 and get one check of up to {check} coins to help cover what you lost.",
-      "blightReliefEnded": "The blight fund from meeting {n} has ended. For {seasons} seasons, a healthy farm paid {pct} of each turn’s crop profit. A farm hit by blight got one check of up to {check} coins to help cover what it lost.",
-      "cornFundNow": "When you end this fall turn, you pay {pct} of your corn profit. If you have no corn profit, you pay 0. The fund gives every farm a check for {check}.",
-      "cornFundEnded": "The corn fund from meeting {n} has ended. Each farm got the same check.",
-      "waterBuyerRate": "If you buy water and sell none that season, the fund pays {amount} for every {units} units you buy.",
-      "waterBuyerLowRate": "If you buy water, sell none that season, and took in less than {limit} coins from crops in the last {seasons} seasons, the fund pays {amount} for every {units} units you buy."
-    },
-    "lines": [
-      {
-        "key": "landBook",
-        "line": 95,
-        "rule": true,
-        "short": "Land book",
-        "tag": "Land book",
-        "ruleNew": "Now the town keeps a land book that shows who owns what. That way, no one can say your land or barn is theirs. The town writes each new building or upgrade in the book first, so each one takes one more season to finish. Trees and wells don't have to wait.",
-        "ruleNow": "Land book: the town writes down who owns what. New buildings and upgrades go in the book first, so each one takes one more season to finish. Trees and wells don't have to wait.",
-        "ruleOff": "The town's land book rule has stopped. The town no longer makes new buildings and upgrades wait a season.",
-        "effects": [
-          {
-            "type": "buildDelay",
-            "seasons": 1,
-            "exempt": [
-              "tree",
-              "well"
-            ]
-          }
-        ],
-        "alsoText": "A rule from crisis {n} ({title}) makes buildings wait a season too. The two rules share one wait, so buildings still wait only one season."
-      },
-      {
-        "key": "rotation",
-        "line": 88,
-        "rule": true,
-        "short": "Crop rotation",
-        "tag": "Crop rotation",
-        "ruleNew": "Now every farm must rotate its crops. That means you can't plant the same crop on one plot twice in a row. This keeps crop disease from building up and spreading to the next farm.",
-        "ruleNow": "Crop rotation: you can't plant the same crop on one plot twice in a row, so crop disease can't build up.",
-        "ruleOff": "The town's crop rotation rule has stopped. The town no longer asks you to change crops on a plot.",
-        "effects": [
-          {
-            "type": "cropRotation"
-          }
-        ],
-        "alsoText": "A rule from crisis {n} ({title}) asks for crop rotation too. Both rules ask for the same thing, so when you rotate your crops, you follow both."
-      },
-      {
-        "key": "fire",
-        "line": 80,
-        "rule": true,
-        "short": "Fire rules",
-        "tag": "Fire rules",
-        "ruleNew": "Now every farm must follow the town's fire rules. For every 8 plots you have, you must leave 1 plot empty as a firebreak. That way, a fire on one farm can't spread to the next.",
-        "ruleNow": "Fire rules: a firebreak keeps a fire from spreading to the next farm. So for every 8 plots you have, you leave 1 plot empty as a firebreak.",
-        "ruleOff": "The town's fire rules have stopped. The town no longer asks you to keep plots empty.",
-        "bareEvery": 8,
-        "effects": [
-          {
-            "type": "fallow",
-            "share": 0.125
-          }
-        ],
-        "alsoText": "A rule from crisis {n} ({title}) keeps plots empty too. Those empty plots count as your firebreaks, so you don't need to leave more plots empty."
-      },
-      {
-        "key": "permits",
-        "line": 70,
-        "rule": true,
-        "short": "Planting permits",
-        "tag": "Permits",
-        "ruleNew": "Now you must get a free planting permit at the council office a season before you plant. That way, the town can plan how much food the valley grows. If you don't have a permit, you can't plant that season.",
-        "ruleNow": "Planting permits: get a free permit at the council office a season before you plant. This lets the town plan how much food the valley grows.",
-        "ruleOff": "The town's planting permit rule has stopped. The town no longer asks you to get a permit before you plant.",
-        "effects": [
-          {
-            "type": "permitDelay"
-          }
-        ],
-        "alsoText": "A rule from crisis {n} ({title}) asks for a permit too. One permit covers both rules."
-      },
-      {
-        "key": "brigade",
-        "line": 55,
-        "tag": "Fire brigade, school",
-        "short": "Fire brigade and school",
-        "service": "a fire brigade and a school",
-        "why": "so fires are put out fast and every child can learn to read",
-        "pct": 15,
-        "listNames": [
-          "a fire brigade",
-          "a school"
-        ],
-        "offText": "The town no longer pays for a fire brigade and a school. Families pay a fire company or a teacher themselves, if they choose."
-      },
-      {
-        "key": "help",
-        "line": 40,
-        "tag": "Family help",
-        "short": "Help for families who earn too little",
-        "service": "help for families who earn too little",
-        "why": "because they need it",
-        "pct": 10,
-        "offText": "The town no longer pays for help for families who earn too little. Neighbors and charities can still help, if they choose."
-      },
-      {
-        "key": "doctor",
-        "line": 25,
-        "tag": "Doctors",
-        "short": "A doctor for every family",
-        "service": "a doctor for every family",
-        "why": "because they need it",
-        "pct": 15,
-        "offText": "The town no longer pays for a doctor for every family. Families pay a doctor themselves."
-      },
-      {
-        "key": "food",
-        "line": 10,
-        "tag": "Food, housing",
-        "short": "Food and housing by need",
-        "service": "food and housing for all families",
-        "why": "because they need it",
-        "pct": 20,
-        "offText": "The town no longer hands out food and housing by need. Families buy their own."
-      }
-    ],
-    "freedom": {
-      "short": "Complete freedom",
-      "text": "Complete freedom: the town makes no rules for your farm and takes no community tax. A sheriff and a judge keep the peace and settle who owns what. Only the people who go to court pay for them. Families pay a fire company or a teacher themselves, if they choose."
-    },
-    "exampleFarms": [
-      500,
-      6000,
-      40000
-    ]
-  },
   "draftStrings": {
-    "rightsShort": "You stood up for your rights. That moved the council's mood toward capitalism, but not far enough for the council to pass what you asked for.",
     "nextCrisis": "Next crisis",
     "stopGame": "Stop and see how my game went",
     "standingFrom": "From crisis {n} ({title})",
@@ -1059,19 +860,29 @@ window.CONTENT = {
     "blightSeedOne": "That buys seed for 1 plot.",
     "blightSeedSome": "That buys seed for {plots} plots.",
     "blightSeedAll": "You can plant all {plots} plots and have {left} left for bills.",
-    "wholeCoinNote": "At End Turn, add up the earnings each tax covers. Round its bill down to whole coins once for that turn."
+    "wholeCoinNote": "At End Turn, add up the earnings each tax covers. Round its bill down to whole coins once for that turn.",
+    "rowPolicies": "What the council could pass",
+    "taxHeading": "Crisis taxes and help",
+    "yearLine": "Year {year} · Start of the turn",
+    "shortTaxEnded": "The {label} from crisis {n} ({title}) has ended.",
+    "colShort": "Crisis tax or help",
+    "waterTaxRate": "Well owners pay {amount} for every {units} units of water they sell.",
+    "waterTaxNow": "{rate} The water tax is due at End Turn for {seasons} seasons.",
+    "waterBuyerRate": "If you buy water and sell none that season, the fund pays {amount} for every {units} units you buy.",
+    "waterBuyerLowRate": "If you buy water, sell none that season, and took in less than {limit} coins from crops in the last {seasons} seasons, the fund pays {amount} for every {units} units you buy.",
+    "blightReliefNow": "For {seasons} seasons, a healthy farm pays {pct} of that turn’s crop profit at End Turn. If your crops earned no profit, you pay 0. If blight hit your crop, you pay 0 and get one check of up to {check} coins to help cover what you lost.",
+    "blightReliefEnded": "The blight fund from meeting {n} has ended. For {seasons} seasons, a healthy farm paid {pct} of each turn’s crop profit. A farm hit by blight got one check of up to {check} coins to help cover what it lost.",
+    "cornFundNow": "When you end this fall turn, you pay {pct} of your corn profit. If you have no corn profit, you pay 0. The fund gives every farm a check for {check}.",
+    "cornFundEnded": "The corn fund from meeting {n} has ended. Each farm got the same check."
   },
   "turnCalculator": {
     "heading": "Test a turn",
-    "intro": "Try a season with your own numbers. Your council votes stay as you picked them.",
+    "intro": "The council voted on “{title}” at the start of sample turn 1. Count only what your farm earns during each turn.",
     "season": "Sample turn {n}",
     "context": "Council rule: {rule}.",
     "noTax": "This turn has no crisis tax.",
     "publicFarm": "The town owns this farm and gets its earnings. Your family has no farm tax bill.",
     "publicWells": "The town owns the wells, so you earn no coins from water sales.",
-    "townRate": "Town tax to try",
-    "current": "Current town · {rate}",
-    "example": "Example town · {rate}",
     "crops": "Crop sales (coins)",
     "otherCrops": "Sales of crops besides corn (coins)",
     "corn": "Corn sales (coins)",
@@ -1091,7 +902,6 @@ window.CONTENT = {
     "restart": "Try again",
     "receipt": "Turn {n} receipt",
     "totalEarned": "Total farm earnings",
-    "townTax": "Town tax · {rate}",
     "droughtTax": "Drought tax on water sales",
     "discount": "Water bill discount",
     "blightTax": "Blight tax on healthy crop profit",

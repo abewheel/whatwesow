@@ -2,17 +2,22 @@
 
 ## What the player chooses
 
-**Crisis and trigger.** A crisis is a problem the council meets to address. Three types recur in the draft simulator. They are drought, crop disease (blight), and too much of one crop (oversupply). The trigger is the opening situation that gives people a reason to speak. A drying creek threatens crops. Whether the council should tax water sales is still an open question.
+**Crisis and trigger.** A crisis is a problem the council meets to address at the start of a turn, before the player does any farm work. Three types recur in the draft simulator. They are drought, crop disease (blight), and too much of one crop (oversupply). The trigger is the opening situation that gives people a reason to speak. A drying creek threatens crops. Whether the council should tax water sales is still an open question.
 
-**Hand and argument.** The hand is the four cards offered at a meeting. Picking a card chooses what the player says to the council. Each card gives a reason and names the policy the speaker wants.
+**Hand and argument.** The hand is the four cards offered at a meeting. Picking a card chooses what the player says to the council. Each speaker gets two short sentences. The first gives the reason. The second asks for a specific policy. The result screen explains the bill, who qualifies, and what the council passed.
 
-**Moral and practical arguments.** A moral argument says what people owe each other or who has the right to decide. Rand argues that people own what they earn and can choose whether to help and how. Roosevelt asks what share of a common burden is fair. Marx argues that the valley should decide together how to meet people’s needs. Friedman makes the practical case. For example, a coin toward water can save a crop today.
+**Moral and practical arguments.** A moral argument says what matters and who has the right to decide. A practical argument explains what people are likely to do under a rule. Each crisis uses the same four character standards. The dialogue, tax rates and checks are written for the game.
+
+- **Friedman** starts from the belief that neighbors should help each other through hard times. He defends freedom by pointing out that a family is more likely to dig a well or plant another crop if it can keep enough of what it earns. On each card, name the work the smaller tax still makes worth doing. [Friedman on poverty relief](https://miltonfriedman.hoover.org/internal/media/dispatcher/214028/full#page=1) · [Friedman on tax rates and enterprise](https://www.independent.org/pdf/tir/tir_03_3_07_friedman.pdf#page=1)
+- **Warren** wants to help struggling families and objects to how far ahead other farms get. Envy is part of the game's reading of this character. Let players hear why the gap itself bothers her. The historical inspiration is Warren's public case that concentrated wealth brings power. [Warren on wealth and power](https://www.warren.senate.gov/newsroom/press-releases/icymi-in-speech-warren-sets-agenda-and-redlines-for-2025-tax-fight-urges-democrats-back-popular-biden-policy-to-tax-the-rich/)
+- **Marx** wants one plan for all the farms, even when his own family would choose differently. In a drought he argues for shared ownership of the wells. In a blight he wants the town to choose what everyone plants. When corn prices fall, he wants the town to own and run the farms together so families can grow what the town needs. [Marx on common ownership and need](https://www.marxists.org/archive/marx/works/1875/gotha/ch01.htm)
+- **Rand** starts from rational self-interest. A farmer has a right to build the life she wants and keep what she earns. If a neighbor matters to her, she can choose whether and how to help. [Rand on rational self-interest](https://courses.aynrand.org/works/the-objectivist-ethics/)
 
 ## How the council decides
 
 **Policy, position and spectrum.** A policy says what the council will actually do. A position is its place on that crisis’s spectrum. From greater council control to greater individual freedom, the seven displayed positions are **0, 17, 33, 50, 67, 83 and 100**. These numbers mark positions. The policy text gives any tax rate, price or number of baskets. Four arguments can lead to seven possible policies.
 
-**Council mood, shift and Overton window.** The mood is one shared point on the meter. A shift is a change in that point after an argument. The shaded area around it is the Overton window, the range of policies the council is willing to consider. Moving the window changes which policies are within reach across all crises. Crossing a town threshold can also change a town-wide rule or tax.
+**Council mood, shift and Overton window.** The mood is one shared point on the meter. A shift is a change in that point after an argument. The shaded area around it is the Overton window, the range of policies the council is willing to consider. A blight vote can bring a higher water tax within reach. That tax takes effect only if the council passes it at a drought meeting.
 
 **Proposal and enacted policy.** Under the normal simulator settings, read a choice in this order.
 
@@ -24,9 +29,9 @@
 
 ## What happens on the farm
 
-**Immediate, temporary and standing effects.** The result describes what happens now. During oversupply the price of corn falls immediately. A corn profit tax applies that fall, while a water tax can run for four seasons. A standing rule continues between meetings. By default, the next decision on that same crisis can keep, replace or end it.
+**Immediate, temporary and standing effects.** The crisis opens the season, and the policy the council passes applies to farm work that same turn. During oversupply the lower price and any new corn profit tax apply to that fall’s sales. A four-season water tax begins with water sold in the drought meeting’s season and lasts through the fourth End Turn. A standing rule continues between meetings. By default, the next decision on that same crisis can keep, replace or end it.
 
-**Community tax and End Turn.** The community tax is a share of all income the farm earns in a season, including harvest sales, water sales and market earnings. When you press End Turn, the game adds up the season's earnings and charges each tax once on the income covered by its rule. Each tax rounds down to whole coins for that season. At 5%, two 10-coin sales in one turn mean 1 coin of tax.
+**Crisis taxes and End Turn.** When you press End Turn, the simulator totals the sales or profit covered by each active crisis tax. It charges that tax once and rounds down to whole coins for the season. For example, a healthy farm with 20 coins of crop profit pays 1 coin under a 5% blight tax. In a season without an active crisis tax, the tax bill is zero.
 
 **Water tax and bill discount.** At End Turn, a seller pays tax on the water sold that season. If your farm buys water and sells none that season, the fund can pay part of your bill. Small eligible purchases count together toward the discount across the four seasons. At 83, only buyers with less than 100 coins in crop sales over the last four seasons qualify. At 67, any buyer who sells no water can get help.
 

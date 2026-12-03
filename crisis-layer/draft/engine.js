@@ -1,7 +1,7 @@
 // Simulator-only copy of ../engine.js, which the farm game loads and which stays unchanged. Three changes:
 // the council's mood stops at the ends of the meter, and meetings keep coming (the crisis order repeats)
 // until the player stops; and (2026-11-16) each argument pulls the council toward its own ask but never past
-// it, and a rights pick answers the other side, so long games no longer all slide to the 60% town tax; and
+// it, and a rights pick answers the other side; and
 // (2026-11-16) a crisis's newest decision replaces its earlier lasting rule, so crisis rules don't pile up. Copied on 2026-11-15; the main changes are marked "draft:", and a diff against
 // ../engine.js shows every change. If ../engine.js changes, copy it again and redo them. tests() is the draft's own
 // (2026-11-30), not the brief's: run it with `npm run test:draft` in crisis-layer/.
@@ -412,13 +412,6 @@
     return Math.floor(Math.max(0, total) * rate / per);
   }
 
-  // Each source is a separate subtotal of gross earnings from the completed turn.
-  const earnedSources = ['cropSales', 'fruitSales', 'animalProductSales', 'honeySales', 'waterSales', 'marketIncome', 'otherEarnings'];
-  function communityTaxForTurn(earnings, rate) {
-    const gross = earnedSources.reduce((sum, source) => sum + (earnings[source] ?? 0), 0);
-    return wholeCoinShare(gross, rate, 100);
-  }
-
   function waterFundForFarm(seasons, effects) {
     const taxRule = effects.find(e => e.type === 'waterSalesTax');
     const help = effects.find(e => e.type === 'waterHelp');
@@ -548,7 +541,7 @@
   const text = { fill, fmt, shown, amount, position, moved, immediate, label, answer, shift, resolution, attribution, offerResult, reveal };
 
   root.Engine = { replay, normalize, defaults, rungs, clamp, nearestRung, policyAt, cardsFor, parsePick, crisisById, cardById, ORDER_FOR,
-    hand, opposition, effectsFor, wholeCoinShare, communityTaxForTurn, waterFundForFarm, blightFundForFarm, cornFundForFarm, text };
+    hand, opposition, effectsFor, wholeCoinShare, waterFundForFarm, blightFundForFarm, cornFundForFarm, text };
   root.sim = { run, compare, tests };
   if (typeof module !== 'undefined' && module.exports) module.exports = { Engine: root.Engine, sim: root.sim };
 })(typeof window !== 'undefined' ? window : globalThis);
