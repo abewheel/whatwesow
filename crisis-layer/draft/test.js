@@ -45,33 +45,43 @@ for (const [pos, coinsPerBatch, sellerKeeps] of waterTaxes) {
     !(e.type === 'sealBuilding' && e.building === 'well')), 'Wells must stay private and open to trade at ' + pos);
 }
 
-const voucher = {
-  type: 'waterVoucher', coins: 1, seasons: 4, maxUnitsPerFarmPerSeason: 1,
-  lookbackSeasons: 4, salesBelow: 100, incomeSources: ['harvestSales'],
-  priority: 'lowestSalesFirst', funding: 'waterSalesTax', excludeWaterSellers: true
-};
 assert.deepEqual(passDroughtAt(90).effects, []);
 assert.equal(eightUnitPrice, 8);
-assert.equal(globalThis.CONTENT.waste.shareLost, 0.25);
-for (const [pos, expectedVouchers] of [[60, 3], [30, 6]]) {
+for (const [pos, coinsPerBatch, buyerPays] of [[60, 1, 7], [30, 1, 7], [0, 2, 6], [-30, 3, 5], [-60, 4, 4]]) {
   const { effects } = passDroughtAt(pos);
-  const aid = effects.filter(e => e.type !== 'waterSalesTax');
-  assert.deepEqual(aid, [voucher], 'The two voucher policies must use the same eligibility, priority and benefit');
-  const tax = effects.find(e => e.type === 'waterSalesTax');
-  const collected = 32 / tax.unitsPerBatch * tax.coinsPerBatch;
-  const fund = collected * (1 - globalThis.CONTENT.waste.shareLost);
-  assert.equal(Math.floor(fund / aid[0].coins), expectedVouchers, 'Vouchers funded by 32 units sold at ' + pos);
-  assert.equal(eightUnitPrice - aid[0].coins, 7, 'Eight-unit bill for a grower receiving a voucher');
+  const help = effects.find(e => e.type === 'waterHelp');
+  assert.deepEqual(help, {
+    type: 'waterHelp', coinsPerBatch, unitsPerBatch: 8, seasons: 4, excludeWaterSellers: true,
+    ...(pos === 60 ? { lookbackSeasons: 4, salesBelow: 100, incomeSources: ['harvestSales'] } : {})
+  });
+  for (const sales of [99, 100, 150]) {
+    const buyer = Engine.waterFundForFarm([{ unitsSold: 0, unitsBought: 8, cropSalesLastFourSeasons: sales }], effects);
+    const bill = pos === 60 && sales >= 100 ? eightUnitPrice : buyerPays;
+    assert.deepEqual(buyer, { tax: 0, discount: eightUnitPrice - bill }, 'Cash impact on buyer at ' + pos + ', crop sales ' + sales);
+  }
+  const seller = Engine.waterFundForFarm([{ unitsSold: 8, unitsBought: 8, cropSalesLastFourSeasons: 0 }], effects);
+  assert.deepEqual(seller, { tax: effects.find(e => e.type === 'waterSalesTax').coinsPerBatch, discount: 0 });
 }
 
-for (const [pos, coinsPerBatch, buyerPays] of [[0, 2, 6], [-30, 3, 5], [-60, 4, 4]]) {
-  const aid = passDroughtAt(pos).effects.filter(e => e.type !== 'waterSalesTax');
-  assert.deepEqual(aid, [{
-    type: 'waterHelp', coinsPerBatch, unitsPerBatch: 8, seasons: 4, excludeWaterSellers: true
-  }], 'Rebate for buyers who do not sell water at ' + pos);
-  const rebate = 8 / aid[0].unitsPerBatch * aid[0].coinsPerBatch;
-  assert.equal(eightUnitPrice - rebate, buyerPays, 'Eight-unit bill after rebate at ' + pos);
+const smallSales = passDroughtAt(60).effects;
+// One seller or buyer can make eight separate deals. Settle the change in the running total.
+let previouslyDue = 0;
+for (let units = 1; units <= 16; units++) {
+  const seller = Engine.waterFundForFarm([{ unitsSold: units, unitsBought: 0, cropSalesLastFourSeasons: 0 }], smallSales);
+  const buyer = Engine.waterFundForFarm([{ unitsSold: 0, unitsBought: units, cropSalesLastFourSeasons: 0 }], smallSales);
+  const expectedNewCoin = units % 8 === 0 ? 1 : 0;
+  assert.equal(seller.tax - previouslyDue, expectedNewCoin);
+  assert.equal(buyer.discount, seller.tax);
+  previouslyDue = seller.tax;
 }
+assert.deepEqual(Engine.waterFundForFarm([{ unitsSold: 8, unitsBought: 0, cropSalesLastFourSeasons: 0 }], []), { tax: 0, discount: 0 });
+// Count eligible purchases across seasons even if this farm also had a selling season and a richer season.
+assert.deepEqual(Engine.waterFundForFarm([
+  { unitsSold: 0, unitsBought: 4, cropSalesLastFourSeasons: 25 },
+  { unitsSold: 8, unitsBought: 8, cropSalesLastFourSeasons: 25 },
+  { unitsSold: 0, unitsBought: 8, cropSalesLastFourSeasons: 100 },
+  { unitsSold: 0, unitsBought: 4, cropSalesLastFourSeasons: 99 }
+], smallSales), { tax: 1, discount: 1 });
 
 const nationalized = passDroughtAt(-90);
 const transfers = nationalized.effects.filter(e => e.type === 'transferWellOwnership');
@@ -96,30 +106,40 @@ function passBlightAt(pos) {
 }
 
 const voluntary = passBlightAt(90);
-assert.deepEqual(voluntary.effects, [{ type: 'damages', on: 'spreadBlight', per: 'actualCropLoss', duration: 'standing' }]);
-assert.equal(voluntary.standing.length, 1);
+assert.deepEqual(voluntary.effects, []);
+assert.deepEqual(voluntary.standing, []);
 
 const example = blight.blightExample;
-assert.deepEqual(example, { healthyFarms: 4, hitFarms: 1, plotsPerFarm: 5, salePerPlot: 21, seedPerPlot: 9 });
+assert.deepEqual(example, { plotsPerFarm: 5, salePerPlot: 21, seedPerPlot: 9 });
 const lostHarvest = example.plotsPerFarm * example.salePerPlot;
 const replantCost = example.plotsPerFarm * example.seedPerPlot;
 assert.equal(lostHarvest, 105);
 assert.equal(replantCost, 45);
 const healthyProfit = lostHarvest - replantCost;
-// [position, share of healthy profits, payout to the affected farm, plots it can replant from the payout]
-for (const [pos, pct, payout, replanted] of [[60, 5, 9, 1], [30, 10, 18, 2], [0, 20, 36, 4], [-30, 30, 54, 5], [-60, 50, 90, 5]]) {
+// [position, profit tax rate, healthy player's tax, check to the hit player, plots that check can replant]
+for (const [pos, pct, tax, check, replanted] of [[60, 5, 3, 9, 1], [30, 10, 6, 18, 2], [0, 20, 12, 36, 4], [-30, 30, 18, 54, 5], [-60, 50, 30, 90, 5]]) {
   const { effects, standing } = passBlightAt(pos);
   assert.deepEqual(effects, [{
     type: 'blightReliefFund', pct, seasons: 4, payer: 'healthyFarms', base: 'positiveCropProfit',
-    recipients: 'blightHitFarms', distribution: 'byCropLoss', cap: 'actualCropLoss', label: 'Blight relief fund'
+    recipients: 'blightHitFarms', distribution: 'oncePerOutbreak', cap: 'actualCropLoss', checkCoins: check, label: 'Blight relief fund'
   }]);
   assert.deepEqual(standing, [], 'A temporary relief fund left a standing rule at ' + pos);
-  const collected = example.healthyFarms * healthyProfit * effects[0].pct / 100;
-  const available = collected * (1 - globalThis.CONTENT.waste.shareLost);
-  const reliefPerFarm = Math.min(lostHarvest, available / example.hitFarms);
-  assert.equal(reliefPerFarm, payout);
-  assert.equal(Math.min(example.plotsPerFarm, Math.floor(reliefPerFarm / example.seedPerPlot)), replanted);
+  const effect = effects[0];
+  assert.deepEqual(Engine.blightFundForFarm({ hit: false, profit: healthyProfit, lostValue: 0 }, effect), { tax, check: 0 });
+  for (const profit of [0, -3]) {
+    assert.deepEqual(Engine.blightFundForFarm({ hit: false, profit, lostValue: 0 }, effect), { tax: 0, check: 0 });
+  }
+  const hit = Engine.blightFundForFarm({ hit: true, profit: healthyProfit, lostValue: lostHarvest }, effect);
+  assert.deepEqual(hit, { tax: 0, check });
+  assert.equal(Math.min(example.plotsPerFarm, Math.floor(hit.check / example.seedPerPlot)), replanted);
+  assert.deepEqual(Engine.blightFundForFarm({ hit: true, profit: 0, lostValue: 7 }, effect), { tax: 0, check: 7 });
+  assert.deepEqual(Engine.blightFundForFarm({ hit: true, profit: 0, lostValue: 0 }, effect), { tax: 0, check: 0 });
 }
+
+// A 5% share reaches a whole coin at 20 coins of profit, even when the harvest came in small sales.
+assert.equal(Engine.wholeCoinShare(19, 5, 100), 0);
+assert.equal(Engine.wholeCoinShare(20, 5, 100), 1);
+assert.equal(Engine.wholeCoinShare(-5, 5, 100), 0);
 
 const seedBoard = passBlightAt(-90);
 assert.deepEqual(seedBoard.effects, [
@@ -174,9 +194,9 @@ for (const [pos, pct, tax, check] of [[60, 5, 4, 1], [30, 10, 8, 2], [0, 20, 16,
   assert.deepEqual(Engine.cornFundForFarm(0, effect), { tax: 0, check, balance: check });
 }
 
-// The check comes directly from the policy even when the player's own tax is only half a coin.
+// The fixed check is paid in full when the total tax for the fall is below one whole coin.
 const halfTax = Engine.policyAt(oversupply, -60).effects[0];
-assert.deepEqual(Engine.cornFundForFarm(1, halfTax), { tax: 0.5, check: 10, balance: 10.5 });
+assert.deepEqual(Engine.cornFundForFarm(1, halfTax), { tax: 0, check: 10, balance: 11 });
 
 const openWindow = { startCenter: 0, halfWidth: 180, order: CONTENT.params.proposalOrder };
 const takeoverPicks = ['D-SOC', 'B-SOC', 'O-SOC'];

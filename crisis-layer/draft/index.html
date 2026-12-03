@@ -134,7 +134,6 @@
   .taxline b { font-size: 1.15rem; }
   .town-box { border-left: 3px solid var(--town); padding-left: 12px; }
   .ended { color: var(--muted); }
-  .waste { font-size: 0.9rem; color: var(--muted); border-left: 3px solid var(--rule); padding-left: 12px; }
   .example { background: var(--card); border: 1px solid var(--rule); border-radius: 8px; padding: 10px 14px; margin: 0.8rem 0; }
   .example b { font-size: 0.8rem; color: var(--muted); }
   .example p { margin: 0.3rem 0 0; }
@@ -231,7 +230,7 @@
 <script id="ui">
 (function () {
   'use strict';
-  const C = window.CONTENT, E = window.Engine, S = C.strings, CT = C.communityTax, CS = CT.strings, WASTE = C.waste || {};
+  const C = window.CONTENT, E = window.Engine, S = C.strings, CT = C.communityTax, CS = CT.strings;
   // Meetings keep coming until the player stops; the crisis order repeats.
   const ORDER = C.params.runOrder, CYCLE = ORDER.length, DS = C.draftStrings || {};
   const crisisAt = n => E.crisisById[ORDER[n % CYCLE]];
@@ -386,6 +385,7 @@
   // In the alternate lasting-rule modes, a later corn vote can leave the collective in place.
   const keptCollective = rec => rec.farmOwner === 'town' && rec.crisisId === 'Overproduction' &&
     !E.effectsFor(rec).some(e => e.type === 'transferFarmOwnership');
+  const townAccount = rec => rec.farmOwner === 'town' && E.crisisById[rec.crisisId].townFarmResult;
 
   // Short taxes and fees the vote at this record added (none if an offer they depend on was refused).
   function crisisMoney(rec) {
@@ -393,16 +393,21 @@
     return {
       harvestTaxes: fx.filter(e => e.type === 'harvestTax'),
       waterTaxes: fx.filter(e => e.type === 'waterSalesTax'),
+      waterHelp: fx.find(e => e.type === 'waterHelp'),
       blightFunds: fx.filter(e => e.type === 'blightReliefFund'),
       cornFunds: fx.filter(e => e.type === 'cornProfitFund' && rec.farmOwner !== 'town'),
       fees: fx.filter(e => e.type === 'flatFee')
     };
   }
-  const waterRate = e => fill(CS.waterTaxRate, {
-    amount: e.coinsPerBatch + (e.coinsPerBatch === 1 ? ' coin' : ' coins'),
-    units: e.unitsPerBatch
-  });
-  const blightReliefLine = (tpl, e, n) => fill(tpl, { pct: pctText(e.pct), seasons: e.seasons, n });
+  function waterRate(tax, help) {
+    const seller = fill(CS.waterTaxRate, { amount: coinAmount(tax.coinsPerBatch), units: tax.unitsPerBatch });
+    if (!help) return seller;
+    return seller + ' ' + fill(help.salesBelow === undefined ? CS.waterBuyerRate : CS.waterBuyerLowRate, {
+      amount: coinAmount(help.coinsPerBatch), units: help.unitsPerBatch,
+      limit: help.salesBelow, seasons: help.lookbackSeasons
+    });
+  }
+  const blightReliefLine = (tpl, e, n) => fill(tpl, { pct: pctText(e.pct), seasons: e.seasons, check: e.checkCoins, n });
   const cornFundLine = (tpl, e, n) => fill(tpl, { pct: pctText(e.pct), check: coinAmount(e.checkCoins), n });
   // A step that pays for two jobs lists them one by one, and a list of three or more gets a comma before "and",
   // so "food and housing" never runs into the "and" before it.
@@ -514,6 +519,28 @@
     return text ? `<div class="example"><b>${t(CS.threeFarmsHeading, { label: e.label })}</b><p>${esc(text)}</p></div>` : '';
   }
 
+  function waterExample(crisis, effects) {
+    const units = effects.find(e => e.type === 'waterSalesTax').unitsPerBatch;
+    const help = effects.find(e => e.type === 'waterHelp');
+    const bill = units * crisis.waterMarket.deliveredPricePerUnit;
+    const seller = E.waterFundForFarm([{ unitsSold: units, unitsBought: 0 }], effects);
+    const buyer = E.waterFundForFarm([{ unitsSold: 0, unitsBought: units, cropSalesLastFourSeasons: 0 }], effects);
+    return [fill(DS.waterExampleSeller, { units, tax: coinAmount(seller.tax), keep: coinAmount(bill - seller.tax) }),
+      fill(help.salesBelow === undefined ? DS.waterExampleBuyer : DS.waterExampleBuyerLow,
+        { units, help: coinAmount(buyer.discount), pay: coinAmount(bill - buyer.discount), bill: coinAmount(bill) })];
+  }
+
+  function blightExample({ plotsPerFarm: plots, salePerPlot, seedPerPlot }, effect) {
+    const harvest = plots * salePerPlot, profit = harvest - plots * seedPerPlot;
+    const { tax } = E.blightFundForFarm({ hit: false, profit }, effect);
+    const { check } = E.blightFundForFarm({ hit: true, lostValue: harvest }, effect);
+    const replanted = Math.min(plots, Math.floor(check / seedPerPlot));
+    const seed = replanted === plots ? fill(DS.blightSeedAll, { plots, left: coinAmount(check - plots * seedPerPlot) })
+      : fill(replanted === 1 ? DS.blightSeedOne : DS.blightSeedSome, { plots: replanted });
+    return [fill(DS.blightHealthy, { tax: coinAmount(tax), profit: coinAmount(profit), keep: coinAmount(profit - tax) }),
+      fill(DS.blightHit, { plots, check: coinAmount(check) }) + ' ' + seed];
+  }
+
   function cornFundExample({ profit, short }, effect) {
     const balanceText = n => {
       if (n === 0) return DS.cornEven;
@@ -545,20 +572,25 @@
     const rec = st.ledger[n - 1];
     if (rec) {
       const money = crisisMoney(rec);
+      const ownerNote = townAccount(rec);
       money.harvestTaxes.forEach(e => {
         if (justVoted) { short += e.pct; shortOver += overOf(e); if (twoRate(e)) { line = e.overCoins; boxes.push(threeFarms(e)); } }
         lines.push(!justVoted ? `<span class="ended">${t(CS.shortTaxEnded, { label: e.label, n: rec.n, title: rec.crisisTitle })}</span>`
           : twoRate(e) ? t(CS.shortTaxNowTwo, { label: e.label, pct: pctText(e.pct), pctOver: pctText(e.pctOver), line: coinsText(e.overCoins) })
           : t(CS.shortTaxNow, { label: e.label, pct: pctText(e.pct) }));
       });
-      money.waterTaxes.forEach(e => {
-        lines.push(justVoted ? t(CS.waterTaxNow, { seasons: e.seasons, rate: waterRate(e) })
-          : `<span class="ended">${t(CS.shortTaxEnded, { label: e.label.toLowerCase(), n: rec.n, title: rec.crisisTitle })}</span>`);
-      });
-      money.blightFunds.forEach(e => {
-        lines.push(justVoted ? esc(blightReliefLine(CS.blightReliefNow, e))
-          : `<span class="ended">${esc(blightReliefLine(CS.blightReliefEnded, e, rec.n))}</span>`);
-      });
+      if (ownerNote) {
+        lines.push(esc(ownerNote));
+      } else {
+        money.waterTaxes.forEach(e => {
+          lines.push(justVoted ? t(CS.waterTaxNow, { seasons: e.seasons, rate: waterRate(e, money.waterHelp) })
+            : `<span class="ended">${t(CS.shortTaxEnded, { label: e.label.toLowerCase(), n: rec.n, title: rec.crisisTitle })}</span>`);
+        });
+        money.blightFunds.forEach(e => {
+          lines.push(justVoted ? esc(blightReliefLine(CS.blightReliefNow, e))
+            : `<span class="ended">${esc(blightReliefLine(CS.blightReliefEnded, e, rec.n))}</span>`);
+        });
+      }
       money.cornFunds.forEach(e => {
         lines.push(justVoted ? esc(cornFundLine(CS.cornFundNow, e))
           : `<span class="ended">${esc(cornFundLine(CS.cornFundEnded, e, rec.n))}</span>`);
@@ -581,8 +613,6 @@
     h += '<div class="town-box">' + townTaxLines(town).map(l => `<p>${esc(l)}</p>`).join('') + '</div>';
     if (lines.length) h += '<ul>' + lines.map(l => `<li>${l}</li>`).join('') + '</ul>';
     h += boxes.join('');
-    // Government waste: said once, when a crisis tax or fee starts. It doesn't cover the community tax.
-    if (justVoted && lines.length && WASTE.line && rec.crisisId !== 'Overproduction') h += `<p class="waste">${esc(WASTE.line)}</p>`;
 
     h += `<h4>${t(CS.rulesHeading)}</h4><div class="town-box">` + townRuleLines(town, st).map((l, i, a) =>
       `<p${town.rules.length && i === a.length - 1 ? ' class="muted"' : ''}>${esc(l)}</p>`).join('') + '</div>';
@@ -663,16 +693,23 @@
     if (r.attribution) h += `<p class="line attribution">${esc(r.attribution)}</p>`;
 
     const crisis = E.crisisById[rec.crisisId], passed = E.policyAt(crisis, rec.enactedPos);
-    const townResult = st.farmOwner === 'town' && crisis.townFarmResult;
+    const townResult = townAccount(rec);
     h += `<h3>${esc(r.immediateHeading)}</h3>`;
     if (townResult) {
       h += `<p>${t(townResult)}</p><h4 id="owner-rule-label">${t(DS.ruleForOwner)}</h4><blockquote class="owner-rule" aria-labelledby="owner-rule-label">`;
     }
     const collective = keptCollective(rec);
     h += `<p>${esc(collective ? DS.noFamilyCornFund : r.immediate)}</p>`;
-    if (passed.example) h += `<div class="example"><b>${t(passed.exampleHeading || WASTE.exampleHeading || '')}</b><p>${esc(passed.example)}</p></div>`;
+    const waterTax = r.effects.find(e => e.type === 'waterSalesTax');
+    const blight = r.effects.find(e => e.type === 'blightReliefFund');
+    let exampleLines = passed.example ? [passed.example] : [];
+    if (waterTax) exampleLines = waterExample(crisis, r.effects);
+    if (blight) exampleLines = blightExample(crisis.blightExample, blight);
+    if (exampleLines.length) h += `<div class="example"><b>${t(passed.exampleHeading)}</b>` +
+      exampleLines.map(line => `<p>${esc(line)}</p>`).join('') + '</div>';
     const cornFund = r.effects.find(e => e.type === 'cornProfitFund');
     if (cornFund && !collective) h += cornFundExample(crisis.cornFundExample, cornFund);
+    if ((waterTax || blight || cornFund) && !collective) h += `<p class="muted small">${t(DS.wholeCoinNote)}</p>`;
     if (townResult) h += '</blockquote>';
     if (debug) h += `<p class="meta">effects: ${esc(effectsText(r.effects))}</p>`;
     if (r.offer) {
@@ -772,10 +809,11 @@
 
   function shortCell(r) {
     if (keptCollective(r)) return DS.noFamilyCornFund;
+    if (townAccount(r)) return townAccount(r);
     const m = crisisMoney(r);
     const taxBit = e => (twoRate(e) ? fill(CS.reportTwoCell, { label: e.label, pct: pctText(e.pct), pctOver: pctText(e.pctOver), line: coinsText(e.overCoins) }) : e.label + ' ' + pctText(e.pct));
     const bits = m.harvestTaxes.map(taxBit).concat(
-      m.waterTaxes.map(waterRate),
+      m.waterTaxes.map(e => waterRate(e, m.waterHelp)),
       m.blightFunds.map(e => blightReliefLine(CS.blightReliefNow, e)),
       m.cornFunds.map(e => cornFundLine(CS.cornFundNow, e)),
       m.fees.map(e => e.label + ' ' + e.coins + ' coins a season')

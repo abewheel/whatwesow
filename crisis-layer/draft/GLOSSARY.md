@@ -26,12 +26,16 @@
 
 **Immediate, temporary and standing effects.** The result describes what happens now. During oversupply the price of corn falls immediately. A corn profit tax applies that fall, while a water tax can run for four seasons. A standing rule continues between meetings. By default, the next decision on that same crisis can keep, replace or end it.
 
+**Water tax and bill discount.** During a drought, a seller puts some of the money earned from water sales into a fund. If your farm buys water and sells none that season, the fund can pay part of your bill. At 83, only buyers with less than 100 coins in crop sales over the last four seasons qualify. At 67, any buyer who sells no water can get help.
+
+**Blight relief.** Crop disease can destroy the plants on a plot. The player keeps the land and its soil improvements. When the council creates a blight fund, a player whose crop stays healthy pays a share of crop profit over four seasons. A player whose crop gets sick pays zero and gets one check, up to the value of the lost crop.
+
 **Corn profit and equal checks.** Corn profit is the money left from corn sales after growing costs and bills. When the council creates a corn fund, farms with a profit pay the chosen share. A farm with a loss pays zero. Each policy sets a check in coins that is the same for every farm, including those that paid the tax. The player can pay more than the check in a good fall or use the check to cover bills in a hard fall.
 
 **Collectivization.** The town takes ownership of the farms and runs them together. At 17 in the oversupply crisis, families own their farms and pay half their corn profit. At 0 the town takes the farms and their harvests, pays the families nothing, gives out food by need, and keeps the proceeds from sales. A later oversupply decision that ends the takeover returns ownership to the families.
 
 ## A drought choice played two ways
 
-Start two games with the normal settings. At the first drought, choose Marx in both. He asks the council to take every well. The council moves toward his proposal and passes **Help every buyer pay for water** at 50. The wells stay privately owned. On eight units, the seller puts three coins into the fund. A buyer who sells no water pays six coins and the fund pays two.
+Start two games with the normal settings. At the first drought, choose Marx in both. He asks the council to take every well. The council moves toward his proposal and passes **Pay more of the bill** at 50. The wells stay privately owned. On eight units, the seller puts three coins into the fund. A buyer who sells no water pays six coins and the fund pays two.
 
 At blight, choose Rand in one game and Marx in the other. That meeting settles blight relief and shifts the shared mood. The first drought decision stays on the record. In both games, then choose Rand at oversupply and choose Rand again when drought returns. The first council now allows tax-free water sales. The second passes a tax of one coin per eight to help water buyers. The different blight arguments changed what a later council would accept. Each new water rule took effect at the drought meeting.

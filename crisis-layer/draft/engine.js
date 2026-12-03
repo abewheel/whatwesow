@@ -281,13 +281,13 @@
       let ok = true;
 
       // [settings on top of the page's, strategy, meetings, expected]
-      [[{}, 'OBJ', 5, 'rules 1 · passed 90,90,90,90,90 · mood 60,70,80,90,90'],
+      [[{}, 'OBJ', 5, 'rules 0 · passed 90,90,90,90,90 · mood 60,70,80,90,90'],
        [{}, 'LIB-M', 5, 'rules 0 · passed 60,60,60,60,60 · mood 60,60,60,60,60'],
        [{}, 'PRO-M', 5, 'rules 0 · passed 0,0,0,-30,-30 · mood 38,26,14,2,-10'],
        [{}, 'SOC', 5, 'rules 0 · passed 0,0,-30,-30,-60 · mood 35,20,5,-10,-25'],
        [{ halfWidth: 180 }, 'SOC', 5, 'rules 3 · passed -90,-90,-90,-90,-90 · mood 35,20,5,-10,-25'],
        // Meetings keep coming: the order repeats, and the mood stops at the ends of the meter.
-       [{}, 'OBJ', long, 'rules 1 · passed 90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90 · mood 60,70,80,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90'],
+       [{}, 'OBJ', long, 'rules 0 · passed 90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90 · mood 60,70,80,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90'],
        [{}, 'SOC', long, 'rules 3 · passed 0,0,-30,-30,-60,-60,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90 · mood 35,20,5,-10,-25,-40,-55,-70,-85,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90,-90'],
        [{}, 'swing', 16, 'rules 0 · passed 0,0,-30,-30,-60,-60,-90,-90,-30,-30,0,0,0,30,30,30 · mood 35,20,5,-10,-25,-40,-55,-70,-60,-50,-40,-30,-20,-10,0,10'],
        [{}, 'recovery', long, 'rules 0 · passed 0,0,-30,-30,-60,-60,-90,-90,-90,-90,-60,-30,-30,-30,0,0,0,30,30,30,60,60,60,90 · mood 35,20,5,-10,-25,-40,-55,-70,-85,-90,-80,-70,-60,-50,-40,-30,-20,-10,0,10,20,30,40,50'],
@@ -297,9 +297,9 @@
        [{ resolution: 'center', order: voteAfter }, 'PRO-M', 5, 'rules 0 · passed 30,30,0,0,0 · mood 38,26,14,2,-10'],
        // Ties: 15 is halfway between two steps and goes to the one nearer 0; 45 and 75 keep the step already passed.
        [{ resolution: 'center', order: voteAfter, startCenter: 5 }, 'OBJ', 5, 'rules 0 · passed 0,30,30,30,60 · mood 15,25,35,45,55'],
-       [{ oppositionShift: -5 }, 'OBJ', 5, 'rules 1 · passed 90,90,90,90,90 · mood 60,70,80,90,90'],
+       [{ oppositionShift: -5 }, 'OBJ', 5, 'rules 0 · passed 90,90,90,90,90 · mood 60,70,80,90,90'],
        [{ oppositionShift: -5 }, 'LIB-M', 5, 'rules 0 · passed 60,60,60,60,60 · mood 55,55,55,55,55'],
-       [{ oppositionShift: -5, answer: 'off' }, 'OBJ', 5, 'rules 1 · passed 90,90,90,90,90 · mood 55,60,65,70,75'],
+       [{ oppositionShift: -5, answer: 'off' }, 'OBJ', 5, 'rules 0 · passed 90,90,90,90,90 · mood 55,60,65,70,75'],
        [{ pull: 'off' }, 'LIB-M', 5, 'rules 0 · passed 60,60,60,60,60 · mood 39,28,39,28,39'],
        [{ rules: 'strictest' }, 'swing', 16, 'rules 2 · passed 0,0,-30,-30,-60,-60,-90,-90,-30,-30,0,0,0,30,30,30 · mood 35,20,5,-10,-25,-40,-55,-70,-60,-50,-40,-30,-20,-10,0,10'],
        [{ rules: 'pile' }, 'swing', 16, 'rules 2 · passed 0,0,-30,-30,-60,-60,-90,-90,-30,-30,0,0,0,30,30,30 · mood 35,20,5,-10,-25,-40,-55,-70,-60,-50,-40,-30,-20,-10,0,10']
@@ -407,8 +407,35 @@
     return (policy.effects || []).filter(e => !e.onAccept || record.accepted === true);
   }
 
+  // Apply the rate to the player's totals for the policy before settling whole coins.
+  function wholeCoinShare(total, rate, per) {
+    return Math.floor(Math.max(0, total) * rate / per);
+  }
+
+  function waterFundForFarm(seasons, effects) {
+    const taxRule = effects.find(e => e.type === 'waterSalesTax');
+    const help = effects.find(e => e.type === 'waterHelp');
+    let sold = 0, eligibleBought = 0;
+    for (const season of seasons) {
+      sold += season.unitsSold;
+      if (help && season.unitsSold === 0 &&
+          (help.salesBelow === undefined || season.cropSalesLastFourSeasons < help.salesBelow)) {
+        eligibleBought += season.unitsBought;
+      }
+    }
+    return {
+      tax: taxRule ? wholeCoinShare(sold, taxRule.coinsPerBatch, taxRule.unitsPerBatch) : 0,
+      discount: help ? wholeCoinShare(eligibleBought, help.coinsPerBatch, help.unitsPerBatch) : 0
+    };
+  }
+
+  function blightFundForFarm({ hit, profit, lostValue }, effect) {
+    if (hit) return { tax: 0, check: Math.min(effect.checkCoins, Math.max(0, lostValue)) };
+    return { tax: wholeCoinShare(profit, effect.pct, 100), check: 0 };
+  }
+
   function cornFundForFarm(profit, effect) {
-    const tax = Math.max(0, profit) * effect.pct / 100;
+    const tax = wholeCoinShare(profit, effect.pct, 100);
     const check = effect.checkCoins;
     return { tax, check, balance: profit - tax + check };
   }
@@ -513,7 +540,7 @@
   const text = { fill, fmt, shown, amount, position, moved, immediate, label, answer, shift, resolution, attribution, offerResult, reveal };
 
   root.Engine = { replay, normalize, defaults, rungs, clamp, nearestRung, policyAt, cardsFor, parsePick, crisisById, cardById, ORDER_FOR,
-    hand, opposition, effectsFor, cornFundForFarm, text };
+    hand, opposition, effectsFor, wholeCoinShare, waterFundForFarm, blightFundForFarm, cornFundForFarm, text };
   root.sim = { run, compare, tests };
   if (typeof module !== 'undefined' && module.exports) module.exports = { Engine: root.Engine, sim: root.sim };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -20,45 +20,55 @@ The draft has three crises. Its five meetings are drought, crop disease, too muc
 
 Carry the same council mood into every meeting. Moving toward statism in a blight debate shifts the range of policies the council will accept in all three crises. Movement toward freedom works the same way. For example, a blight argument can put a stricter water tax within reach. Enact a water policy only when drought actually comes up for a vote. At the blight meeting, apply the enacted blight effects. Existing drought rules continue on their own terms, including their expiry dates. Save the shared mood through the existing picks and replay logic.
 
+### Whole coins in the player's wallet
+
+Each policy settles from the player's own farm records. The story can mention neighbors and a town fund. Payouts need no roster, fund balance, or cost for running the fund. Show the coins the player pays and receives.
+
+If the town already owns the player's farm, post water trades, relief payments and taxes to the town-run farm's account. The family has no personal charge or check for that farm.
+
+Keep the wallet in whole coins. Add up the integer base for the full policy before rounding. For a water sale or discount, multiply the counted units by the policy's coins per eight units and divide by eight. For a profit tax, multiply the positive profit by the policy's percentage and divide by 100. Round each total down. At each settlement, move only the difference between the whole coins due so far and the whole coins already paid for that charge or discount. Carry the fraction within the same policy, then drop any fraction left at the end. Record the settlement and the wallet change together so reloading cannot repeat a payment.
+
 ### Drought
 
 Use the [draft drought policies and water prices](draft/content.json) when porting the simulator to the farm. A well costs **180 coins** to dig. A player can build one in the first season with zero plots and zero harvests. Each finished well level supplies **30 units per season**. One unit waters one regular plot. A crop specifically marked as needing extra water needs two units per plot. Set that amount per crop when migrating.
 
-Reserve the water the farm uses, then sell up to the amount that neighbors want. Water costs **1 coin per unit, delivery included**. Credit the owner for units actually sold at season’s end. Charge the tax on water sold. Water used on the owner’s land and crops sold by that owner are outside its tax base. A water-only business can sell all 30 units, including outside a drought. At full demand and with no water tax or other costs, that brings in 30 coins per season and pays back the 180 coins in six seasons.
+Reserve water used on the player's plots and sell any spare units for which there is demand. Water costs **1 coin per unit, delivery included**. At season's end, credit 1 coin for each unit actually sold and charge the seller tax on those sales. Water used on the owner's land and crop sales are outside its tax base. A water-only business can sell all 30 units, including outside a drought. At full demand and with no water tax or other costs, that brings in 30 coins per season and pays back the 180 coins in six seasons.
 
-During a four-season water tax, use the seller’s total units sold and a buyer’s total units bought. Count small trades together across orders and seasons for the life of that policy. Track rates in eighths of a coin and settle cumulative whole coins so splitting an eight-unit order gives the same bill. Only farms that buy water and sell none that season may draw on the fund. Apply each payment to a water bill. The fund and the buyer together pay the seller the full price.
+During a four-season water tax, track the player's units sold and a separate total of units bought in seasons that qualify for the discount. Check at the close of each season. Selling any water that season makes all of that season's purchases ineligible. At 83, check the player's own crop sales in the four seasons before this buying season. Below 100 coins qualifies. Exactly 100 or more means the player pays the full bill. At 67, 50, 33 and 17, buyers who sold no water get the discount at any income.
 
-| Meter | Seller puts in per 8 units sold | Fund pays toward buyers’ bills |
+Apply the whole-coin rule separately to the seller's tax and to the buyer's credit. Count small orders together across seasons. An ineligible season adds zero eligible units and preserves the player's earlier credit toward the next coin. For example, at 67 a player who buys four units, sells water the next season, and buys four more in a later eligible season still earns 1 coin off the two eligible bills together. Apply the credit only to water bills. The seller receives the price of the water before paying the separate sales tax.
+
+| Meter | You sell 8 units | You buy 8 units and sell none |
 |---|---|---|
-| 100 | 0 coins | 0 coins. A buyer pays all 8 coins. |
-| 83 | 1 coin | One unit for each qualifying buyer the fund can cover, once per season. |
-| 67 | 2 coins | The same one-unit benefit with more money for qualifying buyers. |
-| 50 | 3 coins | 2 per 8 units bought. The buyer pays 6. |
-| 33 | 4 coins | 3 per 8 units bought. The buyer pays 5. |
-| 17 | 6 coins | 4 per 8 units bought. The buyer pays 4. |
-| 0 | Private sales end | The council takes existing wells without payment and owns new wells. It gives out water by need. |
-
-At 83 and 67, look at each buyer’s crop sales over the previous four seasons. Buyers with less than 100 coins in crop sales qualify. Serve the lowest earners first. For example, four sellers who each sell eight units bring in 4 coins of tax at 83 or 8 at 67. The draft uses one coin in four to run the fund, leaving 3 or 6 coins to buy one unit apiece for three or six families.
+| 100 | Pay 0 coins and keep 8. | Pay 8 coins. |
+| 83 | Pay 1 coin and keep 7. | Below 100 coins in crop sales, you pay 7 and the fund pays 1. Otherwise you pay 8. |
+| 67 | Pay 2 coins and keep 6. | Pay 7 coins. The fund pays 1. |
+| 50 | Pay 3 coins and keep 5. | Pay 6 coins. The fund pays 2. |
+| 33 | Pay 4 coins and keep 4. | Pay 5 coins. The fund pays 3. |
+| 17 | Pay 6 coins and keep 2. | Pay 4 coins. The fund pays 4. |
+| 0 | The council takes your well for 0 coins and ends private sales. | Your water ration is free and keeps about 2 of 5 thirsty crops alive. Those crops sell for half price. |
 
 When a later vote ends public ownership, return the wells to the owners of their sites, including wells built during the takeover. Resume private sales under the new policy.
 
 ### Crop disease
 
-For each outbreak, determine which farms lost crops **before the player chooses an argument**. The player can lose crops and receive aid, or stay healthy and pay into the fund when neighbors are hit. Tell the player what happened to their field and their neighbors. Save the affected farms and their crop losses with that outbreak so reloading or reopening the meeting preserves the result. Blight destroys the affected crop and leaves the land. Replant in the next normal planting season for that crop, with **zero extra seasons of waiting** at every position.
+Decide whether blight hits the player's crop **before the player chooses an argument**. Save this outcome and the sale value of the player's own lost crop with the outbreak. If it hits, remove the affected plants from their plots once. They yield zero harvest. The land and soil improvements stay, and the player can replant in the next normal planting season with **zero extra seasons of waiting**. If the player's crop stays healthy, the story can say that a neighbor lost crops.
 
-The five fund policies last four seasons. Tax a healthy farm's **positive crop profit** over that period. Subtract seed, water, and other costs attributable to the crops sold before calculating the tax. A healthy farm with no profit owes nothing. A farm hit by this outbreak receives aid from the fund and owes no contribution to it. Use the existing one-in-four collection cost. Divide available cash among hit farms in proportion to their crop losses, capped at the value each lost. Families can spend the money as they choose. Keep relief payments and contributions separate from taxes on gross harvest sales, and settle each payment once, including after a save and reload.
+For a healthy player, keep crop sales and growing costs over the whole four-season policy. At its close, subtract seed, water and the other costs of growing the crops sold. Tax only the positive profit at the policy's `pct`, rounding down once. If the player breaks even or loses money over those four seasons, the tax is zero. Charging at the close accounts for bills that arrive after the harvest.
 
-Check both player roles with five farms of five tomato plots each. Four healthy farms each sell 105 coins of tomatoes, spend 45 coins on seed and earn 60 coins of profit. The fifth loses a 105-coin harvest. Replanting all five plots costs 45 coins.
+If blight hit the player's crop, the player pays zero into that outbreak's fund. As soon as the fund passes, pay one check equal to the smaller of its `checkCoins` and the saved value of the lost crop. Save the payment with the outbreak so a reload or another harvest cannot issue a second check. The player chooses whether to buy seed or cover another bill. For example, a check of up to 90 coins pays just 21 coins if the player lost one tomato plot worth 21.
 
-| Meter | Healthy farm's profit tax | Each healthy farm pays | Cash to the one farm hit | Tomato plots it can replant from aid |
+Check the two possible outcomes using the same five tomato plots. Healthy tomatoes sell for 105 coins and cost 45 coins in seed, leaving 60 coins of profit. If blight kills the tomato plants on all five plots, the loss is 105 coins and all five plots are available for replanting in tomato season. Fresh seed costs 9 coins per plot, or 45 coins for all five.
+
+| Meter | Tax on crop profit | You pay if healthy | You receive if hit | Plots you can replant with the check |
 |---|---|---|---|---|
-| 100 | 0% | 0 | 0 compulsory aid | 0. Gifts are voluntary. A farm that caused a neighbor's loss owes damages. |
+| 100 | 0% | 0 | 0 | 0 from the town. Help from neighbors is voluntary. |
 | 83 | 5% | 3 | 9 | 1 |
 | 67 | 10% | 6 | 18 | 2 |
 | 50 | 20% | 12 | 36 | 4 |
 | 33 | 30% | 18 | 54 | All 5, with 9 coins left |
 | 17 | 50% | 30 | 90 | All 5, with 45 coins left |
-| 0 | The board takes produce | One fifth of the harvest, worth 21 coins | The board assigns food and seed by need | The board chooses the crop and how much seed to supply. |
+| 0 | The board takes produce | One fifth of the healthy harvest, worth 21 coins | 0 coins. The board assigns food and seed by need. | The board chooses the crop and how much seed to supply. |
 
 At 0, the board supplies the seed and controls planting. Preserve the harvest that actually grew and transfer one basket in five to the board. If a later blight vote ends this rule, restore farm choice and end the board's harvest share.
 
@@ -66,7 +76,7 @@ At 0, the board supplies the seed and controls planting. Preserve the harvest th
 
 Oversupply drops the price of corn by a quarter for one fall. In the example, a basket that sold for 4 coins sells for 3, while the rent stays the same. Families can sell their whole harvest at every private-ownership step.
 
-Settle the player's corn tax and check once at the close of that fall. Start with the player's fall corn sales and subtract the costs of growing the corn, including seed, water and its share of fixed bills such as rent. Calculate the tax on any profit left before the check arrives. A player who breaks even or loses money pays zero. Keep the corn tax separate from the community tax on gross sales.
+Settle the player's corn tax and check once at the close of that fall. Start with the player's fall corn sales and subtract the costs of growing the corn, including seed, water and its share of fixed bills such as rent. Apply the whole-coin rule to the tax on any profit left before the check arrives. A player who breaks even or loses money pays zero. Keep the corn tax separate from the community tax on gross sales.
 
 Each policy sets a tax rate and a fixed check in coins (`pct` and `checkCoins`). In the story, the town uses the corn tax to send the same check to every farm, including farms that paid in. The game only needs the player's corn profit and those two policy values. The check is independent of the number of neighbors, their harvests, and the cost of running the fund. Record settlement once so a reload preserves the same balance.
 

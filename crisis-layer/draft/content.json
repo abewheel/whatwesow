@@ -31,14 +31,14 @@
     {
       "id": "Drought",
       "title": "Drought",
-      "trigger": "The creek is drying up. Corn, tomatoes, and pumpkins that go dry sell for half price. Anyone can spend 180 coins to dig a well, even in the first season and even with no crops. A finished well gives 30 units of water each season. One unit waters one regular plot. A plant that needs extra water takes 2 units. Use what you need, then sell what your neighbors want for 1 coin per unit, delivery included. A family with two regular plots can buy water for 2 coins. The council must decide who pays when a family needs water.",
+      "trigger": "The creek is drying up. Corn, tomatoes, and pumpkins that go dry sell for half price. Anyone can dig a well for 180 coins, even in the first season with no crops. A well gives 30 units of water each season. One unit waters one regular plot. A thirsty crop needs 2 units. You can sell spare water for 1 coin per unit, delivery included. Should people who sell water help pay the bills of people who buy it?",
       "lobby": "Valley Water Users' Association",
       "lobbyAsk": -30,
       "policies": [
         {
           "pos": 90,
-          "name": "Buy and sell water freely",
-          "immediate": "You own the well you dug. You decide how much water to use and how much to sell. For 8 units, your neighbor pays 8 coins. You keep all 8. There is no water tax or water fund.",
+          "name": "Free trade",
+          "immediate": "You own the well you dug. You choose how much water to use and how much to sell. If you sell 8 units, you pay 0 coins in water tax and keep all 8 coins. If you buy 8 units, you pay all 8 coins.",
           "drag": "None",
           "modifier": "Private wells. Buyers pay 1 coin per unit. Sellers keep what buyers pay.",
           "effects": [],
@@ -48,10 +48,10 @@
         },
         {
           "pos": 60,
-          "name": "Put 1 coin in the fund to help a few buyers",
-          "immediate": "For four seasons, sellers put 1 coin in the water fund for every 8 units they sell. The seller keeps 7 coins. Small sales count together. A family can get help if it buys water, sells none, and took in less than 100 coins from crops in the last four seasons. The fund pays for one unit per family each season, starting with the families that earned the least.",
+          "name": "Help buyers who earned less",
+          "immediate": "This water tax lasts four seasons. You pay tax only on water you sell. To get help, you must buy water, sell none that season, and have sold less than 100 coins’ worth of crops in the last four seasons. Small sales and purchases count together.",
           "drag": "None",
-          "modifier": "Seller pays 1 coin per 8 units sold. Each buyer who gets help saves 1 coin per season.",
+          "modifier": "For every 8 units you sell, you pay 1 coin. For every 8 units you buy, the fund pays 1 coin if you sell no water that season and your crop sales were under 100 coins in the last four seasons.",
           "effects": [
             {
               "type": "waterSalesTax",
@@ -61,32 +61,29 @@
               "label": "Water sales tax"
             },
             {
-              "type": "waterVoucher",
-              "coins": 1,
+              "type": "waterHelp",
+              "coinsPerBatch": 1,
+              "unitsPerBatch": 8,
               "seasons": 4,
-              "maxUnitsPerFarmPerSeason": 1,
+              "excludeWaterSellers": true,
               "lookbackSeasons": 4,
               "salesBelow": 100,
               "incomeSources": [
                 "harvestSales"
-              ],
-              "priority": "lowestSalesFirst",
-              "funding": "waterSalesTax",
-              "excludeWaterSellers": true
+              ]
             }
           ],
           "tilesLost": 0,
           "offer": false,
           "offerTiles": 0,
-          "exampleHeading": "Who saves a coin?",
-          "example": "Four well owners each sell 8 units. That makes 32 units sold and 4 coins for the fund. It costs 1 coin to run the fund. The other 3 coins buy one unit each for three families. Each family saves 1 coin on its water bill."
+          "exampleHeading": "What 8 units of water cost you"
         },
         {
           "pos": 30,
-          "name": "Put 2 coins in the fund to help more buyers",
-          "immediate": "For four seasons, sellers put 2 coins in the water fund for every 8 units they sell. The seller keeps 6 coins. Small sales count together. A family can get help if it buys water, sells none, and took in less than 100 coins from crops in the last four seasons. The fund pays for one unit per family each season, starting with the families that earned the least.",
+          "name": "Help every buyer",
+          "immediate": "This water tax lasts four seasons. You pay tax only on water you sell. You can get help if you buy water and sell none that season, however much you earned from crops. Small sales and purchases count together.",
           "drag": "None",
-          "modifier": "Seller pays 2 coins per 8 units sold. Each buyer who gets help saves 1 coin per season.",
+          "modifier": "For every 8 units you sell, you pay 2 coins. For every 8 units you buy, the fund pays 1 coin if you sell no water that season.",
           "effects": [
             {
               "type": "waterSalesTax",
@@ -96,33 +93,24 @@
               "label": "Water sales tax"
             },
             {
-              "type": "waterVoucher",
-              "coins": 1,
+              "type": "waterHelp",
+              "coinsPerBatch": 1,
+              "unitsPerBatch": 8,
               "seasons": 4,
-              "maxUnitsPerFarmPerSeason": 1,
-              "lookbackSeasons": 4,
-              "salesBelow": 100,
-              "incomeSources": [
-                "harvestSales"
-              ],
-              "priority": "lowestSalesFirst",
-              "funding": "waterSalesTax",
               "excludeWaterSellers": true
             }
           ],
           "tilesLost": 0,
           "offer": false,
           "offerTiles": 0,
-          "exampleHeading": "Who saves a coin?",
-          "example": "Four well owners each sell 8 units. That makes 32 units sold and 8 coins for the fund. It costs 2 coins to run the fund. The other 6 coins buy one unit each for six families. Each family saves 1 coin on its water bill."
+          "exampleHeading": "What 8 units of water cost you"
         },
         {
           "pos": 0,
-          "name": "Help every buyer pay for water",
-          "immediate": "For four seasons, a well owner puts 3 coins in the water fund for every 8 units sold and keeps 5. If you buy water and sell none, the fund pays 2 coins of every 8 coins on your water bill. You pay 6. Buyers can get help at any income. Small sales and purchases count together.",
-          "example": "You buy water for 8 regular plots. The bill is 8 coins. You pay 6 and the fund pays 2. The well owner puts 3 coins into the fund and keeps 5.",
+          "name": "Pay more of the bill",
+          "immediate": "This water tax lasts four seasons. You pay tax only on water you sell. You can get help if you buy water and sell none that season, however much you earned from crops. Small sales and purchases count together.",
           "drag": "None",
-          "modifier": "Seller pays 3 coins per 8 units sold. On 8 units bought, the fund pays 2 coins and the buyer pays 6.",
+          "modifier": "For every 8 units you sell, you pay 3 coins. For every 8 units you buy, the fund pays 2 coins if you sell no water that season.",
           "effects": [
             {
               "type": "waterSalesTax",
@@ -142,14 +130,14 @@
           "tilesLost": 0,
           "offer": false,
           "offerTiles": 0,
-          "exampleHeading": "Who pays for 8 units of water?"
+          "exampleHeading": "What 8 units of water cost you"
         },
         {
           "pos": -30,
-          "name": "Pay more of each buyer’s bill",
-          "immediate": "For four seasons, a well owner puts 4 coins in the water fund for every 8 units sold and keeps 4. If you buy water and sell none, the fund pays 3 coins of every 8 coins on your water bill. You pay 5. Buyers can get help at any income. Small sales and purchases count together.",
+          "name": "Pay a bigger share",
+          "immediate": "This water tax lasts four seasons. You pay tax only on water you sell. You can get help if you buy water and sell none that season, however much you earned from crops. Small sales and purchases count together.",
           "drag": "None",
-          "modifier": "Seller pays 4 coins per 8 units sold. On 8 units bought, the fund pays 3 coins and the buyer pays 5.",
+          "modifier": "For every 8 units you sell, you pay 4 coins. For every 8 units you buy, the fund pays 3 coins if you sell no water that season.",
           "effects": [
             {
               "type": "waterSalesTax",
@@ -169,15 +157,14 @@
           "tilesLost": 0,
           "offer": false,
           "offerTiles": 0,
-          "exampleHeading": "Who pays for 8 units of water?",
-          "example": "A neighbor buys 4 units today and 4 later. That is 8 units in all. The neighbor pays 5 coins and the fund pays 3. The well owner puts 4 coins into the fund and keeps 4."
+          "exampleHeading": "What 8 units of water cost you"
         },
         {
           "pos": -60,
-          "name": "Pay half of each buyer’s bill",
-          "immediate": "For four seasons, a well owner puts 6 coins in the water fund for every 8 units sold and keeps 2. If you buy water and sell none, the fund pays 4 coins of every 8 coins on your water bill. You pay 4. Buyers can get help at any income. Small sales and purchases count together.",
+          "name": "Pay half the bill",
+          "immediate": "This water tax lasts four seasons. You pay tax only on water you sell. You can get help if you buy water and sell none that season, however much you earned from crops. Small sales and purchases count together.",
           "drag": "None",
-          "modifier": "Seller pays 6 coins per 8 units sold. On 8 units bought, the fund pays 4 coins and the buyer pays 4.",
+          "modifier": "For every 8 units you sell, you pay 6 coins. For every 8 units you buy, the fund pays 4 coins if you sell no water that season.",
           "effects": [
             {
               "type": "waterSalesTax",
@@ -197,13 +184,12 @@
           "tilesLost": 0,
           "offer": false,
           "offerTiles": 0,
-          "exampleHeading": "Who pays for 8 units of water?",
-          "example": "An 8-coin water bill is split in half. The buyer pays 4 coins and the fund pays 4. The well owner puts 6 coins into the fund and keeps 2."
+          "exampleHeading": "What 8 units of water cost you"
         },
         {
           "pos": -90,
-          "name": "The council takes the wells",
-          "immediate": "The council takes every well and pays the owner nothing. Even if you spent 180 coins to dig your well, you get 0 coins for it. New wells belong to the council too. No one can buy or sell well water. Your family pays nothing for the water the council gives you. The council sends water first to the farms it thinks need it most. Your share keeps about 2 out of 5 thirsty crops alive. Those crops still sell for half price this drought. The rest die.",
+          "name": "The town takes the wells",
+          "immediate": "The town takes your well and pays you 0 coins for it. It owns new wells too. You can no longer buy or sell well water. The council decides who gets water. You pay 0 coins for your share. It keeps about 2 out of 5 thirsty crops alive. Those crops sell for half price.",
           "drag": "The council owns all the wells, even new ones. It gives water to the farms it thinks need it most. Your share reaches about 2 out of 5 thirsty crops. You cannot buy more or sell any water.",
           "modifier": "The council takes existing and new wells without paying their owners. It ends private water sales and gives out water by need.",
           "effects": [
@@ -247,36 +233,29 @@
     {
       "id": "Blight",
       "title": "Crop disease",
-      "trigger": "A crop disease called blight has hit the valley. A farm that loses a crop keeps its land. It can plant again the next time that crop is in season. Picture five farms with five tomato plots each. Four have a healthy harvest. Each sells its tomatoes for 105 coins and spent 45 coins on seed. That leaves 60 coins of profit. The fifth farm loses all five plots of tomatoes. Fresh seed costs 9 coins per plot, so it needs 45 coins to plant all five again. You could be a healthy neighbor or the family that lost its crop. What should the council do?",
+      "trigger": "A crop disease called blight has hit the valley. Say you planted 5 tomato plots. If your tomatoes stay healthy, they sell for 105 coins. After 45 coins for seed, you have 60 coins of profit. If blight hits your tomatoes, the plants die. You earn 0 coins from them. You keep all 5 plots. You can plant tomatoes again the next time they are in season. New seed costs 9 coins per plot, or 45 coins for all five. What should the council do?",
       "lobby": "Seed Trade Association",
       "lobbyAsk": -30,
       "policies": [
         {
           "pos": 90,
-          "name": "Let neighbors choose whether and how to help",
-          "immediate": "If your crop stays healthy, you pay 0 coins in relief tax. You choose whether to help a neighbor and how. You could give seed or coins. If your crop dies, you get 0 coins from the council. You can buy fresh seed with savings or gifts. A farm that caused the damage still owes its neighbor for what it ruined.",
-          "drag": "If your farm spreads blight to a neighbor, you must pay for the crop your neighbor lost.",
-          "modifier": "No relief tax or fund payout. Neighbors can give freely. Farms pay for crop losses they cause.",
-          "effects": [
-            {
-              "type": "damages",
-              "on": "spreadBlight",
-              "per": "actualCropLoss",
-              "duration": "standing"
-            }
-          ],
+          "name": "Let families choose whether and how to help",
+          "immediate": "If your crop stays healthy, you pay 0 coins in relief tax. You choose whether to help a neighbor and how. If blight kills your crop, you get 0 coins from the town. You can use savings or gifts to buy seed.",
+          "drag": "None",
+          "modifier": "Families choose whether to give seed or coins. There is no blight tax or town check.",
+          "effects": [],
           "tilesLost": 0,
           "offer": false,
           "offerTiles": 0,
-          "exampleHeading": "Five tomato plots",
-          "example": "The fund pays for 0 plots. A gift of 9 coins buys seed for one plot. A family needs 45 coins to plant all five again."
+          "exampleHeading": "If these were your five tomato plots",
+          "example": "If your tomatoes stay healthy, you keep all 60 coins of profit. If blight kills them, a gift of 9 coins would buy seed for 1 plot. Seed for all 5 costs 45 coins."
         },
         {
           "pos": 60,
-          "name": "5% of profit for a small fund",
-          "immediate": "For four seasons, each healthy farm pays 5 coins out of every 100 coins of crop profit into the blight fund. Profit is what a farm has left after paying for seed, water, and the other costs of growing its crop. A farm with no profit pays nothing. A farm hit by blight can get cash to plant again or pay bills. If several farms lose crops, a farm that lost twice as much gets twice as much help, up to the value of the crop it lost.",
+          "name": "Start a small fund",
+          "immediate": "If your crop stays healthy, you pay 5 of every 100 coins of crop profit over the next four seasons. Profit is what you have left after paying for seed, water and other growing costs. If you have no profit, you pay 0. If blight hits your crop, you pay 0 and get one check for up to 9 coins. Your check can’t be bigger than the crop you lost was worth.",
           "drag": "None",
-          "modifier": "Healthy farms pay 5% of crop profit for four seasons. Farms hit by blight share the fund based on the crops they lost.",
+          "modifier": "A healthy farm pays 5% of its crop profit over four seasons. A farm hit by blight pays 0 and gets one check of up to 9 coins to help cover its own loss.",
           "effects": [
             {
               "type": "blightReliefFund",
@@ -285,23 +264,23 @@
               "payer": "healthyFarms",
               "base": "positiveCropProfit",
               "recipients": "blightHitFarms",
-              "distribution": "byCropLoss",
+              "distribution": "oncePerOutbreak",
               "cap": "actualCropLoss",
-              "label": "Blight relief fund"
+              "label": "Blight relief fund",
+              "checkCoins": 9
             }
           ],
           "tilesLost": 0,
           "offer": false,
           "offerTiles": 0,
-          "exampleHeading": "If these were your five tomato plots",
-          "example": "If your tomatoes stay healthy, you pay 3 coins from your 60 coins of profit and keep 57. The four healthy farms put in 12 coins together. It takes 3 coins to run the fund. If yours is the farm that lost its tomatoes, you get 9 coins. That buys seed for 1 of your 5 plots."
+          "exampleHeading": "If these were your five tomato plots"
         },
         {
           "pos": 30,
-          "name": "10% of profit to give more help",
-          "immediate": "For four seasons, each healthy farm pays 10 coins out of every 100 coins of crop profit into the blight fund. Profit is what a farm has left after paying for seed, water, and the other costs of growing its crop. A farm with no profit pays nothing. A farm hit by blight can get cash to plant again or pay bills. If several farms lose crops, a farm that lost twice as much gets twice as much help, up to the value of the crop it lost.",
+          "name": "Help plant two plots",
+          "immediate": "If your crop stays healthy, you pay 10 of every 100 coins of crop profit over the next four seasons. Profit is what you have left after paying for seed, water and other growing costs. If you have no profit, you pay 0. If blight hits your crop, you pay 0 and get one check for up to 18 coins. Your check can’t be bigger than the crop you lost was worth.",
           "drag": "None",
-          "modifier": "Healthy farms pay 10% of crop profit for four seasons. Farms hit by blight share the fund based on the crops they lost.",
+          "modifier": "A healthy farm pays 10% of its crop profit over four seasons. A farm hit by blight pays 0 and gets one check of up to 18 coins to help cover its own loss.",
           "effects": [
             {
               "type": "blightReliefFund",
@@ -310,23 +289,23 @@
               "payer": "healthyFarms",
               "base": "positiveCropProfit",
               "recipients": "blightHitFarms",
-              "distribution": "byCropLoss",
+              "distribution": "oncePerOutbreak",
               "cap": "actualCropLoss",
-              "label": "Blight relief fund"
+              "label": "Blight relief fund",
+              "checkCoins": 18
             }
           ],
           "tilesLost": 0,
           "offer": false,
           "offerTiles": 0,
-          "exampleHeading": "If these were your five tomato plots",
-          "example": "If your tomatoes stay healthy, you pay 6 coins from your 60 coins of profit and keep 54. The four healthy farms put in 24 coins together. It takes 6 coins to run the fund. If yours is the farm that lost its tomatoes, you get 18 coins. That buys seed for 2 of your 5 plots."
+          "exampleHeading": "If these were your five tomato plots"
         },
         {
           "pos": 0,
-          "name": "20% of profit to cover most of the seed bill",
-          "immediate": "For four seasons, each healthy farm pays 20 coins out of every 100 coins of crop profit into the blight fund. Profit is what a farm has left after paying for seed, water, and the other costs of growing its crop. A farm with no profit pays nothing. A farm hit by blight can get cash to plant again or pay bills. If several farms lose crops, a farm that lost twice as much gets twice as much help, up to the value of the crop it lost.",
+          "name": "Help plant four plots",
+          "immediate": "If your crop stays healthy, you pay 20 of every 100 coins of crop profit over the next four seasons. Profit is what you have left after paying for seed, water and other growing costs. If you have no profit, you pay 0. If blight hits your crop, you pay 0 and get one check for up to 36 coins. Your check can’t be bigger than the crop you lost was worth.",
           "drag": "None",
-          "modifier": "Healthy farms pay 20% of crop profit for four seasons. Farms hit by blight share the fund based on the crops they lost.",
+          "modifier": "A healthy farm pays 20% of its crop profit over four seasons. A farm hit by blight pays 0 and gets one check of up to 36 coins to help cover its own loss.",
           "effects": [
             {
               "type": "blightReliefFund",
@@ -335,23 +314,23 @@
               "payer": "healthyFarms",
               "base": "positiveCropProfit",
               "recipients": "blightHitFarms",
-              "distribution": "byCropLoss",
+              "distribution": "oncePerOutbreak",
               "cap": "actualCropLoss",
-              "label": "Blight relief fund"
+              "label": "Blight relief fund",
+              "checkCoins": 36
             }
           ],
           "tilesLost": 0,
           "offer": false,
           "offerTiles": 0,
-          "exampleHeading": "If these were your five tomato plots",
-          "example": "If your tomatoes stay healthy, you pay 12 coins from your 60 coins of profit and keep 48. The four healthy farms put in 48 coins together. It takes 12 coins to run the fund. If yours is the farm that lost its tomatoes, you get 36 coins. That buys seed for 4 of your 5 plots."
+          "exampleHeading": "If these were your five tomato plots"
         },
         {
           "pos": -30,
-          "name": "30% of profit to cover the whole seed bill",
-          "immediate": "For four seasons, each healthy farm pays 30 coins out of every 100 coins of crop profit into the blight fund. Profit is what a farm has left after paying for seed, water, and the other costs of growing its crop. A farm with no profit pays nothing. A farm hit by blight can get cash to plant again or pay bills. If several farms lose crops, a farm that lost twice as much gets twice as much help, up to the value of the crop it lost.",
+          "name": "Cover the whole seed bill",
+          "immediate": "If your crop stays healthy, you pay 30 of every 100 coins of crop profit over the next four seasons. Profit is what you have left after paying for seed, water and other growing costs. If you have no profit, you pay 0. If blight hits your crop, you pay 0 and get one check for up to 54 coins. Your check can’t be bigger than the crop you lost was worth.",
           "drag": "None",
-          "modifier": "Healthy farms pay 30% of crop profit for four seasons. Farms hit by blight share the fund based on the crops they lost.",
+          "modifier": "A healthy farm pays 30% of its crop profit over four seasons. A farm hit by blight pays 0 and gets one check of up to 54 coins to help cover its own loss.",
           "effects": [
             {
               "type": "blightReliefFund",
@@ -360,23 +339,23 @@
               "payer": "healthyFarms",
               "base": "positiveCropProfit",
               "recipients": "blightHitFarms",
-              "distribution": "byCropLoss",
+              "distribution": "oncePerOutbreak",
               "cap": "actualCropLoss",
-              "label": "Blight relief fund"
+              "label": "Blight relief fund",
+              "checkCoins": 54
             }
           ],
           "tilesLost": 0,
           "offer": false,
           "offerTiles": 0,
-          "exampleHeading": "If these were your five tomato plots",
-          "example": "If your tomatoes stay healthy, you pay 18 coins from your 60 coins of profit and keep 42. The four healthy farms put in 72 coins together. It takes 18 coins to run the fund. If yours is the farm that lost its tomatoes, you get 54 coins. You can plant all 5 plots and have 9 coins left."
+          "exampleHeading": "If these were your five tomato plots"
         },
         {
           "pos": -60,
-          "name": "Half the profit to help until harvest",
-          "immediate": "For four seasons, each healthy farm pays 50 coins out of every 100 coins of crop profit into the blight fund. Profit is what a farm has left after paying for seed, water, and the other costs of growing its crop. A farm with no profit pays nothing. A farm hit by blight can get cash to plant again or pay bills. If several farms lose crops, a farm that lost twice as much gets twice as much help, up to the value of the crop it lost.",
+          "name": "Take half the profit",
+          "immediate": "If your crop stays healthy, you pay half your crop profit over the next four seasons. Profit is what you have left after paying for seed, water and other growing costs. If you have no profit, you pay 0. If blight hits your crop, you pay 0 and get one check for up to 90 coins. Your check can’t be bigger than the crop you lost was worth.",
           "drag": "None",
-          "modifier": "Healthy farms pay 50% of crop profit for four seasons. Farms hit by blight share the fund based on the crops they lost.",
+          "modifier": "A healthy farm pays 50% of its crop profit over four seasons. A farm hit by blight pays 0 and gets one check of up to 90 coins to help cover its own loss.",
           "effects": [
             {
               "type": "blightReliefFund",
@@ -385,21 +364,21 @@
               "payer": "healthyFarms",
               "base": "positiveCropProfit",
               "recipients": "blightHitFarms",
-              "distribution": "byCropLoss",
+              "distribution": "oncePerOutbreak",
               "cap": "actualCropLoss",
-              "label": "Blight relief fund"
+              "label": "Blight relief fund",
+              "checkCoins": 90
             }
           ],
           "tilesLost": 0,
           "offer": false,
           "offerTiles": 0,
-          "exampleHeading": "If these were your five tomato plots",
-          "example": "If your tomatoes stay healthy, you pay 30 coins from your 60 coins of profit and keep 30. The four healthy farms put in 120 coins together. It takes 30 coins to run the fund. If yours is the farm that lost its tomatoes, you get 90 coins. You can plant all 5 plots and have 45 coins left for other bills."
+          "exampleHeading": "If these were your five tomato plots"
         },
         {
           "pos": -90,
-          "name": "The board runs planting",
-          "immediate": "The seed board supplies the seed and picks what each farm may plant. It takes 1 out of every 5 baskets grown and gives food to families it thinks need it most. A family hit by blight can plant in the crop’s next season if the board gives it that seed.",
+          "name": "The town runs planting",
+          "immediate": "The council gives you seed and picks what you can plant. It takes 1 out of every 5 baskets you grow and gives food to families that need it. If blight kills your crop, you get no cash check. The council decides what seed and food you get.",
           "drag": "The board supplies the seed, chooses the crop each season, and takes 1 in 5 baskets from each harvest to share by need.",
           "modifier": "The board controls seed and crop choice, collects one fifth of each harvest in food, and gives it out by need.",
           "effects": [
@@ -422,13 +401,11 @@
           "offer": false,
           "offerTiles": 0,
           "exampleHeading": "If these were your five tomato plots",
-          "example": "If your harvest is worth 105 coins, you give the board tomatoes worth 21 coins. If you lose your crop, the board decides what food and seed you get. If it gives you tomato seed for five plots, you can plant all five. If it chooses another crop, you can plant 0 tomato plots."
+          "example": "If your tomatoes sell for 105 coins, you give the council tomatoes worth 21 coins. If blight kills the tomatoes, you keep your plots. You can plant tomatoes in their next season if the council gives you tomato seed."
         }
       ],
       "replantDelaySeasons": 0,
       "blightExample": {
-        "healthyFarms": 4,
-        "hitFarms": 1,
         "plotsPerFarm": 5,
         "salePerPlot": 21,
         "seedPerPlot": 9
@@ -625,7 +602,7 @@
       "cardType": "Practical — markets, plus a floor",
       "explicitShift": -11,
       "conclusionPos": 60,
-      "argument": "A neighbor can water one regular plot for 1 coin. Digging a well costs 180. Let neighbors keep their wells and trade. For four seasons, have sellers put 1 of every 8 coins from water sales into a fund. That’s a 12.5% tax. The fund can buy one unit per season for a buyer who took in less than 100 coins from crops over the last four seasons. Help the buyers who earned the least first."
+      "argument": "A neighbor can water one regular plot for 1 coin. Digging a well costs 180. Let neighbors keep their wells and trade. For four seasons, have sellers put 1 of every 8 coins from water sales into a fund. If you buy water, sell none, and took in less than 100 coins from crops over the last four seasons, the fund pays 1 coin for every 8 units you buy. That leaves you more to spend on seed."
     },
     {
       "id": "D-PRO-M",
@@ -673,7 +650,7 @@
       "cardType": "Practical — markets, plus a floor",
       "explicitShift": -11,
       "conclusionPos": 60,
-      "argument": "It takes 9 coins to replant one tomato plot. A small fund can help a family buy seed in time for planting. Farmers can still choose what to grow. For four seasons, have healthy farms put 5 coins out of every 100 coins of crop profit into the fund. Share the money among the farms that lost crops."
+      "argument": "It takes 9 coins to replant one tomato plot. A small fund can help a family buy seed in time for planting. Farmers can still choose what to grow. For four seasons, have healthy farms put 5 coins out of every 100 coins of crop profit into the fund. Give a family that lost its crop one check for up to 9 coins."
     },
     {
       "id": "B-PRO-M",
@@ -913,10 +890,12 @@
       "rangeNote": "Where a crisis tax has two rates, the first number is for a farm that gets {line} coins or less for its harvests in the four seasons. The second number uses the higher rate on every coin. No farm pays quite that much, but a very big farm comes close.",
       "waterTaxRate": "Well owners pay {amount} for every {units} units of water they sell.",
       "waterTaxNow": "{rate} This lasts {seasons} seasons.",
-      "blightReliefNow": "For {seasons} seasons, farms the blight missed pay {pct} of their crop profits into the fund. A farm with no profit pays nothing. Farms that lost crops to blight share the money.",
-      "blightReliefEnded": "The blight fund from crisis {n} has ended. For {seasons} seasons, farms the blight missed paid {pct} of their crop profits to help farms that lost crops.",
+      "blightReliefNow": "If your crop stays healthy, you pay {pct} of your crop profit over {seasons} seasons. If you have no profit, you pay 0. If blight hits your crop, you pay 0 and get one check of up to {check} coins to help cover what you lost.",
+      "blightReliefEnded": "The blight fund from meeting {n} has ended. A healthy farm paid {pct} of its crop profit over {seasons} seasons. A farm hit by blight got one check of up to {check} coins to help cover what it lost.",
       "cornFundNow": "This fall, you pay {pct} of your corn profit. If you have no profit, you pay 0. The fund gives every farm a check for {check}.",
-      "cornFundEnded": "The corn fund from meeting {n} has ended. Each farm got the same check."
+      "cornFundEnded": "The corn fund from meeting {n} has ended. Each farm got the same check.",
+      "waterBuyerRate": "If you buy water and sell none that season, the fund pays {amount} for every {units} units you buy.",
+      "waterBuyerLowRate": "If you buy water, sell none that season, and took in less than {limit} coins from crops in the last {seasons} seasons, the fund pays {amount} for every {units} units you buy."
     },
     "lines": [
       {
@@ -1045,11 +1024,6 @@
       40000
     ]
   },
-  "waste": {
-    "shareLost": 0.25,
-    "line": "Of every 4 coins a crisis tax or fee collects, 1 coin is lost on the way. That coin is wasted on extra paperwork and mistakes, or taken by people who cheat. This happens both inside the council and outside it.",
-    "exampleHeading": "What that means for one crop"
-  },
   "draftStrings": {
     "rightsShort": "You stood up for your rights. That moved the council's mood toward capitalism, but not far enough for the council to pass what you asked for.",
     "nextCrisis": "Next crisis",
@@ -1079,6 +1053,15 @@
     "noFamilyCornFund": "The town still owns the farms and keeps the corn money. Your family pays 0 coins into the fund and gets 0 coins from it.",
     "cornExampleHeading": "What this could mean for your farm",
     "cornExampleProfit": "Say you have {profit} left after paying your bills. You pay {tax} in corn tax and get {check} back. You finish {balance}.",
-    "cornExampleLoss": "Say you are {short} short on your bills. You pay {tax} in corn tax and get a check for {check}. You finish {balance}."
+    "cornExampleLoss": "Say you are {short} short on your bills. You pay {tax} in corn tax and get a check for {check}. You finish {balance}.",
+    "waterExampleSeller": "If you sell {units} units, you pay {tax} into the fund and keep {keep}.",
+    "waterExampleBuyer": "If you buy {units} units and sell none, the fund pays {help} and you pay {pay}.",
+    "waterExampleBuyerLow": "If you buy {units} units and qualify, the fund pays {help} and you pay {pay}. If you don’t qualify, you pay all {bill}.",
+    "blightHealthy": "If your tomatoes stay healthy, you pay {tax} from your {profit} of profit and keep {keep}.",
+    "blightHit": "If blight kills the tomatoes on all {plots} plots, you get {check}.",
+    "blightSeedOne": "That buys seed for 1 plot.",
+    "blightSeedSome": "That buys seed for {plots} plots.",
+    "blightSeedAll": "You can plant all {plots} plots and have {left} left for bills.",
+    "wholeCoinNote": "Small amounts add up. Only whole coins change hands. When the rule ends, any part of a coin left over is dropped."
   }
 }
