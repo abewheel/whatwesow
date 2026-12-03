@@ -49,7 +49,7 @@
         {
           "pos": 60,
           "name": "Help buyers who earned less",
-          "immediate": "This water tax lasts four seasons. You pay tax only on water you sell. To get help, you must buy water, sell none that season, and have sold less than 100 coins’ worth of crops in the last four seasons. Small sales and purchases count together.",
+          "immediate": "This water tax lasts four seasons. At End Turn, add up all the water you sold that season to find your water tax. To get help, you must buy water, sell none that season, and have sold less than 100 coins’ worth of crops in the last four seasons. Small purchases in seasons when you qualify count toward your next coin off.",
           "drag": "None",
           "modifier": "For every 8 units you sell, you pay 1 coin. For every 8 units you buy, the fund pays 1 coin if you sell no water that season and your crop sales were under 100 coins in the last four seasons.",
           "effects": [
@@ -81,7 +81,7 @@
         {
           "pos": 30,
           "name": "Help every buyer",
-          "immediate": "This water tax lasts four seasons. You pay tax only on water you sell. You can get help if you buy water and sell none that season, however much you earned from crops. Small sales and purchases count together.",
+          "immediate": "This water tax lasts four seasons. At End Turn, add up all the water you sold that season to find your water tax. You can get help if you buy water and sell none that season, however much you earned from crops. Small purchases in seasons when you qualify count toward your next coin off.",
           "drag": "None",
           "modifier": "For every 8 units you sell, you pay 2 coins. For every 8 units you buy, the fund pays 1 coin if you sell no water that season.",
           "effects": [
@@ -108,7 +108,7 @@
         {
           "pos": 0,
           "name": "Pay more of the bill",
-          "immediate": "This water tax lasts four seasons. You pay tax only on water you sell. You can get help if you buy water and sell none that season, however much you earned from crops. Small sales and purchases count together.",
+          "immediate": "This water tax lasts four seasons. At End Turn, add up all the water you sold that season to find your water tax. You can get help if you buy water and sell none that season, however much you earned from crops. Small purchases in seasons when you qualify count toward your next coin off.",
           "drag": "None",
           "modifier": "For every 8 units you sell, you pay 3 coins. For every 8 units you buy, the fund pays 2 coins if you sell no water that season.",
           "effects": [
@@ -135,7 +135,7 @@
         {
           "pos": -30,
           "name": "Pay a bigger share",
-          "immediate": "This water tax lasts four seasons. You pay tax only on water you sell. You can get help if you buy water and sell none that season, however much you earned from crops. Small sales and purchases count together.",
+          "immediate": "This water tax lasts four seasons. At End Turn, add up all the water you sold that season to find your water tax. You can get help if you buy water and sell none that season, however much you earned from crops. Small purchases in seasons when you qualify count toward your next coin off.",
           "drag": "None",
           "modifier": "For every 8 units you sell, you pay 4 coins. For every 8 units you buy, the fund pays 3 coins if you sell no water that season.",
           "effects": [
@@ -162,7 +162,7 @@
         {
           "pos": -60,
           "name": "Pay half the bill",
-          "immediate": "This water tax lasts four seasons. You pay tax only on water you sell. You can get help if you buy water and sell none that season, however much you earned from crops. Small sales and purchases count together.",
+          "immediate": "This water tax lasts four seasons. At End Turn, add up all the water you sold that season to find your water tax. You can get help if you buy water and sell none that season, however much you earned from crops. Small purchases in seasons when you qualify count toward your next coin off.",
           "drag": "None",
           "modifier": "For every 8 units you sell, you pay 6 coins. For every 8 units you buy, the fund pays 4 coins if you sell no water that season.",
           "effects": [
@@ -253,9 +253,9 @@
         {
           "pos": 60,
           "name": "Start a small fund",
-          "immediate": "If your crop stays healthy, you pay 5 of every 100 coins of crop profit over the next four seasons. Profit is what you have left after paying for seed, water and other growing costs. If you have no profit, you pay 0. If blight hits your crop, you pay 0 and get one check for up to 9 coins. Your check can’t be bigger than the crop you lost was worth.",
+          "immediate": "If your crop stays healthy, you pay 5 of every 100 coins of this turn’s crop profit when you press End Turn. This rule lasts four seasons. Crop profit is what you earned from the crops you sold after paying their growing costs. If you have no crop profit, you pay 0. If blight hits your crop, you pay 0 and get one check for up to 9 coins. Your check can’t be bigger than the crop you lost was worth.",
           "drag": "None",
-          "modifier": "A healthy farm pays 5% of its crop profit over four seasons. A farm hit by blight pays 0 and gets one check of up to 9 coins to help cover its own loss.",
+          "modifier": "For four seasons, a healthy farm pays 5% of that turn’s crop profit at End Turn. A farm hit by blight pays 0 and gets one check of up to 9 coins to help cover its own loss.",
           "effects": [
             {
               "type": "blightReliefFund",
@@ -278,9 +278,9 @@
         {
           "pos": 30,
           "name": "Help plant two plots",
-          "immediate": "If your crop stays healthy, you pay 10 of every 100 coins of crop profit over the next four seasons. Profit is what you have left after paying for seed, water and other growing costs. If you have no profit, you pay 0. If blight hits your crop, you pay 0 and get one check for up to 18 coins. Your check can’t be bigger than the crop you lost was worth.",
+          "immediate": "If your crop stays healthy, you pay 10 of every 100 coins of this turn’s crop profit when you press End Turn. This rule lasts four seasons. Crop profit is what you earned from the crops you sold after paying their growing costs. If you have no crop profit, you pay 0. If blight hits your crop, you pay 0 and get one check for up to 18 coins. Your check can’t be bigger than the crop you lost was worth.",
           "drag": "None",
-          "modifier": "A healthy farm pays 10% of its crop profit over four seasons. A farm hit by blight pays 0 and gets one check of up to 18 coins to help cover its own loss.",
+          "modifier": "For four seasons, a healthy farm pays 10% of that turn’s crop profit at End Turn. A farm hit by blight pays 0 and gets one check of up to 18 coins to help cover its own loss.",
           "effects": [
             {
               "type": "blightReliefFund",
@@ -303,9 +303,9 @@
         {
           "pos": 0,
           "name": "Help plant four plots",
-          "immediate": "If your crop stays healthy, you pay 20 of every 100 coins of crop profit over the next four seasons. Profit is what you have left after paying for seed, water and other growing costs. If you have no profit, you pay 0. If blight hits your crop, you pay 0 and get one check for up to 36 coins. Your check can’t be bigger than the crop you lost was worth.",
+          "immediate": "If your crop stays healthy, you pay 20 of every 100 coins of this turn’s crop profit when you press End Turn. This rule lasts four seasons. Crop profit is what you earned from the crops you sold after paying their growing costs. If you have no crop profit, you pay 0. If blight hits your crop, you pay 0 and get one check for up to 36 coins. Your check can’t be bigger than the crop you lost was worth.",
           "drag": "None",
-          "modifier": "A healthy farm pays 20% of its crop profit over four seasons. A farm hit by blight pays 0 and gets one check of up to 36 coins to help cover its own loss.",
+          "modifier": "For four seasons, a healthy farm pays 20% of that turn’s crop profit at End Turn. A farm hit by blight pays 0 and gets one check of up to 36 coins to help cover its own loss.",
           "effects": [
             {
               "type": "blightReliefFund",
@@ -328,9 +328,9 @@
         {
           "pos": -30,
           "name": "Cover the whole seed bill",
-          "immediate": "If your crop stays healthy, you pay 30 of every 100 coins of crop profit over the next four seasons. Profit is what you have left after paying for seed, water and other growing costs. If you have no profit, you pay 0. If blight hits your crop, you pay 0 and get one check for up to 54 coins. Your check can’t be bigger than the crop you lost was worth.",
+          "immediate": "If your crop stays healthy, you pay 30 of every 100 coins of this turn’s crop profit when you press End Turn. This rule lasts four seasons. Crop profit is what you earned from the crops you sold after paying their growing costs. If you have no crop profit, you pay 0. If blight hits your crop, you pay 0 and get one check for up to 54 coins. Your check can’t be bigger than the crop you lost was worth.",
           "drag": "None",
-          "modifier": "A healthy farm pays 30% of its crop profit over four seasons. A farm hit by blight pays 0 and gets one check of up to 54 coins to help cover its own loss.",
+          "modifier": "For four seasons, a healthy farm pays 30% of that turn’s crop profit at End Turn. A farm hit by blight pays 0 and gets one check of up to 54 coins to help cover its own loss.",
           "effects": [
             {
               "type": "blightReliefFund",
@@ -353,9 +353,9 @@
         {
           "pos": -60,
           "name": "Take half the profit",
-          "immediate": "If your crop stays healthy, you pay half your crop profit over the next four seasons. Profit is what you have left after paying for seed, water and other growing costs. If you have no profit, you pay 0. If blight hits your crop, you pay 0 and get one check for up to 90 coins. Your check can’t be bigger than the crop you lost was worth.",
+          "immediate": "If your crop stays healthy, you pay half of this turn’s crop profit when you press End Turn. This rule lasts four seasons. Crop profit is what you earned from the crops you sold after paying their growing costs. If you have no crop profit, you pay 0. If blight hits your crop, you pay 0 and get one check for up to 90 coins. Your check can’t be bigger than the crop you lost was worth.",
           "drag": "None",
-          "modifier": "A healthy farm pays 50% of its crop profit over four seasons. A farm hit by blight pays 0 and gets one check of up to 90 coins to help cover its own loss.",
+          "modifier": "For four seasons, a healthy farm pays 50% of that turn’s crop profit at End Turn. A farm hit by blight pays 0 and gets one check of up to 90 coins to help cover its own loss.",
           "effects": [
             {
               "type": "blightReliefFund",
@@ -833,10 +833,10 @@
       "rowTown": "The town's jobs and rules",
       "legendTown": "On the bottom row, the short line is the council's mood now. The town rules and jobs to its right, in the purple strip, are in place. When the mood moves toward capitalism and reaches a rule or job, that rule or job stops. If the mood falls back below it, the rule or job starts again. Only the jobs with a % add to your community tax.",
       "taxHeading": "Taxes and fees",
-      "totalNow": "Share of your harvest sales you pay now",
+      "totalNow": "Town tax on what your farm earns this turn",
       "totalSplit": "{town} community tax + {short} crisis tax",
       "pays": "The town pays for {list}.",
-      "rate": "Community tax: {pct} of every harvest you sell. It goes down when the council's mood reaches {line}.",
+      "rate": "When you end a turn, the town takes {pct} of all the coins your farm earned that season. The rate goes down when the council’s mood reaches {line}.",
       "paysNothing": "The town pays for nothing, so there is no community tax.",
       "shortTaxNow": "{label}: {pct} of every harvest you sell for the next four seasons. Then it ends.",
       "shortTaxEnded": "The {label} from crisis {n} ({title}) has ended.",
@@ -846,22 +846,22 @@
       "townHeading": "Your town",
       "moved": "The council's mood moved toward communism. Here's what changed in the town.",
       "added": "Now the town also pays for {service}, {why}.",
-      "rateNow": "Your community tax is now {pct} of every harvest you sell.",
+      "rateNow": "When you end a turn, your town tax is {pct} of all the coins your farm earned that season.",
       "same": "The town pays for the same jobs as before. Your community tax stays {pct}.",
       "stillNone": "The town still pays for nothing, so there is still no community tax.",
       "nothingShort": "nothing",
       "feesTotal": "{coins} coins",
-      "chartHeading": "Share of your harvest sales taken in taxes each year",
-      "chartKey": "The chart counts taxes on harvest sales. The meeting table also shows taxes on corn profit, blight relief, and water sales.",
+      "chartHeading": "Town tax rate over the years",
+      "chartKey": "The lines show the town’s tax rate on all farm earnings at End Turn. The table below shows each crisis tax.",
       "colShort": "Crisis tax or fee",
       "colTown": "Town rules and jobs started (+) or stopped (−)",
       "colRate": "Community tax",
       "totTownRate": "Community tax at the end",
       "totTownList": "What the town pays for at the end",
-      "totAverage": "Average share of your harvest sales taken over the years you played",
-      "totHighest": "Highest share of harvest sales taken in one year",
+      "totAverage": "Average town tax rate over the years you played",
+      "totHighest": "Highest town tax rate in one year",
       "totFees": "Crisis fees paid",
-      "averageNote": "This average counts each of the {years} years you played, up to when the next meeting would have come. The community tax counts in every year it was in place. Each crisis tax on harvest sales counts for one year.",
+      "averageNote": "Each of the {years} years you played counts once in the average. What you pay at End Turn depends on how much your farm earned that season.",
       "reportTownCell": "Community tax: {pct}",
       "noTax": "no tax",
       "rulesHeading": "The town's rules for your farm",
@@ -884,15 +884,12 @@
       "threeFarmsFirst": "Over the four seasons, a farm that gets {coins} coins for its harvests pays {tax} coins. That is {share}.",
       "threeFarmsNext": "A farm that gets {coins} coins pays {tax} coins. That is {share}.",
       "about": "about {pct}",
-      "chartKeyTwo": "In a year when a crisis tax has two rates, a shaded band shows both. The bottom of the band is the total share on the first {line} coins (community tax plus the lower rate). The top is the total share on coins above {line}.",
       "reportTwoCell": "{label} {pct}, then {pctOver} above {line} coins",
-      "range": "{low} to {high}",
-      "rangeNote": "Where a crisis tax has two rates, the first number is for a farm that gets {line} coins or less for its harvests in the four seasons. The second number uses the higher rate on every coin. No farm pays quite that much, but a very big farm comes close.",
       "waterTaxRate": "Well owners pay {amount} for every {units} units of water they sell.",
-      "waterTaxNow": "{rate} This lasts {seasons} seasons.",
-      "blightReliefNow": "If your crop stays healthy, you pay {pct} of your crop profit over {seasons} seasons. If you have no profit, you pay 0. If blight hits your crop, you pay 0 and get one check of up to {check} coins to help cover what you lost.",
-      "blightReliefEnded": "The blight fund from meeting {n} has ended. A healthy farm paid {pct} of its crop profit over {seasons} seasons. A farm hit by blight got one check of up to {check} coins to help cover what it lost.",
-      "cornFundNow": "This fall, you pay {pct} of your corn profit. If you have no profit, you pay 0. The fund gives every farm a check for {check}.",
+      "waterTaxNow": "{rate} The water tax is due at End Turn for {seasons} seasons.",
+      "blightReliefNow": "For {seasons} seasons, a healthy farm pays {pct} of that turn’s crop profit at End Turn. If your crops earned no profit, you pay 0. If blight hit your crop, you pay 0 and get one check of up to {check} coins to help cover what you lost.",
+      "blightReliefEnded": "The blight fund from meeting {n} has ended. For {seasons} seasons, a healthy farm paid {pct} of each turn’s crop profit. A farm hit by blight got one check of up to {check} coins to help cover what it lost.",
+      "cornFundNow": "When you end this fall turn, you pay {pct} of your corn profit. If you have no corn profit, you pay 0. The fund gives every farm a check for {check}.",
       "cornFundEnded": "The corn fund from meeting {n} has ended. Each farm got the same check.",
       "waterBuyerRate": "If you buy water and sell none that season, the fund pays {amount} for every {units} units you buy.",
       "waterBuyerLowRate": "If you buy water, sell none that season, and took in less than {limit} coins from crops in the last {seasons} seasons, the fund pays {amount} for every {units} units you buy."
@@ -1062,6 +1059,47 @@
     "blightSeedOne": "That buys seed for 1 plot.",
     "blightSeedSome": "That buys seed for {plots} plots.",
     "blightSeedAll": "You can plant all {plots} plots and have {left} left for bills.",
-    "wholeCoinNote": "Small amounts add up. Only whole coins change hands. When the rule ends, any part of a coin left over is dropped."
+    "wholeCoinNote": "At End Turn, add up the earnings each tax covers. Round its bill down to whole coins once for that turn."
+  },
+  "turnCalculator": {
+    "heading": "Test a turn",
+    "intro": "Try a season with your own numbers. Your council votes stay as you picked them.",
+    "season": "Sample turn {n}",
+    "context": "Council rule: {rule}.",
+    "noTax": "This turn has no crisis tax.",
+    "publicFarm": "The town owns this farm and gets its earnings. Your family has no farm tax bill.",
+    "publicWells": "The town owns the wells, so you earn no coins from water sales.",
+    "townRate": "Town tax to try",
+    "current": "Current town · {rate}",
+    "example": "Example town · {rate}",
+    "crops": "Crop sales (coins)",
+    "otherCrops": "Sales of crops besides corn (coins)",
+    "corn": "Corn sales (coins)",
+    "water": "Water sales (1 coin per unit)",
+    "other": "Other earnings (eggs, milk, honey, fruit, market income)",
+    "cropCosts": "Cost to grow the crops you sold (coins)",
+    "cornCosts": "Cost to grow the corn you sold (coins)",
+    "outcome": "What happened to your crop?",
+    "healthy": "It stayed healthy",
+    "hit": "Blight hit it",
+    "lost": "Value of your lost crop (coins)",
+    "bought": "Water you bought (units)",
+    "priorSales": "Crop sales in the four seasons before this turn (coins)",
+    "error": "Enter a whole number of zero or more in each box.",
+    "end": "End Turn",
+    "next": "Start next turn",
+    "restart": "Try again",
+    "receipt": "Turn {n} receipt",
+    "totalEarned": "Total farm earnings",
+    "townTax": "Town tax · {rate}",
+    "droughtTax": "Drought tax on water sales",
+    "discount": "Water bill discount",
+    "blightTax": "Blight tax on healthy crop profit",
+    "blightCheck": "Blight check paid when the fund started",
+    "cornTax": "Tax on corn profit",
+    "cornCheck": "Corn fund check",
+    "totalTax": "Total tax at End Turn",
+    "rangeError": "That amount is too large to count exactly. Try a smaller amount.",
+    "survivingCrops": "Sales from crops that survived (coins)"
   }
 }

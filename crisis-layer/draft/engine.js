@@ -407,28 +407,36 @@
     return (policy.effects || []).filter(e => !e.onAccept || record.accepted === true);
   }
 
-  // Apply the rate to the player's totals for the policy before settling whole coins.
+  // Round the share after adding up all qualifying amounts for the settlement.
   function wholeCoinShare(total, rate, per) {
     return Math.floor(Math.max(0, total) * rate / per);
+  }
+
+  // Each source is a separate subtotal of gross earnings from the completed turn.
+  const earnedSources = ['cropSales', 'fruitSales', 'animalProductSales', 'honeySales', 'waterSales', 'marketIncome', 'otherEarnings'];
+  function communityTaxForTurn(earnings, rate) {
+    const gross = earnedSources.reduce((sum, source) => sum + (earnings[source] ?? 0), 0);
+    return wholeCoinShare(gross, rate, 100);
   }
 
   function waterFundForFarm(seasons, effects) {
     const taxRule = effects.find(e => e.type === 'waterSalesTax');
     const help = effects.find(e => e.type === 'waterHelp');
-    let sold = 0, eligibleBought = 0;
+    let tax = 0, eligibleBought = 0;
     for (const season of seasons) {
-      sold += season.unitsSold;
+      if (taxRule) tax += wholeCoinShare(season.unitsSold, taxRule.coinsPerBatch, taxRule.unitsPerBatch);
       if (help && season.unitsSold === 0 &&
           (help.salesBelow === undefined || season.cropSalesLastFourSeasons < help.salesBelow)) {
         eligibleBought += season.unitsBought;
       }
     }
     return {
-      tax: taxRule ? wholeCoinShare(sold, taxRule.coinsPerBatch, taxRule.unitsPerBatch) : 0,
+      tax,
       discount: help ? wholeCoinShare(eligibleBought, help.coinsPerBatch, help.unitsPerBatch) : 0
     };
   }
 
+  // A hit generates one check at the outbreak. A healthy farm owes tax on this turn's crop profit.
   function blightFundForFarm({ hit, profit, lostValue }, effect) {
     if (hit) return { tax: 0, check: Math.min(effect.checkCoins, Math.max(0, lostValue)) };
     return { tax: wholeCoinShare(profit, effect.pct, 100), check: 0 };
@@ -540,7 +548,7 @@
   const text = { fill, fmt, shown, amount, position, moved, immediate, label, answer, shift, resolution, attribution, offerResult, reveal };
 
   root.Engine = { replay, normalize, defaults, rungs, clamp, nearestRung, policyAt, cardsFor, parsePick, crisisById, cardById, ORDER_FOR,
-    hand, opposition, effectsFor, wholeCoinShare, waterFundForFarm, blightFundForFarm, cornFundForFarm, text };
+    hand, opposition, effectsFor, wholeCoinShare, communityTaxForTurn, waterFundForFarm, blightFundForFarm, cornFundForFarm, text };
   root.sim = { run, compare, tests };
   if (typeof module !== 'undefined' && module.exports) module.exports = { Engine: root.Engine, sim: root.sim };
 })(typeof window !== 'undefined' ? window : globalThis);

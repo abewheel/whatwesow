@@ -20,13 +20,17 @@ The draft has three crises. Its five meetings are drought, crop disease, too muc
 
 Carry the same council mood into every meeting. Moving toward statism in a blight debate shifts the range of policies the council will accept in all three crises. Movement toward freedom works the same way. For example, a blight argument can put a stricter water tax within reach. Enact a water policy only when drought actually comes up for a vote. At the blight meeting, apply the enacted blight effects. Existing drought rules continue on their own terms, including their expiry dates. Save the shared mood through the existing picks and replay logic.
 
-### Whole coins in the player's wallet
+### Collect tax at End Turn
 
 Each policy settles from the player's own farm records. The story can mention neighbors and a town fund. Payouts need no roster, fund balance, or cost for running the fund. Show the coins the player pays and receives.
 
 If the town already owns the player's farm, post water trades, relief payments and taxes to the town-run farm's account. The family has no personal charge or check for that farm.
 
-Keep the wallet in whole coins. Add up the integer base for the full policy before rounding. For a water sale or discount, multiply the counted units by the policy's coins per eight units and divide by eight. For a profit tax, multiply the positive profit by the policy's percentage and divide by 100. Round each total down. At each settlement, move only the difference between the whole coins due so far and the whole coins already paid for that charge or discount. Carry the fraction within the same policy, then drop any fraction left at the end. Record the settlement and the wallet change together so reloading cannot repeat a payment.
+Credit sales at their full value during the season. When the player presses **End Turn**, total the income earned that season, including the market income due at season close. The general community tax uses all earned farm income before costs. Count crop and fruit sales, animal products, honey, water sales and market earnings. A sale held for later payment counts once, in the season it was earned. Starting coins, loans, gifts, relief checks and water-bill discounts are outside earned income.
+
+Use the departing season's rates. Each tax has its own base. The water seller tax uses water sales. Blight uses a healthy farm's positive crop profit. Oversupply uses positive corn profit. For profit, match seed, water and other growing costs to the crop sold in that season, even if the player bought the seed earlier. Total each base across all the season's sales, apply its rate once, and round down to whole coins. Drop each tax's leftover fraction at season close. For example, at 5%, two 10-coin earnings in one season make a 1-coin bill. One 10-coin earning in each of two seasons makes a 0-coin bill each season.
+
+Save the season's running totals with the farm. At End Turn, apply the taxes once, record any amount the player cannot pay as owed, and reset the totals together with the move to the next turn. This lets a mid-season reload preserve the earnings and a retried season close preserve the payment. Apply a new council decision from the next meeting only after closing the turn that just ended.
 
 ### Drought
 
@@ -34,9 +38,11 @@ Use the [draft drought policies and water prices](draft/content.json) when porti
 
 Reserve water used on the player's plots and sell any spare units for which there is demand. Water costs **1 coin per unit, delivery included**. At season's end, credit 1 coin for each unit actually sold and charge the seller tax on those sales. Water used on the owner's land and crop sales are outside its tax base. A water-only business can sell all 30 units, including outside a drought. At full demand and with no water tax or other costs, that brings in 30 coins per season and pays back the 180 coins in six seasons.
 
-During a four-season water tax, track the player's units sold and a separate total of units bought in seasons that qualify for the discount. Check at the close of each season. Selling any water that season makes all of that season's purchases ineligible. At 83, check the player's own crop sales in the four seasons before this buying season. Below 100 coins qualifies. Exactly 100 or more means the player pays the full bill. At 67, 50, 33 and 17, buyers who sold no water get the discount at any income.
+For each of the four seasons, add up the units the player sold that season. At End Turn, multiply the total by the policy's coins per eight units and divide by eight. Round down to get the seller's tax for that season. For example, at 83 selling three units and then five in one season costs 1 coin in tax.
 
-Apply the whole-coin rule separately to the seller's tax and to the buyer's credit. Count small orders together across seasons. An ineligible season adds zero eligible units and preserves the player's earlier credit toward the next coin. For example, at 67 a player who buys four units, sells water the next season, and buys four more in a later eligible season still earns 1 coin off the two eligible bills together. Apply the credit only to water bills. The seller receives the price of the water before paying the separate sales tax.
+For the buyer's discount, keep a separate count of eligible units bought over the policy's four seasons. Check eligibility at End Turn. Selling any water that season makes that season's purchases ineligible. At 83, a buyer qualifies if their own crop sales in the four preceding seasons totaled less than 100 coins. At 67, 50, 33 and 17, a buyer who sold no water qualifies at any income.
+
+To find the credit earned so far, multiply all eligible units by the promised discount per eight units, divide by eight, and round down. Apply any new whole coins to the water bill. Carry the remaining progress toward the next coin until the policy ends. For example, at 67 a player who buys four units, sells water the next season, and buys four more units in a later eligible season still gets 1 coin off the two eligible bills together. The seller receives the full price before paying the water sales tax.
 
 | Meter | You sell 8 units | You buy 8 units and sell none |
 |---|---|---|
@@ -54,11 +60,11 @@ When a later vote ends public ownership, return the wells to the owners of their
 
 Decide whether blight hits the player's crop **before the player chooses an argument**. Save this outcome and the sale value of the player's own lost crop with the outbreak. If it hits, remove the affected plants from their plots once. They yield zero harvest. The land and soil improvements stay, and the player can replant in the next normal planting season with **zero extra seasons of waiting**. If the player's crop stays healthy, the story can say that a neighbor lost crops.
 
-For a healthy player, keep crop sales and growing costs over the whole four-season policy. At its close, subtract seed, water and the other costs of growing the crops sold. Tax only the positive profit at the policy's `pct`, rounding down once. If the player breaks even or loses money over those four seasons, the tax is zero. Charging at the close accounts for bills that arrive after the harvest.
+For a healthy player, charge the blight tax at each of the four End Turns covered by the policy. Add up the season's crop sales and subtract what it cost to grow the crops sold. Tax any profit left at the policy's `pct`. A season that breaks even or loses money owes zero blight tax.
 
 If blight hit the player's crop, the player pays zero into that outbreak's fund. As soon as the fund passes, pay one check equal to the smaller of its `checkCoins` and the saved value of the lost crop. Save the payment with the outbreak so a reload or another harvest cannot issue a second check. The player chooses whether to buy seed or cover another bill. For example, a check of up to 90 coins pays just 21 coins if the player lost one tomato plot worth 21.
 
-Check the two possible outcomes using the same five tomato plots. Healthy tomatoes sell for 105 coins and cost 45 coins in seed, leaving 60 coins of profit. If blight kills the tomato plants on all five plots, the loss is 105 coins and all five plots are available for replanting in tomato season. Fresh seed costs 9 coins per plot, or 45 coins for all five.
+Check the two possible outcomes using the same five tomato plots. In one season, healthy tomatoes sell for 105 coins and cost 45 coins in seed, leaving 60 coins of profit. If blight kills the tomato plants on all five plots, the loss is 105 coins and all five plots are available for replanting in tomato season. Fresh seed costs 9 coins per plot, or 45 coins for all five.
 
 | Meter | Tax on crop profit | You pay if healthy | You receive if hit | Plots you can replant with the check |
 |---|---|---|---|---|
@@ -76,7 +82,7 @@ At 0, the board supplies the seed and controls planting. Preserve the harvest th
 
 Oversupply drops the price of corn by a quarter for one fall. In the example, a basket that sold for 4 coins sells for 3, while the rent stays the same. Families can sell their whole harvest at every private-ownership step.
 
-Settle the player's corn tax and check once at the close of that fall. Start with the player's fall corn sales and subtract the costs of growing the corn, including seed, water and its share of fixed bills such as rent. Apply the whole-coin rule to the tax on any profit left before the check arrives. A player who breaks even or loses money pays zero. Keep the corn tax separate from the community tax on gross sales.
+Settle the player's corn tax and check once at the fall End Turn. Start with the player's fall corn sales and subtract the costs of growing the corn sold, including seed, water and its share of fixed bills such as rent. Apply the whole-coin rule to the tax on any profit left before the check arrives. A player who breaks even or loses money pays zero corn tax.
 
 Each policy sets a tax rate and a fixed check in coins (`pct` and `checkCoins`). In the story, the town uses the corn tax to send the same check to every farm, including farms that paid in. The game only needs the player's corn profit and those two policy values. The check is independent of the number of neighbors, their harvests, and the cost of running the fund. Record settlement once so a reload preserves the same balance.
 

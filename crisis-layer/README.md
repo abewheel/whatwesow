@@ -2,7 +2,7 @@
 
 Open `index.html` by double-click. No server, no build step.
 
-For the seven-step draft simulator, the [designer glossary](draft/GLOSSARY.md) follows an argument from the player’s hand to the policy the council passes.
+Open the [seven-step draft simulator](draft/index.html) and expand **Test a turn** to try the tax rules. Choose **Example town · 15%**, enter 10 coins from crops and 10 from other earnings, and press **End Turn**. The town tax on those 20 coins is 3 coins. After a council vote, the tester also uses the crisis policy that passed. The [designer glossary](draft/GLOSSARY.md) follows an argument from the player’s hand to the council’s decision.
 
 Files:
 

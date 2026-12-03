@@ -3,6 +3,17 @@ const assert = require('node:assert/strict');
 globalThis.CONTENT = require('./content.json');
 const { Engine, sim } = require('./engine.js');
 
+// The general tax settles once per turn on gross earnings from every source.
+assert.equal(Engine.communityTaxForTurn({ cropSales: 10, animalProductSales: 10 }, 5), 1);
+assert.equal(Engine.communityTaxForTurn({ cropSales: 10 }, 5), 0);
+assert.equal(Engine.communityTaxForTurn({ animalProductSales: 10 }, 5), 0);
+const earned = { cropSales: 10, fruitSales: 15, animalProductSales: 15, honeySales: 12,
+  waterSales: 8, marketIncome: 35, otherEarnings: 5 };
+const unearnedCoins = { openingBalance: 300, loan: 50, cornCheck: 10, blightCheck: 9, waterDiscount: 4 };
+assert.equal(Engine.communityTaxForTurn({ ...earned, ...unearnedCoins }, 5), 5);
+assert.equal(Engine.communityTaxForTurn(unearnedCoins, 5), 0);
+assert.equal(Engine.communityTaxForTurn(earned, 0), 0);
+
 // A one-step voting window lets us inspect the actual result and lasting rules at each position.
 // [position, seller's tax per eight units, seller's net receipts for eight units]
 const waterTaxes = [[90, 0, 8], [60, 1, 7], [30, 2, 6], [0, 3, 5], [-30, 4, 4], [-60, 6, 2]];
@@ -64,7 +75,7 @@ for (const [pos, coinsPerBatch, buyerPays] of [[60, 1, 7], [30, 1, 7], [0, 2, 6]
 }
 
 const smallSales = passDroughtAt(60).effects;
-// One seller or buyer can make eight separate deals. Settle the change in the running total.
+// All deals this turn count together.
 let previouslyDue = 0;
 for (let units = 1; units <= 16; units++) {
   const seller = Engine.waterFundForFarm([{ unitsSold: units, unitsBought: 0, cropSalesLastFourSeasons: 0 }], smallSales);
@@ -75,6 +86,9 @@ for (let units = 1; units <= 16; units++) {
   previouslyDue = seller.tax;
 }
 assert.deepEqual(Engine.waterFundForFarm([{ unitsSold: 8, unitsBought: 0, cropSalesLastFourSeasons: 0 }], []), { tax: 0, discount: 0 });
+// Selling 3 then 5 within a turn gives a whole coin of tax. Selling in separate turns leaves each below a coin.
+assert.equal(Engine.waterFundForFarm([{ unitsSold: 3 + 5, unitsBought: 0 }], smallSales).tax, 1);
+assert.equal(Engine.waterFundForFarm([{ unitsSold: 3, unitsBought: 0 }, { unitsSold: 5, unitsBought: 0 }], smallSales).tax, 0);
 // Count eligible purchases across seasons even if this farm also had a selling season and a richer season.
 assert.deepEqual(Engine.waterFundForFarm([
   { unitsSold: 0, unitsBought: 4, cropSalesLastFourSeasons: 25 },
@@ -140,6 +154,13 @@ for (const [pos, pct, tax, check, replanted] of [[60, 5, 3, 9, 1], [30, 10, 6, 1
 assert.equal(Engine.wholeCoinShare(19, 5, 100), 0);
 assert.equal(Engine.wholeCoinShare(20, 5, 100), 1);
 assert.equal(Engine.wholeCoinShare(-5, 5, 100), 0);
+const smallBlightFund = passBlightAt(60).effects[0];
+const blightTax = profit => Engine.blightFundForFarm({ hit: false, profit }, smallBlightFund).tax;
+assert.equal(blightTax(10 + 10), 1);
+assert.equal(blightTax(10) + blightTax(10), 0);
+// Gross town earnings include water and animal goods; the blight tax uses only crop earnings after growing costs.
+assert.equal(Engine.communityTaxForTurn({ cropSales: 21, waterSales: 8, animalProductSales: 11 }, 5), 2);
+assert.equal(blightTax(21 - 9), 0);
 
 const seedBoard = passBlightAt(-90);
 assert.deepEqual(seedBoard.effects, [

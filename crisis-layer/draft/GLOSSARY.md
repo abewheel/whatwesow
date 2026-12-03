@@ -26,9 +26,11 @@
 
 **Immediate, temporary and standing effects.** The result describes what happens now. During oversupply the price of corn falls immediately. A corn profit tax applies that fall, while a water tax can run for four seasons. A standing rule continues between meetings. By default, the next decision on that same crisis can keep, replace or end it.
 
-**Water tax and bill discount.** During a drought, a seller puts some of the money earned from water sales into a fund. If your farm buys water and sells none that season, the fund can pay part of your bill. At 83, only buyers with less than 100 coins in crop sales over the last four seasons qualify. At 67, any buyer who sells no water can get help.
+**Community tax and End Turn.** The community tax is a share of all income the farm earns in a season, including harvest sales, water sales and market earnings. When you press End Turn, the game adds up the season's earnings and charges each tax once on the income covered by its rule. Each tax rounds down to whole coins for that season. At 5%, two 10-coin sales in one turn mean 1 coin of tax.
 
-**Blight relief.** Crop disease can destroy the plants on a plot. The player keeps the land and its soil improvements. When the council creates a blight fund, a player whose crop stays healthy pays a share of crop profit over four seasons. A player whose crop gets sick pays zero and gets one check, up to the value of the lost crop.
+**Water tax and bill discount.** At End Turn, a seller pays tax on the water sold that season. If your farm buys water and sells none that season, the fund can pay part of your bill. Small eligible purchases count together toward the discount across the four seasons. At 83, only buyers with less than 100 coins in crop sales over the last four seasons qualify. At 67, any buyer who sells no water can get help.
+
+**Blight relief.** Crop disease can destroy the plants on a plot. The player keeps the land and its soil improvements. A healthy farm pays a tax at each of the next four End Turns on any profit from crops sold that season. A farm hit by blight pays zero into the fund and gets one check when the rule passes, up to the value of its lost crop.
 
 **Corn profit and equal checks.** Corn profit is the money left from corn sales after growing costs and bills. When the council creates a corn fund, farms with a profit pay the chosen share. A farm with a loss pays zero. Each policy sets a check in coins that is the same for every farm, including those that paid the tax. The player can pay more than the check in a good fall or use the check to cover bills in a hard fall.
 
