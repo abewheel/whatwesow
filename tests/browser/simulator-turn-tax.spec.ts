@@ -63,8 +63,12 @@ test("the enacted drought tax starts this turn and lasts four turns", async ({
   page,
 }) => {
   await page.goto(simulator);
-  // Warren asks for 4 coins per 8 units. The default council passes a tax of 3.
+  // Warren asks for step 17. The default council passes step 50.
   await page.locator('button[data-id="D-PRO-M"]').click();
+  await expect(page.locator("#bar .is-ask")).toContainText("Pay half the bill");
+  await expect(page.locator("#bar .is-enacted")).toContainText(
+    "Pay more of the bill",
+  );
   await page.getByText("Test a turn", { exact: true }).click();
   const endTurn = page.getByRole("button", { name: "End Turn", exact: true });
   const nextTurn = page.getByRole("button", { name: "Start next turn" });
@@ -74,9 +78,9 @@ test("the enacted drought tax starts this turn and lasts four turns", async ({
     const receipt = page.getByRole("region", { name: `Turn ${turn} receipt` });
     await expect(receipt.getByRole("definition")).toHaveText([
       "28 coins",
-      "3 coins",
+      "2 coins",
       "0 coins",
-      "3 coins",
+      "2 coins",
     ]);
     await nextTurn.click();
   }
@@ -85,6 +89,43 @@ test("the enacted drought tax starts this turn and lasts four turns", async ({
   const afterExpiry = page.getByRole("region", { name: "Turn 5 receipt" });
   await expect(afterExpiry.getByRole("definition")).toHaveText([
     "28 coins",
+    "0 coins",
+  ]);
+});
+
+test("Warren’s drought rule takes half of water sales and covers half a buyer’s bill", async ({
+  page,
+}) => {
+  await page.goto(simulator + "#start=0&half=180");
+  await page.locator('button[data-id="D-PRO-M"]').click();
+  await expect(page.locator("#bar .is-ask.is-enacted")).toContainText(
+    "Pay half the bill",
+  );
+  await page.getByText("Test a turn", { exact: true }).click();
+  const sold = page.getByLabel("Water sales (1 coin per unit)");
+  const bought = page.getByLabel("Water you bought (units)");
+  const endTurn = page.getByRole("button", { name: "End Turn", exact: true });
+  const totals = page
+    .getByRole("region", { name: "Turn 1 receipt" })
+    .getByRole("definition");
+  await sold.fill("8");
+  await bought.fill("8");
+  await endTurn.click();
+  await expect(totals).toHaveText([
+    "28 coins",
+    "4 coins",
+    "0 coins",
+    "4 coins",
+  ]);
+
+  await page.getByRole("button", { name: "Try again" }).click();
+  await sold.fill("0");
+  await bought.fill("8");
+  await endTurn.click();
+  await expect(totals).toHaveText([
+    "20 coins",
+    "0 coins",
+    "4 coins",
     "0 coins",
   ]);
 });

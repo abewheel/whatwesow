@@ -20,6 +20,8 @@ A ban blocks construction and upgrades, while a quota blocks new builds after it
 
 ### Council fields
 
+The current campaign uses `meteredWater` for unit prices, crop water demand and per-level well supply. `publicWells`, `publicFarm`, `boardSeed` and `boardHarvestShare` implement the ownership and planting decisions. The macro save carries the crisis-rules version, resolved votes, four seasons of eligibility figures and the most recent End Turn receipt. Earlier campaigns use their original fields below.
+
 Council crises compile into these fields; macro authors can also set them directly. All are optional and validated, and a missing field imposes nothing. [Crises](crises.md#what-each-policy-does-to-the-farm) says which policy sets each one.
 
 | Field | Meaning |

@@ -40,6 +40,7 @@ const farmAt = (
 ) =>
   parseState({
     ...homesteadState(),
+    crisisVersion: "legacy",
     year: Math.ceil(turn / 4),
     season: seasons[(turn - 1) % 4],
     crises,

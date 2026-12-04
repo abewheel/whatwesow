@@ -91,7 +91,11 @@ for (const viewport of [
       await expect(page.locator("#tile-actions button:enabled")).toHaveCount(0);
       await fits(page, "#service-panel");
       await tent(page);
-      await expect(page.locator("#tile-actions button")).toHaveCount(1);
+      await expect(page.locator("#water-delivery summary")).toHaveText(
+        "Buy water",
+      );
+      await expect(page.locator("#next-season")).toBeEnabled();
+      await expect(page.locator("#work")).toHaveCount(0);
       await page.locator("#next-season").tap();
       await expect(page.locator("#season")).toContainText("summer");
       await expect(page.locator(".season-transition")).toHaveCount(0);

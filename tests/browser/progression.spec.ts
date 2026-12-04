@@ -27,14 +27,21 @@ test("harvest milestones expose new plans on open land", async ({ page }) => {
   await openCell(page, "20,20");
   await expect(page.locator('[data-build="shed"]')).toBeVisible();
 });
-test("the last turn blocks purchases, upgrades and further seasons", async ({
+test("the last turn settles once and blocks purchases, upgrades and further seasons", async ({
   page,
 }) => {
   await page.goto("/?instance=validation-final-context");
   await loadPreset(page, "legacy");
   await endTurn(page);
   await visitBuilding(page, "home");
+  await expect(page.locator("#next-season")).toHaveAccessibleName(
+    "End turn · 160/160",
+  );
+  await page.locator("#next-season").click();
   await expect(page.locator("#next-season")).toBeDisabled();
+  await expect(page.locator("#turn-receipt summary")).toContainText(
+    "Winter, year 40",
+  );
   await closeActions(page);
   await openCell(page, "25,25");
   await expect(page.locator("#expand")).toBeDisabled();

@@ -509,6 +509,62 @@ input[aria-invalid="true"] {
   color: #923d28;
   font-size: 14px;
 }
+.water-market,
+#turn-receipt {
+  grid-column: 1 / -1;
+  padding: 0 9px;
+  border: 1px solid #b99a64;
+  border-radius: 4px;
+}
+.water-market summary,
+#turn-receipt summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+  font-weight: bold;
+}
+.water-market summary .pixel-icon {
+  vertical-align: middle;
+  margin-right: 5px;
+}
+.water-market p,
+#turn-receipt p {
+  margin: 4px 0 8px;
+  font-size: 13px;
+}
+.water-market form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  align-items: end;
+  gap: 6px;
+  padding-bottom: 8px;
+}
+.water-market label {
+  display: grid;
+  gap: 2px;
+}
+.water-market input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  box-sizing: border-box;
+  font-size: 16px;
+}
+.water-market [role="alert"] {
+  grid-column: 1 / -1;
+  color: #923d28;
+}
+#turn-receipt dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 8px;
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+#turn-receipt dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
 .service-body > [id$="-actions"] > * + * {
   margin-top: 10px;
 }

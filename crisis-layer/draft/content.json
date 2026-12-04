@@ -83,11 +83,11 @@
           "name": "Help every buyer",
           "immediate": "This water tax lasts four seasons. At End Turn, add up all the water you sold that season to find your water tax. You can get help if you buy water and sell none that season, however much you earned from crops. Small purchases in seasons when you qualify count toward your next coin off.",
           "drag": "None",
-          "modifier": "For every 8 units you sell, you pay 2 coins. For every 8 units you buy, the fund pays 1 coin if you sell no water that season.",
+          "modifier": "For every 8 units you sell, you pay 1 coin. For every 8 units you buy, the fund pays 1 coin if you sell no water that season.",
           "effects": [
             {
               "type": "waterSalesTax",
-              "coinsPerBatch": 2,
+              "coinsPerBatch": 1,
               "unitsPerBatch": 8,
               "seasons": 4,
               "label": "Water sales tax"
@@ -110,11 +110,11 @@
           "name": "Pay more of the bill",
           "immediate": "This water tax lasts four seasons. At End Turn, add up all the water you sold that season to find your water tax. You can get help if you buy water and sell none that season, however much you earned from crops. Small purchases in seasons when you qualify count toward your next coin off.",
           "drag": "None",
-          "modifier": "For every 8 units you sell, you pay 3 coins. For every 8 units you buy, the fund pays 2 coins if you sell no water that season.",
+          "modifier": "For every 8 units you sell, you pay 2 coins. For every 8 units you buy, the fund pays 2 coins if you sell no water that season.",
           "effects": [
             {
               "type": "waterSalesTax",
-              "coinsPerBatch": 3,
+              "coinsPerBatch": 2,
               "unitsPerBatch": 8,
               "seasons": 4,
               "label": "Water sales tax"
@@ -137,11 +137,11 @@
           "name": "Pay a bigger share",
           "immediate": "This water tax lasts four seasons. At End Turn, add up all the water you sold that season to find your water tax. You can get help if you buy water and sell none that season, however much you earned from crops. Small purchases in seasons when you qualify count toward your next coin off.",
           "drag": "None",
-          "modifier": "For every 8 units you sell, you pay 4 coins. For every 8 units you buy, the fund pays 3 coins if you sell no water that season.",
+          "modifier": "For every 8 units you sell, you pay 3 coins. For every 8 units you buy, the fund pays 3 coins if you sell no water that season.",
           "effects": [
             {
               "type": "waterSalesTax",
-              "coinsPerBatch": 4,
+              "coinsPerBatch": 3,
               "unitsPerBatch": 8,
               "seasons": 4,
               "label": "Water sales tax"
@@ -164,11 +164,11 @@
           "name": "Pay half the bill",
           "immediate": "This water tax lasts four seasons. At End Turn, add up all the water you sold that season to find your water tax. You can get help if you buy water and sell none that season, however much you earned from crops. Small purchases in seasons when you qualify count toward your next coin off.",
           "drag": "None",
-          "modifier": "For every 8 units you sell, you pay 6 coins. For every 8 units you buy, the fund pays 4 coins if you sell no water that season.",
+          "modifier": "For every 8 units you sell, you pay 4 coins. For every 8 units you buy, the fund pays 4 coins if you sell no water that season.",
           "effects": [
             {
               "type": "waterSalesTax",
-              "coinsPerBatch": 6,
+              "coinsPerBatch": 4,
               "unitsPerBatch": 8,
               "seasons": 4,
               "label": "Water sales tax"
@@ -613,8 +613,8 @@
       "premiseType": "moral_wealth_gap",
       "cardType": "Moral — helping neighbors and narrowing the gap",
       "explicitShift": -12,
-      "conclusionPos": -30,
-      "argument": "It bothers me that a drought can make one family rich from selling water while the family next door can barely buy it. Let’s tax water sales at 50% to help families that only buy water pay their bills."
+      "conclusionPos": -60,
+      "argument": "It bothers me that a drought can make one family rich from selling water while the family next door can barely buy it. Let’s tax water sales at 50% so the fund pays half the bill for families that buy water and sell none."
     },
     {
       "id": "D-SOC",

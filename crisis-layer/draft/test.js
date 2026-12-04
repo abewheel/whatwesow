@@ -5,7 +5,7 @@ const { Engine, sim } = require('./engine.js');
 
 // A one-step voting window lets us inspect the actual result and lasting rules at each position.
 // [position, seller's tax per eight units, seller's net receipts for eight units]
-const waterTaxes = [[90, 0, 8], [60, 1, 7], [30, 2, 6], [0, 3, 5], [-30, 4, 4], [-60, 6, 2]];
+const waterTaxes = [[90, 0, 8], [60, 1, 7], [30, 1, 7], [0, 2, 6], [-30, 3, 5], [-60, 4, 4]];
 const positions = waterTaxes.map(([pos]) => pos).concat(-90);
 const drought = Engine.crisisById.Drought;
 assert.deepEqual(drought.policies.map(p => p.pos).sort((a, b) => b - a), positions);
@@ -47,7 +47,7 @@ function checkCardTargets(crisisId, previousPicks, expected) {
   });
   assert.deepEqual(Object.fromEntries(cardTargets), expected);
 }
-checkCardTargets('Drought', [], { 'D-OBJ': 90, 'D-LIB-M': 60, 'D-PRO-M': -30, 'D-SOC': -90 });
+checkCardTargets('Drought', [], { 'D-OBJ': 90, 'D-LIB-M': 60, 'D-PRO-M': -60, 'D-SOC': -90 });
 
 for (const [pos, coinsPerBatch, sellerKeeps] of waterTaxes) {
   const { effects, standing } = passDroughtAt(pos);

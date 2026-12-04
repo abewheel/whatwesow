@@ -50,6 +50,17 @@ export type FarmPolicy = {
   takenCells?: { row: number; col: number }[];
   /** Drought water prices per thirsty growing plot. */
   waterTrade?: { buy: number; sell: number };
+  /** The unit market in seven-step campaigns. Private wells may trade every season. */
+  meteredWater?: {
+    unitsPerLevel: number;
+    unitPrice: number;
+    regularPlotUnits: number;
+    thirstyPlotUnits: number;
+  };
+  publicWells?: boolean;
+  publicFarm?: boolean;
+  boardSeed?: boolean;
+  boardHarvestShare?: number;
   droughtWells?: boolean;
   premiumSeed?: { seed: number; yield: number; failOneIn: number };
   /** A price lock available this season. */
@@ -144,6 +155,7 @@ export function parseFarmPolicy(value: unknown): FarmPolicy {
     ["yieldMultiplier", 10],
     ["plantingFine", 10],
     ["harvestTax", 1],
+    ["boardHarvestShare", 1],
     ["fallowShare", 1],
   ] as const)
     if (s[key] !== undefined) {
@@ -157,6 +169,9 @@ export function parseFarmPolicy(value: unknown): FarmPolicy {
     "rotation",
     "frozenUpgrades",
     "droughtWells",
+    "publicWells",
+    "publicFarm",
+    "boardSeed",
   ] as const)
     if (s[key] !== undefined) {
       if (typeof s[key] !== "boolean")
@@ -179,6 +194,25 @@ export function parseFarmPolicy(value: unknown): FarmPolicy {
       row: c.row,
       col: c.col,
     }));
+  }
+  if (s.meteredWater !== undefined) {
+    const w = s.meteredWater;
+    if (
+      !isRecord(w) ||
+      ![
+        "unitsPerLevel",
+        "unitPrice",
+        "regularPlotUnits",
+        "thirstyPlotUnits",
+      ].every((key) => wholeInRange(w[key], 1, 1000))
+    )
+      throw new Error("Invalid water unit or well capacity.");
+    p.meteredWater = {
+      unitsPerLevel: w.unitsPerLevel as number,
+      unitPrice: w.unitPrice as number,
+      regularPlotUnits: w.regularPlotUnits as number,
+      thirstyPlotUnits: w.thirstyPlotUnits as number,
+    };
   }
   if (s.waterTrade !== undefined) {
     const w = s.waterTrade;

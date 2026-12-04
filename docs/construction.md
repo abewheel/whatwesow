@@ -26,7 +26,7 @@ Definitions live in `src/micro/world.ts`. Each new building or tree costs its li
 | Seed storehouse | 3 harvests                              | 60        | 3 × 3     | Seeds cost 1 less, minimum 1 before policy            |
 | Oak tree        | Available at start                      | 15        | 1 × 1     | Acorns each fall after five years                     |
 | Apple tree      | 6 harvests                              | 60        | 1 × 1     | 24 coins per level per fall harvest after three years |
-| Irrigation well | 12 harvests and 10 plots                | 180       | 3 × 3     | 1 extra grow step and 1 extra harvest coin            |
+| Irrigation well | Available from turn 1 in new campaigns | 180 | 3 × 3 | 30 water units per finished level each season, plus existing growth and harvest bonuses |
 | Harvest barn    | 24 harvests                             | 600       | 5 × 4     | 2 extra harvest coins                                 |
 | Grain mill      | 12 corn harvests                        | 1,800     | 5 × 5     | 15 extra coins per corn harvest                       |
 | Greenhouse      | Year 14, 80 harvests and soil level 1   | 3,900     | 5 × 4     | 10 extra coins per crop and 8 more per pumpkin         |

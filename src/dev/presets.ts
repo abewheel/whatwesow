@@ -10,6 +10,8 @@ import {
 import { crops, type CropId, type Plot } from "../micro/state";
 import { seasons, type CrisisRecord } from "../macro/state";
 import { content } from "../crisis/engine";
+import { answerCrisis, endTurn } from "../game/crisis";
+import { draftContent } from "../crisis/draft";
 export const farmPresets = [
   "planting",
   "growing",
@@ -47,6 +49,7 @@ const crisisCrops: Record<string, CropId> = {
 };
 function crisisPreset({ n, key }: CrisisPreset): GameState {
   const state = initialState();
+  state.crisisVersion = "legacy";
   const turn = crisisTurns[n] - 1;
   state.year = Math.ceil(turn / 4);
   state.season = seasons[(turn - 1) % 4];
@@ -88,8 +91,51 @@ function crisisPreset({ n, key }: CrisisPreset): GameState {
   return parseState({ ...state, buildingLayout: undefined });
 }
 
+const councilTurns = [6, 22, 39, 54, 71, 86, 102, 119, 134, 151];
+const councilOrder = draftContent.params.runOrder;
+const councilId = (n: number) => councilOrder[n % councilOrder.length];
+export const councilPresets = councilTurns.map((turn, n) => ({
+  id: `council-${n + 1}`,
+  label: `Year ${Math.ceil(turn / 4)} · ${draftContent.crises.find((c) => c.id === councilId(n))!.title} next turn`,
+}));
+
+function councilPreset(meeting: number): GameState {
+  // Use real votes so saved history, relief payments and rule replacement stay valid.
+  let state = initialState();
+  state.crisisVersion = "seven";
+  state.coins = 500;
+  state.structures.push({
+    id: state.nextStructureId++,
+    kind: "well",
+    row: 20,
+    col: 20,
+    level: 1,
+  });
+  for (let n = 0; n <= meeting; n++) {
+    const turn = councilTurns[n] - 1;
+    state = parseState({
+      ...state,
+      year: Math.ceil(turn / 4),
+      season: seasons[(turn - 1) % 4],
+      plots: state.plots.map((_, i) =>
+        i < 5 ? { crop: "corn", growth: 0 } : null,
+      ),
+    });
+    if (n === meeting) break;
+    const pending = endTurn(state).state;
+    const card = draftContent.cards.find(
+      (c) =>
+        c.crisis === councilId(n) && c.key === (meeting >= 8 ? "SOC" : "PRO-M"),
+    )!;
+    state = answerCrisis(pending, card.id).state;
+  }
+  return state;
+}
+
 export function presetState(id: string): GameState {
   if (id === "new") return newFarmState();
+  const council = councilPresets.findIndex((p) => p.id === id);
+  if (council >= 0) return councilPreset(council);
   const crisis = crisisPresets.find((p) => p.id === id);
   if (crisis) return crisisPreset(crisis);
   if (id === "expanse") {

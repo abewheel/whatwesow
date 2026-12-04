@@ -329,12 +329,9 @@ test("the development Crisis test leaves the farm's council alone", async ({
   const coins = await page.locator("#coin-count").textContent();
   await page.getByRole("button", { name: "Crisis test" }).click();
   const trial = page.locator("#crisis-trial");
-  await expect(trial).toContainText("the farm is not changed");
-  await trial
-    .locator(".crisis-card")
-    .filter({ hasText: "Tom Brennan" })
-    .click();
-  await expect(trial).toContainText("Tom Brennan · ");
+  await expect(trial.locator("h2")).toHaveText("Crisis 1 of 10: Drought");
+  await trial.locator(".crisis-card").filter({ hasText: "Marx" }).click();
+  await expect(trial).toContainText("Marx asked for 0");
   await trial.getByRole("button", { name: "Close crisis test" }).click();
   await expect(page.locator("#coin-count")).toHaveText(coins!);
   // The farm's own crisis still waits, unanswered, with its hand of five.

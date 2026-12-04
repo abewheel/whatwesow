@@ -1,5 +1,7 @@
 # Discourse Layer — crisis-layer prototype
 
+The playable farm shares the seven-step simulator’s content and voting engine. New campaigns hold ten meetings, from the year 2 drought through the year 38 corn vote. The original files in this folder also support saves that began under the earlier council rules.
+
 Open `index.html` by double-click. No server, no build step.
 
 Open the [seven-step draft simulator](draft/index.html). In a new run with the default settings, the first drought opens the turn. Choose **Friedman**, then open **Test a turn**, enter 8 units of water sold, and press **End Turn**. The water tax passed at the start of this turn costs 1 coin on those 8 coins of sales. This is the first of four turns under the policy. The [designer glossary](draft/GLOSSARY.md) follows an argument from the player’s hand to the council’s decision.

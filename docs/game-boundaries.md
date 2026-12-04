@@ -8,7 +8,7 @@ Start with [development](development.md) to run the game. For state recipes and 
 | Calendar, future dialogue, choices, community, legacy | Macro builder | `src/macro/state.ts` |
 | Save schema, coordination between domains | Shared, agree before changing | `src/game/state.ts` |
 | Crisis timing, answers, and the farm rules they impose | Integration, agree before changing | `src/game/crisis.ts`, `src/game/crisis-rules.ts` |
-| Crisis wording, policies, effects, council window math | Crisis layer; the game loads it as data | `crisis-layer/content.json`, `crisis-layer/engine.js` |
+| Crisis wording, policies, effects, council window math | Crisis layer; the game loads it as data | `crisis-layer/draft/content.json`, `crisis-layer/draft/engine.js` for current campaigns. The parent folder holds the earlier rules. |
 | Council meeting, Council rules, crisis engine loading | Shared presentation | `src/crisis/` |
 | Farm drawing | Micro presentation | `src/game/scene.ts` |
 | Startup, persistence, shared HTML | Shared | `src/main.ts`, `src/storage/` |

@@ -1,6 +1,22 @@
 # Council crises
 
-Eight council crises from the [crisis layer](../crisis-layer/INTEGRATION.md) fire during play, one every four years from year 2 to year 30. The farm picks the season. The player picks an argument, the crisis layer's engine decides which policy passes, and integration turns that policy into farm rules. Wording, policies and the council's window math live in `crisis-layer/content.json` and `crisis-layer/engine.js`; this guide covers what the game does with them. Read [ownership](game-boundaries.md) and [the macro contract](macro-farm-contract.md) before changing the rules.
+## Current farm campaign
+
+Each crisis opens a season before the player can work. The player chooses one of four arguments. The council’s shared mood moves and its voting window determines which of seven policies passes. The meeting shows both the requested and the enacted step. A blight vote can influence a later water policy. The water policy itself changes at a drought meeting.
+
+| Meeting years | Crisis | Effect on this farm |
+| --- | --- | --- |
+| 2, 14, 22, 34 · summer | Drought | A well costs 180 coins from turn one. Each finished well level produces 30 units each season. Buy water at the tent or farmhouse, or sell spare water at a well, for 1 coin per unit. A regular growing plot takes 1 unit and a thirsty crop takes 2. Public ownership ends private water trading. |
+| 6, 26 · summer | Crop disease | The outbreak records whether the farm was hit and what was lost. The council can fund a one-time relief check, tax healthy crop profit for four seasons, or choose the seed and take one basket in five. Cleared land is available at the next normal planting season. |
+| 10, 18, 30, 38 · fall | Too much corn | Corn sells for three quarters of its usual price for one fall. The council can tax corn profit and pay the same check to every farm, or take ownership of the farms and their harvest. |
+
+Rand asks for 100, Friedman for 83, Warren for 17, and Marx for 0. At 17, a farm sells 8 units of water and pays 4 in tax, or buys 8 and gets 4 back if it sells none. Warren’s blight and corn rates are 50% of the relevant profit. The initial drought can pass a different step. Read the enacted step before working the farm.
+
+Open **End Turn receipt** at home to see taxes and aid for the season just closed. Each policy uses its own base and rounds taxes down once per season. A blight check paid at the meeting appears on that season’s receipt. In a town-run farm the family and town accounts are separate. The [policy tables](../crisis-layer/INTEGRATION.md#pending-migration-from-the-seven-step-simulator) and [playtesting recipes](playtesting.md#crisis-content) give examples.
+
+## Earlier campaigns
+
+A saved farm that had already reached a meeting under the original rules finishes its original eight-meeting story. The sections below document those saves and their playtest presets. New farms and older farms that had yet to reach their first meeting play the campaign above.
 
 ## When each crisis fires
 

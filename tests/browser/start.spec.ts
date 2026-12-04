@@ -122,7 +122,8 @@ test("the tent can end turn one before a house is commissioned", async ({
   await setFarm(page, { ...farm, farmPolicy: { permitsRequired: true } });
   await visitBuilding(page, "home");
   await expect(page.locator("#council-rules")).toContainText(/permit/i);
-  await expect(page.locator("#tile-actions button")).toHaveCount(1);
+  await expect(page.locator("#water-delivery summary")).toHaveText("Buy water");
+  await expect(page.locator("#work")).toHaveCount(0);
 });
 
 test("the starter title waits for the pixel font instead of flashing fallback text", async ({
@@ -220,7 +221,10 @@ for (const viewport of [
     await page.touchscreen.tap(x, y);
     await expect(page.locator("#service-panel")).toBeVisible();
     await expect(page.locator("#service-title")).toHaveText("Your tent");
-    await expect(page.locator("#tile-actions button")).toHaveCount(1);
+    await expect(page.locator("#water-delivery summary")).toHaveText(
+      "Buy water",
+    );
+    await expect(page.locator("#work")).toHaveCount(0);
     await expect(page.locator("#next-season")).toBeEnabled();
     if (process.env.BUILDING_ACTIONS_SCREENSHOTS)
       await page.screenshot({

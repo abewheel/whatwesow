@@ -4,6 +4,9 @@ import { WORLD_CELLS, WORLD_SIZE } from "../contracts/world";
 export const seasons = ["spring", "summer", "fall", "winter"] as const;
 /** One council crisis: when it fired, the player's answer, and what was fixed when it passed. */
 export type CrisisRecord = {
+  /** Seven-step record; older records retain their original engine and effects. */
+  seven?: true;
+  blight?: { hit: boolean; lostValue: number; check?: number };
   /** Crisis id; integration checks it follows the run order. */
   id: string;
   /** Turn it fired, strictly increasing across records. */
@@ -22,14 +25,42 @@ export type CrisisRecord = {
   /** Fired once the council's mood moved before its vote; a save whose first record lacks it votes first. */
   shiftFirst?: true;
 };
-/** The crisis layer's run order has eight crises. */
+/** Saved five-step campaigns use the original eight meetings. */
 export const maxCrises = 8;
+export const sevenMeetingCount = 10;
+export type WaterSeason = {
+  turn: number;
+  cropSales: number;
+  unitsBought: number;
+  unitsSold: number;
+  cropSalesLastFourSeasons: number;
+};
+export type CrisisReceipt = {
+  turn: number;
+  waterTax: number;
+  waterDiscount: number;
+  blightTax: number;
+  blightCheck: number;
+  cornTax: number;
+  cornCheck: number;
+  townAccount: boolean;
+};
 export type MacroState = {
   year: number;
   farmPolicy?: FarmPolicy;
   season: (typeof seasons)[number];
   crises?: CrisisRecord[];
+  crisisVersion?: "legacy" | "seven";
+  recentSeasons?: WaterSeason[];
+  crisisReceipt?: CrisisReceipt;
 };
+export function sevenCampaign(
+  state: Pick<MacroState, "crisisVersion" | "crises">,
+) {
+  return state.crisisVersion === undefined
+    ? !state.crises?.length || state.crises[0].seven === true
+    : state.crisisVersion === "seven";
+}
 export const initialMacroState = (): MacroState => ({
   year: 1,
   season: "spring",
@@ -44,6 +75,47 @@ export function parseMacroState(value: unknown): MacroState {
     !seasons.includes(s.season as MacroState["season"])
   )
     throw new Error("Use year 1–40 and a valid season.");
+  if (
+    s.crisisVersion !== undefined &&
+    s.crisisVersion !== "seven" &&
+    s.crisisVersion !== "legacy"
+  )
+    throw new Error("Unknown council rules version.");
+  const receipt = s.crisisReceipt;
+  if (
+    receipt !== undefined &&
+    (!isRecord(receipt) ||
+      !validTurn(receipt.turn) ||
+      typeof receipt.townAccount !== "boolean" ||
+      ![
+        receipt.waterTax,
+        receipt.waterDiscount,
+        receipt.blightTax,
+        receipt.blightCheck,
+        receipt.cornTax,
+        receipt.cornCheck,
+      ].every(isCount))
+  )
+    throw new Error("Invalid council receipt.");
+  const recent = s.recentSeasons;
+  if (
+    recent !== undefined &&
+    (!Array.isArray(recent) ||
+      recent.length > 4 ||
+      recent.some(
+        (r, i) =>
+          !isRecord(r) ||
+          !validTurn(r.turn) ||
+          (i > 0 && r.turn <= recent[i - 1].turn) ||
+          ![
+            r.cropSales,
+            r.unitsBought,
+            r.unitsSold,
+            r.cropSalesLastFourSeasons,
+          ].every(isCount),
+      ))
+  )
+    throw new Error("Invalid recent farm seasons.");
   return {
     year: s.year!,
     season: s.season!,
@@ -51,6 +123,42 @@ export function parseMacroState(value: unknown): MacroState {
       ? {}
       : { farmPolicy: parseFarmPolicy(s.farmPolicy) }),
     ...(s.crises === undefined ? {} : { crises: parseCrises(s.crises) }),
+    ...(s.crisisVersion === undefined
+      ? {}
+      : { crisisVersion: s.crisisVersion }),
+    ...(recent === undefined
+      ? {}
+      : {
+          recentSeasons: recent.map(
+            ({
+              turn,
+              cropSales,
+              unitsBought,
+              unitsSold,
+              cropSalesLastFourSeasons,
+            }) => ({
+              turn,
+              cropSales,
+              unitsBought,
+              unitsSold,
+              cropSalesLastFourSeasons,
+            }),
+          ),
+        }),
+    ...(receipt === undefined
+      ? {}
+      : {
+          crisisReceipt: {
+            turn: receipt.turn,
+            townAccount: receipt.townAccount,
+            waterTax: receipt.waterTax,
+            waterDiscount: receipt.waterDiscount,
+            blightTax: receipt.blightTax,
+            blightCheck: receipt.blightCheck,
+            cornTax: receipt.cornTax,
+            cornCheck: receipt.cornCheck,
+          },
+        }),
   };
 }
 
@@ -60,6 +168,8 @@ const isName = (value: unknown): value is string =>
   typeof value === "string" && value.length > 0 && value.length <= 40;
 const isCount = (value: unknown): value is number =>
   Number.isSafeInteger(value) && Number(value) >= 0;
+const validTurn = (value: unknown): value is number =>
+  isCount(value) && value >= 1 && value <= 160;
 function parseCounts(value: unknown): Record<string, number> {
   if (
     !isRecord(value) ||
@@ -70,11 +180,29 @@ function parseCounts(value: unknown): Record<string, number> {
 }
 /** Shapes and bounds only; integration checks ids and picks against the crisis layer. */
 function parseCrises(value: unknown): CrisisRecord[] {
-  if (!Array.isArray(value) || value.length > maxCrises)
-    throw new Error(`Keep at most ${maxCrises} crisis records.`);
+  const limit =
+    Array.isArray(value) && value[0]?.seven === true
+      ? sevenMeetingCount
+      : maxCrises;
+  if (!Array.isArray(value) || value.length > limit)
+    throw new Error(`Keep at most ${limit} crisis records.`);
   return value.map((item: unknown, i): CrisisRecord => {
     if (!isRecord(item)) throw new Error("Invalid crisis record.");
     const r = item;
+    if (r.seven !== undefined && r.seven !== true)
+      throw new Error("Invalid council record version.");
+    const blight = r.blight;
+    if (
+      blight !== undefined &&
+      (r.id !== "Blight" ||
+        !isRecord(blight) ||
+        typeof blight.hit !== "boolean" ||
+        !isCount(blight.lostValue) ||
+        (!blight.hit && blight.lostValue !== 0) ||
+        (blight.check !== undefined &&
+          (!isCount(blight.check) || blight.check > blight.lostValue)))
+    )
+      throw new Error("Invalid blight outcome.");
     const previous = i ? (value[i - 1] as { turn?: unknown }).turn : 0;
     if (
       !isName(r.id) ||
@@ -110,6 +238,18 @@ function parseCrises(value: unknown): CrisisRecord[] {
     return {
       id: r.id,
       turn: r.turn as number,
+      ...(r.seven ? { seven: true as const } : {}),
+      ...(blight
+        ? {
+            blight: {
+              hit: blight.hit as boolean,
+              lostValue: blight.lostValue as number,
+              ...(blight.check !== undefined
+                ? { check: blight.check as number }
+                : {}),
+            },
+          }
+        : {}),
       ...(r.pick === undefined ? {} : { pick: r.pick as string }),
       ...(r.crop === undefined ? {} : { crop: r.crop as string }),
       ...(r.prices === undefined ? {} : { prices: parseCounts(r.prices) }),

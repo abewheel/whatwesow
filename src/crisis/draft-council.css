@@ -1,0 +1,58 @@
+.seven-meter figcaption {
+  margin: 0 0 6px;
+}
+.seven-meter .meter-track {
+  margin-inline: 6px;
+}
+.seven-scale {
+  position: relative;
+  margin: 0 6px;
+  height: 1.25rem;
+}
+.seven-scale span {
+  position: absolute;
+  font-size: 0.75rem;
+  transform: translateX(-50%);
+}
+.seven-meter .meter-ends {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 0.75rem;
+}
+.seven-meter .meter-ends span:last-child {
+  text-align: right;
+}
+.seven-meter ol {
+  padding: 0;
+  list-style: none;
+}
+.seven-meter li b {
+  display: inline-block;
+  min-width: 3ch;
+  text-align: right;
+}
+.seven-meter summary,
+.seven-debate summary {
+  align-content: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+.seven-hand {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+button.crisis-card.seven-card {
+  grid-template: auto 1fr auto / minmax(0, 1fr);
+  justify-items: start;
+}
+.seven-card small {
+  color: var(--muted);
+  font-size: 0.9em;
+}
+@media (max-width: 600px), (max-height: 500px) {
+  .seven-hand {
+    grid-template-columns: 1fr;
+  }
+  #crisis button.crisis-card.seven-card {
+    grid-template: auto auto auto / minmax(0, 1fr);
+  }
+}

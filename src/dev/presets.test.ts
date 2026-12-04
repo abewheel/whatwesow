@@ -1,5 +1,10 @@
 import { expect, it } from "vitest";
-import { crisisPresets, crisisTurns, presetState } from "./presets";
+import {
+  councilPresets,
+  crisisPresets,
+  crisisTurns,
+  presetState,
+} from "./presets";
 import { farmContext, parseState } from "../game/state";
 import { answerCrisis, endTurn, pendingCrisis } from "../game/crisis";
 import { councilLedger, crisisRules } from "../game/crisis-rules";
@@ -7,6 +12,31 @@ import { content } from "../crisis/engine";
 import { turnNumber } from "../macro/state";
 import { thirstyPlots } from "../micro/state";
 import { buildingLevel } from "../micro/world";
+it("opens the new campaign meetings in order and lets Warren reach step 17 in year 22", () => {
+  const order = [
+    "Drought",
+    "Blight",
+    "Overproduction",
+    "Drought",
+    "Overproduction",
+    "Drought",
+    "Blight",
+    "Overproduction",
+    "Drought",
+    "Overproduction",
+  ];
+  for (const [i, preset] of councilPresets.entries()) {
+    const pending = endTurn(presetState(preset.id)).state;
+    expect(pendingCrisis(pending)).toMatchObject({ id: order[i], seven: true });
+    if (i === 5) {
+      const voted = answerCrisis(pending, "D-PRO-M").state;
+      expect(councilLedger(voted.crises).at(-1)).toMatchObject({
+        ask: -60,
+        enactedPos: -60,
+      });
+    }
+  }
+});
 it("provides valid construction scenarios with supported layouts at each era", () => {
   for (const [id, turn] of [
     ["homestead", 1],

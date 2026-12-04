@@ -83,6 +83,7 @@ const order = content.params.runOrder;
 function farmAt(turn: number, fields: Partial<GameState> = {}): GameState {
   return parseState({
     ...homesteadState(),
+    crisisVersion: "legacy",
     year: Math.ceil(turn / 4),
     season: seasons[(turn - 1) % 4],
     ...fields,
@@ -379,7 +380,7 @@ describe("when crises fire", () => {
     ).toEqual({ crop: "turnip", growth: 0 });
   });
   it("plays all eight crises across a lifetime, the last in year 30", () => {
-    let state = homesteadState();
+    let state: GameState = { ...homesteadState(), crisisVersion: "legacy" };
     for (let turn = 1; turn < 160; turn++) {
       state = endTurn(state).state;
       const record = state.crises?.at(-1);

@@ -15,7 +15,7 @@
 
 ## How the council decides
 
-**Policy, position and spectrum.** A policy says what the council will actually do. A position is its place on that crisis’s spectrum. From greater council control to greater individual freedom, the seven displayed positions are **0, 17, 33, 50, 67, 83 and 100**. These numbers mark positions. The policy text gives any tax rate, price or number of baskets. Four arguments can lead to seven possible policies.
+**Policy, position and spectrum.** A policy says what the council will actually do. A position is its place on that crisis’s spectrum. From greater council control to greater individual freedom, the seven displayed positions are **0, 17, 33, 50, 67, 83 and 100**. These numbers mark positions. Warren asks for **17** in all three crises. Her 50% tax applies to water sales in drought, healthy farms’ crop profit in blight, and corn profit in oversupply. Four arguments can lead to seven possible policies.
 
 **Council mood, shift and Overton window.** The mood is one shared point on the meter. A shift is a change in that point after an argument. The shaded area around it is the Overton window, the range of policies the council is willing to consider. A blight vote can bring a higher water tax within reach. That tax takes effect only if the council passes it at a drought meeting.
 
@@ -33,7 +33,7 @@
 
 **Crisis taxes and End Turn.** When you press End Turn, the simulator totals the sales or profit covered by each active crisis tax. It charges that tax once and rounds down to whole coins for the season. For example, a healthy farm with 20 coins of crop profit pays 1 coin under a 5% blight tax. In a season without an active crisis tax, the tax bill is zero.
 
-**Water tax and bill discount.** At End Turn, a seller pays tax on the water sold that season. If your farm buys water and sells none that season, the fund can pay part of your bill. Small eligible purchases count together toward the discount across the four seasons. At 83, only buyers with less than 100 coins in crop sales over the last four seasons qualify. At 67, any buyer who sells no water can get help.
+**Water tax and bill discount.** At End Turn, a seller pays tax on the water sold that season. If your farm buys water and sells none that season, the fund can pay part of your bill. Small eligible purchases count together toward the discount across the four seasons. At both 83 and 67, sellers pay 1 coin per 8 units sold and eligible buyers save 1 coin per 8 bought. At 83, buyers must also have earned less than 100 coins from crop sales over the last four seasons. At 67, buyers at any crop income can get help.
 
 **Blight relief.** Crop disease can destroy the plants on a plot. The player keeps the land and its soil improvements. A healthy farm pays a tax at each of the next four End Turns on any profit from crops sold that season. A farm hit by blight pays zero into the fund and gets one check when the rule passes, up to the value of its lost crop.
 
@@ -43,6 +43,6 @@
 
 ## A drought choice played two ways
 
-Start two games with the normal settings. At the first drought, choose Marx in both. He asks the council to take every well. The council moves toward his proposal and passes **Pay more of the bill** at 50. The wells stay privately owned. On eight units, the seller puts three coins into the fund. A buyer who sells no water pays six coins and the fund pays two.
+Start two games with the normal settings. At the first drought, choose Marx in both. He asks the council to take every well. The council moves toward his proposal and passes the policy at **50**. The wells stay privately owned. On eight units, the seller puts two coins into the fund and keeps six. A buyer who sells no water pays six coins and the fund pays two.
 
-At blight, choose Rand in one game and Marx in the other. That meeting settles blight relief and shifts the shared mood. The first drought decision stays on the record. In both games, then choose Rand at oversupply and choose Rand again when drought returns. The first council now allows tax-free water sales. The second passes a tax of one coin per eight to help water buyers. The different blight arguments changed what a later council would accept. Each new water rule took effect at the drought meeting.
+At blight, choose Rand in one game and Marx in the other. That meeting settles blight relief and shifts the shared mood. The first drought decision stays on the record. In both games, then choose Rand at oversupply and choose Rand again when drought returns. The first council now allows tax-free water sales at **100**. The second passes the tax at **83**. Sellers pay one coin per eight, and buyers who earned less from crops can get help. The different blight arguments changed what a later council would accept. Each new water rule took effect at the drought meeting.

@@ -57,6 +57,34 @@ export function credit<T extends Purse>(
   };
 }
 
+/** Town-run farms keep a purse separate from the family's own money and debts. */
+function farmPayment<T extends MicroState>(
+  state: T,
+  amount: number,
+  publicFarm: boolean,
+  apply: typeof credit,
+): { state: T; toOwed: number } {
+  if (!publicFarm) return apply(state, amount);
+  const paid = apply(
+    { coins: state.townCoins ?? 0, owed: state.townOwed },
+    amount,
+  );
+  return {
+    state: { ...state, townCoins: paid.state.coins, townOwed: paid.state.owed },
+    toOwed: paid.toOwed,
+  };
+}
+export const creditFarm = <T extends MicroState>(
+  state: T,
+  amount: number,
+  publicFarm = false,
+) => farmPayment(state, amount, publicFarm, credit);
+export const chargeFarm = <T extends MicroState>(
+  state: T,
+  amount: number,
+  publicFarm = false,
+) => farmPayment(state, amount, publicFarm, charge);
+
 /** Unit price paid at the shop, including active discounts and council prices. */
 export function seedQuote(
   state: MicroState,
@@ -129,7 +157,10 @@ export function plantQuote(
         ? `${reasons[0][0].toUpperCase()}${reasons[0].slice(1)}.`
         : undefined;
   return {
-    seed: seedQuote(state, crop, policy, premium),
+    seed:
+      !premium && policy.boardSeed && policy.assignedCrops?.includes(crop)
+        ? 0
+        : seedQuote(state, crop, policy, premium),
     fee: policy.plantingFee ?? 0,
     fine:
       reasons.length && finable

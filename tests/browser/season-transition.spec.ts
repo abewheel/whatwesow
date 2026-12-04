@@ -85,5 +85,7 @@ test("end turn reveals each season once, including the new year", async ({
   );
   // Year 2's summer brings the first council crisis, which meets once the season shows.
   await expect(page.locator("#crisis")).toBeVisible();
-  await expect(page.locator("#crisis h2")).toHaveText("Crisis 1 of 8: Drought");
+  await expect(page.locator("#crisis h2")).toHaveText(
+    "Crisis 1 of 10: Drought",
+  );
 });

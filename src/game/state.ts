@@ -10,10 +10,11 @@ import {
   applyFarmConsequences,
   type FarmConsequences,
 } from "../micro/consequences";
-import { charge, credit } from "../micro/money";
+import { charge, creditFarm } from "../micro/money";
 import { seasonTrees, policyProduction } from "../micro/world";
 import { initialPlotCells, seasonalIncome } from "../micro/world";
-import { nextSeason, turnNumber } from "../macro/state";
+import { nextSeason, sevenCampaign, turnNumber } from "../macro/state";
+import { settleSevenSeason } from "./seven-council";
 import {
   checkCrisisRecords,
   crisisRules,
@@ -117,7 +118,15 @@ export function parseState(value: unknown): GameState {
 /** Macro checks record shapes; integration checks them against the crisis layer. */
 function parseMacro(value: unknown): MacroState {
   const macro = parseMacroState(value);
-  if (macro.crises) checkCrisisRecords(macro.crises, turnNumber(macro));
+  if (macro.crises)
+    checkCrisisRecords(macro.crises, turnNumber(macro), sevenCampaign(macro));
+  const turn = turnNumber(macro);
+  const lastClosed =
+    turn === 160 && macro.crisisReceipt?.turn === 160 ? 160 : turn - 1;
+  if (macro.crisisReceipt && macro.crisisReceipt.turn > lastClosed)
+    throw new Error("A council receipt must come from a closed season.");
+  if (macro.recentSeasons?.some((row) => row.turn > lastClosed))
+    throw new Error("Farm sales history must come from a closed season.");
   return macro;
 }
 export type Domain = "micro" | "macro";
@@ -143,6 +152,11 @@ export function replaceDomain(
           permits: undefined,
           lastCrops: undefined,
           seasonSales: undefined,
+          farmSeason: undefined,
+          townCoins: undefined,
+          townOwed: undefined,
+          seedCosts: undefined,
+          boardBaskets: undefined,
           water: undefined,
           contract: undefined,
           premiumSeedBatches: undefined,
@@ -151,6 +165,9 @@ export function replaceDomain(
       : {
           farmPolicy: undefined,
           crises: undefined,
+          crisisVersion: undefined,
+          crisisReceipt: undefined,
+          recentSeasons: undefined,
           ...parseMacroState(value),
         }),
   });
@@ -162,16 +179,23 @@ function parseLegacyCoins(coins: unknown): number {
   return coins as number;
 }
 
-export function advanceSeason(state: GameState): {
+export function advanceSeason(
+  state: GameState,
+  closeFinalSeason = false,
+): {
   state: GameState;
   message: string;
 } {
   const current = parseState(state);
   if (pendingCrisis(current))
     throw new Error("The council is waiting for your answer.");
-  const macro = nextSeason(current);
-  const turn = turnNumber(current),
-    winter = macro.season === "winter";
+  const turn = turnNumber(current);
+  const seven = sevenCampaign(current);
+  const final = closeFinalSeason && seven && turn === 160;
+  if (final && current.crisisReceipt?.turn === turn)
+    throw new Error("Your final season is complete.");
+  const macro = final ? parseMacroState(current) : nextSeason(current);
+  const winter = macro.season === "winter";
   // The rules of the turn being left govern its season change.
   const rules = crisisRules(current, turn);
   const policy = mergePolicy(current.farmPolicy ?? {}, rules.policy);
@@ -179,11 +203,11 @@ export function advanceSeason(state: GameState): {
   const water = winter
     ? undefined
     : waterCrops(current, waterInput(rules.drought, supply));
-  const { held = 0, ...farm } = completeUpgrades(
-    growCrops(water?.state ?? current, policy, winter),
-  );
+  const { held = 0, ...farm } = final
+    ? parseMicroState(current)
+    : completeUpgrades(growCrops(water?.state ?? current, policy, winter));
   const income = policyProduction(seasonalIncome(farm, policy), policy);
-  let paid = credit(farm, income + held);
+  let paid = creditFarm(farm, income + held, policy.publicFarm);
   const notes = [
     water?.dried
       ? `Drought: ${plural(water.dried, "thirsty crop")} dried to half yield.`
@@ -207,27 +231,52 @@ export function advanceSeason(state: GameState): {
     notes.push(`${name}: −${amount} coin${amount === 1 ? "" : "s"}.`);
   }
   if (short) notes.push(`${short} added to what you owe.`);
+  const settlement = seven
+    ? settleSevenSeason(
+        paid.state,
+        current,
+        rules,
+        turn,
+        Boolean(policy.publicFarm),
+      )
+    : undefined;
   // Season sales, water trades, used permits and ended contracts belong to the turn left.
   const next = turn + 1,
     { permits, contract } = paid.state;
   const result = parseState({
     version: 3,
     buildingLayout: 2,
-    ...paid.state,
+    ...(settlement?.farm ?? paid.state),
     farmerVariant: current.farmerVariant,
     seasonSales: undefined,
+    farmSeason: undefined,
     water: undefined,
     permits: permits?.filter((t) => t >= next),
     contract: contract && contract.until >= next ? contract : undefined,
     ...macro,
-    honeyReady: true,
-    structures: seasonTrees(farm.structures, macro.season),
+    ...(settlement
+      ? {
+          recentSeasons: settlement.recentSeasons,
+          crisisReceipt: settlement.crisisReceipt,
+        }
+      : {}),
+    honeyReady: final ? farm.honeyReady : true,
+    structures: final
+      ? farm.structures
+      : seasonTrees(farm.structures, macro.season),
   });
   return {
     state: result,
     message: [
-      `${winter ? "Winter frost cleared all field crops. Trees remain." : "Crops grew. Harvest before winter frost."} Seasonal income: +${income} coins.`,
+      final
+        ? "Your final season is complete."
+        : `${winter ? "Winter frost cleared all field crops. Trees remain." : "Crops grew. Harvest before winter frost."} Seasonal income: +${income} coins.`,
       ...notes,
+      ...(settlement && (rules.waterFund || rules.cornFund || rules.blightFund)
+        ? [
+            `End Turn: ${settlement.crisisReceipt.waterTax + settlement.crisisReceipt.cornTax + settlement.crisisReceipt.blightTax} coins in crisis tax. See the receipt at home.`,
+          ]
+        : []),
     ]
       .filter(Boolean)
       .join(" "),
@@ -260,7 +309,15 @@ export const farmContext = (state: GameState) => {
     drying: change?.dried ?? 0,
     withering: change?.withered ?? 0,
   };
-  return { turn, policy, drought: rules.drought, water };
+  return {
+    turn,
+    policy,
+    drought: rules.drought,
+    water,
+    ...(rules.waterFund || rules.blightFund || rules.cornFund
+      ? { activeFunds: rules }
+      : {}),
+  };
 };
 /** A farm action under the rules now. The farm waits while the council does. */
 export function actOnGame(
@@ -270,6 +327,8 @@ export function actOnGame(
 ): { state: GameState; message: string } {
   if (pendingCrisis(state))
     throw new Error("The council is waiting for your answer.");
+  if (state.crisisReceipt?.turn === 160)
+    throw new Error("Your final season is complete.");
   const farm = actOnFarm(state, action, context);
   return {
     state: replaceDomain(state, "micro", farm.state),
@@ -291,6 +350,9 @@ export function applyMacroChange(
       ...macro,
       farmPolicy: macro.farmPolicy,
       crises: macro.crises,
+      crisisVersion: macro.crisisVersion,
+      recentSeasons: macro.recentSeasons,
+      crisisReceipt: macro.crisisReceipt,
     }),
     losses: result.losses,
   };

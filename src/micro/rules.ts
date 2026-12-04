@@ -36,6 +36,7 @@ import {
   canPlant,
   PLOT_COST,
   parseMicroState,
+  farmSeasonFor,
   soilCost,
   thirstyPlots,
   type CropId,
@@ -70,8 +71,8 @@ export type FarmAction =
   | { type: "deletePlot"; id: number }
   | { type: "move"; id: number; cell: Cell }
   | { type: "movePlot"; id: number; cell: Cell }
-  | { type: "buyWater" }
-  | { type: "sellWater" }
+  | { type: "buyWater"; quantity?: number }
+  | { type: "sellWater"; quantity?: number }
   | { type: "filePermit" }
   | { type: "lockPrice" }
   | { type: "improve" };
@@ -104,10 +105,46 @@ export function actOnFarm(
   const drought = typeof context !== "number" && context.drought === true;
   if (!Number.isInteger(turn) || turn < 1 || turn > 160)
     throw new Error("Use turn 1–160.");
-  let state = parseMicroState(current);
+  const state = parseMicroState(current);
+  if (policy.publicFarm && action.type !== "work") {
+    const town = runFarmAction(
+      { ...state, coins: state.townCoins ?? 0, owed: state.townOwed },
+      action,
+      turn,
+      policy,
+      drought,
+    );
+    return {
+      state: parseMicroState({
+        ...town.state,
+        townCoins: town.state.coins,
+        townOwed: town.state.owed,
+        coins: state.coins,
+        owed: state.owed,
+      }),
+      message: `Town farm: ${town.message}`,
+    };
+  }
+  const result = runFarmAction(state, action, turn, policy, drought);
+  return { state: parseMicroState(result.state), message: result.message };
+}
+
+function runFarmAction(
+  state: MicroState,
+  action: FarmAction,
+  turn: number,
+  policy: FarmPolicy,
+  drought: boolean,
+): { state: MicroState; message: string } {
   let message: string;
   if (action.type === "harvestFruit")
-    return actOnFarm(state, { type: "harvestTree", id: action.id }, context);
+    return runFarmAction(
+      state,
+      { type: "harvestTree", id: action.id },
+      turn,
+      policy,
+      drought,
+    );
   if (action.type === "buySeeds") {
     const shopRequirement = seedShopRequirement(state);
     if (shopRequirement) throw new Error(shopRequirement);
@@ -132,6 +169,12 @@ export function actOnFarm(
     if (state.coins < price)
       throw new Error("Not enough coins for those seeds.");
     state.coins -= price;
+    if (policy.meteredWater) {
+      const costs = seedCostPool(state, premium);
+      costs[action.crop] =
+        (costs[action.crop] ??
+          inventory[action.crop] * crops[action.crop].seed) + price;
+    }
     inventory[action.crop] += action.quantity;
     if (premium && policy.premiumSeed) {
       const batches = (state.premiumSeedBatches ??= {});
@@ -185,7 +228,11 @@ export function actOnFarm(
         );
       const premium = action.premium === true;
       const inventory = premium ? state.premiumSeeds : state.seeds;
-      if (inventory[action.crop] < 1)
+      const boardSupplies =
+        !premium &&
+        policy.boardSeed &&
+        policy.assignedCrops?.includes(action.crop);
+      if (!boardSupplies && inventory[action.crop] < 1)
         throw new Error("Buy seeds at the shop first.");
       const premiumTerms = premium
         ? state.premiumSeedBatches?.[action.crop]?.[0]
@@ -203,7 +250,20 @@ export function actOnFarm(
       if (state.coins < price + quote.fine)
         throw new Error("Not enough coins for those seeds.");
       state.coins -= price + quote.fine;
-      inventory[action.crop]--;
+      let growingCost = price + quote.fine;
+      if (!boardSupplies) {
+        if (policy.meteredWater) {
+          const costs = seedCostPool(state, premium);
+          const seedTotal =
+            costs[action.crop] ??
+            inventory[action.crop] * crops[action.crop].seed;
+          const seedShare = Math.floor(seedTotal / inventory[action.crop]);
+          growingCost += seedShare;
+          if (inventory[action.crop] === 1) delete costs[action.crop];
+          else costs[action.crop] = seedTotal - seedShare;
+        }
+        inventory[action.crop]--;
+      }
       if (premiumTerms) {
         premiumTerms.quantity--;
         if (!premiumTerms.quantity)
@@ -213,6 +273,7 @@ export function actOnFarm(
       state.plots[action.plot] = {
         crop: action.crop,
         growth: 0,
+        ...(policy.meteredWater ? { growingCost } : {}),
         ...(premiumTerms
           ? {
               premiumYield: premiumTerms.yield,
@@ -238,6 +299,30 @@ export function actOnFarm(
       const sale = saleQuote(state, plot.crop, policy, turn, action.plot);
       state.plots[action.plot] = null;
       if (!sale.overQuota) state.harvests[plot.crop]++;
+      if (policy.boardHarvestShare && !policy.publicFarm && !sale.overQuota) {
+        const previous = state.boardBaskets ?? 0;
+        state.boardBaskets = previous + 1;
+        if (
+          Math.floor(state.boardBaskets * policy.boardHarvestShare) >
+          Math.floor(previous * policy.boardHarvestShare)
+        ) {
+          return {
+            state,
+            message: `${crops[plot.crop].name} harvested. This basket goes to families in need.`,
+          };
+        }
+      }
+      if (policy.meteredWater && !sale.overQuota) {
+        const season = farmSeasonFor(state, turn);
+        const costs = plot.growingCost ?? crops[plot.crop].seed;
+        season.cropSales += sale.value;
+        season.cropCosts += costs;
+        if (plot.crop === "corn") {
+          season.cornSales += sale.value;
+          season.cornCosts += costs;
+        }
+        state.farmSeason = season;
+      }
       ({ state, message } = sell(
         state,
         sale,
@@ -340,7 +425,7 @@ export function actOnFarm(
       throw new Error("There is no next season to complete construction.");
     if (policy.blockedBuildings?.includes(action.kind))
       throw new Error("This building is restricted by the current policy.");
-    const requirement = buildRequirement(state, action.kind, turn);
+    const requirement = buildRequirement(state, action.kind, turn, policy);
     if (requirement && !policy.unlockedBuildings?.includes(action.kind))
       throw new Error(requirement);
     if (
@@ -377,6 +462,7 @@ export function actOnFarm(
     });
     message = `${item.name} ${isTree(action.kind) ? "planted" : "construction started"}. Ready ${readyIn(wait)}. −${cost} coins.`;
   } else if (action.type === "deletePlot") {
+    if (policy.publicFarm) throw new Error("The town owns this field.");
     const index = state.plotIds.indexOf(action.id);
     if (index < 0) throw new Error("Choose an existing plot.");
     state.plots.splice(index, 1);
@@ -386,6 +472,8 @@ export function actOnFarm(
   } else if (action.type === "teardown") {
     const building = state.structures.find((s) => s.id === action.id);
     if (!building) throw new Error("Choose an existing building.");
+    if (policy.publicFarm || (policy.publicWells && building.kind === "well"))
+      throw new Error("The town owns this building.");
     if (building.pendingDemolition)
       throw new Error("Teardown is already underway.");
     if (turn === 160)
@@ -398,6 +486,7 @@ export function actOnFarm(
       building.product = false;
     message = `${buildings[building.kind].name} teardown started. Land clears next season. No coins returned.`;
   } else if (action.type === "movePlot") {
+    if (policy.publicFarm) throw new Error("The town owns this field.");
     const index = state.plotIds.indexOf(action.id);
     if (index < 0) throw new Error("Choose an existing plot.");
     if (
@@ -419,6 +508,8 @@ export function actOnFarm(
     if (building.pendingDemolition)
       throw new Error("Teardown must finish before using this building.");
     if (action.type === "move") {
+      if (policy.publicFarm || (policy.publicWells && building.kind === "well"))
+        throw new Error("The town owns this building.");
       if (
         !canPlace(
           {
@@ -463,6 +554,9 @@ export function actOnFarm(
       message = `${item.name} upgrade started. Level ${building.level + 1} completes ${readyIn(policy.buildDelay ?? 0)}. −${cost} coins.`;
     }
   } else if (action.type === "buyWater" || action.type === "sellWater") {
+    if (policy.meteredWater) {
+      return tradeWater(state, policy, turn, action);
+    }
     const trade = policy.waterTrade;
     if (!trade)
       throw new Error("The council's rules don't allow trading water.");
@@ -535,7 +629,103 @@ export function actOnFarm(
     state.pendingSoilUpgrade = true;
     message = `Soil improvement started. +3 coins per harvest from next season. −${cost} coins.`;
   }
-  return { state: parseMicroState(state), message };
+  return { state, message };
+}
+
+function seedCostPool(state: MicroState, premium: boolean) {
+  const pool = (state.seedCosts ??= {});
+  return (pool[premium ? "premium" : "regular"] ??= {});
+}
+
+/** Reserve enough water for each growing plot before offering a well's spare units for sale. */
+export function waterMarket(
+  state: MicroState,
+  policy: FarmPolicy,
+  turn: number,
+) {
+  const meter = policy.meteredWater;
+  const sales = farmSeasonFor(state, turn);
+  const produced =
+    meter && !policy.publicWells
+      ? buildingLevel(state, "well", policy) * meter.unitsPerLevel
+      : 0;
+  let wellUnits = Math.max(0, produced - sales.waterSold);
+  let boughtUnits = sales.waterBought;
+  const wateredPlots: number[] = [];
+  const purchasedCostByPlot: Record<string, number> = {};
+  let used = 0;
+  if (meter && !policy.publicWells) {
+    // Water the crops at risk of drying first. A partially filled plot is still dry.
+    for (const thirsty of [true, false]) {
+      for (const [i, plot] of state.plots.entries()) {
+        if (
+          !plot ||
+          plot.dry ||
+          plot.withered ||
+          plot.growth >= crops[plot.crop].steps ||
+          crops[plot.crop].thirsty !== thirsty
+        )
+          continue;
+        const need = thirsty ? meter.thirstyPlotUnits : meter.regularPlotUnits;
+        if (boughtUnits + wellUnits < need) continue;
+        const id = state.plotIds[i];
+        const purchased = Math.min(boughtUnits, need);
+        boughtUnits -= purchased;
+        wellUnits -= need - purchased;
+        used += need;
+        wateredPlots.push(id);
+        if (purchased) purchasedCostByPlot[id] = purchased * meter.unitPrice;
+      }
+    }
+  }
+  return {
+    produced,
+    bought: sales.waterBought,
+    sold: sales.waterSold,
+    used,
+    availableToSell: wellUnits,
+    wateredPlots,
+    purchasedCostByPlot,
+  };
+}
+
+function tradeWater(
+  state: MicroState,
+  policy: FarmPolicy,
+  turn: number,
+  action: Extract<FarmAction, { type: "buyWater" | "sellWater" }>,
+) {
+  if (policy.publicWells)
+    throw new Error("The town owns the wells and gives out the water.");
+  const quantity = action.quantity ?? 1;
+  const price = quantity * policy.meteredWater!.unitPrice;
+  if (
+    !Number.isSafeInteger(quantity) ||
+    quantity < 1 ||
+    !Number.isSafeInteger(price)
+  )
+    throw new Error("Choose a positive whole number of water units.");
+  const season = farmSeasonFor(state, turn);
+  if (action.type === "buyWater") {
+    if (state.coins < price)
+      throw new Error("Not enough coins to buy this much water.");
+    season.waterBought += quantity;
+    return {
+      state: { ...state, coins: state.coins - price, farmSeason: season },
+      message: `Bought ${quantity} water for ${price} coins.`,
+    };
+  }
+  const market = waterMarket(state, policy, turn);
+  if (quantity > market.availableToSell)
+    throw new Error(
+      `Your wells have ${market.availableToSell} units left to sell this season.`,
+    );
+  season.waterSold += quantity;
+  const paid = credit({ ...state, farmSeason: season }, price);
+  return {
+    state: paid.state,
+    message: `Sold ${quantity} water for ${price} coins.${owedNote(paid.toOwed)}`,
+  };
 }
 
 const readyIn = (wait: number) =>
@@ -612,6 +802,8 @@ export type WaterInput = {
   protectedFromDrought: boolean;
   /** Plot IDs kept from drying by bought water. */
   wateredPlots?: number[];
+  /** Bought water actually used for each crop, added to its growing cost. */
+  purchasedCostByPlot?: Record<string, number>;
   /** Share of thirsty growing plots that get water, 0–1, rounded; the rest wither. */
   irrigationCap?: number;
 };
@@ -621,6 +813,13 @@ export function waterCrops(current: MicroState, input: WaterInput) {
   if (cap !== undefined && !(cap >= 0 && cap <= 1))
     throw new Error("Use an irrigation cap from 0 to 1.");
   const state = parseMicroState(current);
+  if (input.purchasedCostByPlot) {
+    for (const [i, plot] of state.plots.entries()) {
+      const cost = input.purchasedCostByPlot[state.plotIds[i]];
+      if (plot && cost)
+        plot.growingCost = (plot.growingCost ?? crops[plot.crop].seed) + cost;
+    }
+  }
   const thirsty = thirstyPlots(state);
   const watered =
     cap === undefined ? thirsty.length : Math.round(cap * thirsty.length);

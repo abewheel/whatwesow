@@ -1,4 +1,4 @@
-// Simulator-only copy of ../engine.js, which the farm game loads and which stays unchanged. Three changes:
+// Seven-step council engine, shared by the simulator and the farm. The older ../engine.js serves legacy saves.
 // the council's mood stops at the ends of the meter, and meetings keep coming (the crisis order repeats)
 // until the player stops; and (2026-11-16) each argument pulls the council toward its own ask but never past
 // it, and a rights pick answers the other side; and
@@ -6,8 +6,10 @@
 // ../engine.js shows every change. If ../engine.js changes, copy it again and redo them. tests() is the draft's own
 // (2026-11-30), not the brief's: run it with `npm run test:draft` in crisis-layer/.
 // Discourse Layer engine. Pure: no DOM. Needs CONTENT (content.js in a page, or set globalThis.CONTENT in Node).
-(function (root) {
+(function (host) {
   'use strict';
+  // The farm hosts both versions. Standalone simulator pages and Node tests supply their own global CONTENT.
+  const root = host.sevenStepCouncil || host;
   const C = root.CONTENT;
   const ORDER_FOR = { proposal: 'resolveThenShift', lobby: 'resolveThenShift', center: 'shiftThenResolve' };
   const crisisById = {}, cardById = {};

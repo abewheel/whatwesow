@@ -12,11 +12,15 @@ Three files cross over. Nothing else in this folder is needed by the farm game.
 
 `index.html` is the prototype's screen. It calls the same engine functions the farm game will, so it doubles as a reference for what to show and when.
 
-## Pending migration from the seven-step simulator
+<a id="pending-migration-from-the-seven-step-simulator"></a>
 
-The draft has three crises. Its five meetings are drought, crop disease, too much of one crop, drought, and too much of one crop, in that order. Use this rotation when porting the draft. Land and market-crash meetings have been retired from the simulator.
+## The seven-step farm campaign
+
+The draft has three crises. Its five meetings are drought, crop disease, too much of one crop, drought, and too much of one crop, in that order. The playable farm repeats this rotation twice, every four years from year 2 through year 38. The ninth meeting is drought in year 34 and the tenth is corn in year 38. Land and market-crash meetings belong to earlier saved campaigns. See the [farm migration plan](../docs/crisis-simulator-migration-plan.md) for the implementation steps and playtests.
 
 Use the four authored arguments at every meeting, including repeat droughts and oversupply meetings. Carry each speaker’s proposal, moral reason and result text together. This keeps Friedman’s reason for a small tax, Warren’s objection to the gap between farms, Marx’s choice to put town needs first and Rand’s defense of the owner’s own interests recognizable in the hand, results and report. [Draft cards](draft/content.json) · [Character standards](draft/GLOSSARY.md#what-the-player-chooses)
+
+Across all three crises, Rand asks for 100, Friedman for 83, Warren for 17 and Marx for 0 on the displayed meter. Warren’s proposal at 17 taxes half of the farm’s water sales in drought, half of a healthy farm’s crop profit in blight, or half of its corn profit during oversupply. Apply the rate at the step the council actually passes.
 
 ### One council mood for every crisis
 
@@ -49,7 +53,7 @@ Save the season's running totals with the farm. At End Turn, apply the taxes onc
 
 Use the [draft drought policies and water prices](draft/content.json) when porting the simulator to the farm. A well costs **180 coins** to dig. A player can build one in the first season with zero plots and zero harvests. Each finished well level supplies **30 units per season**. One unit waters one regular plot. A crop specifically marked as needing extra water needs two units per plot. Set that amount per crop when migrating.
 
-Reserve water used on the player's plots and sell any spare units for which there is demand. Water costs **1 coin per unit, delivery included**. At season's end, credit 1 coin for each unit actually sold and charge the seller tax on those sales. Water used on the owner's land and crop sales are outside its tax base. A water-only business can sell all 30 units, including outside a drought. At full demand and with no water tax or other costs, that brings in 30 coins per season and pays back the 180 coins in six seasons.
+Reserve water used on the player's plots and sell any spare units for which there is demand. Water costs **1 coin per unit, delivery included**. Pay the seller 1 coin for each unit sold at the time of the sale. At End Turn charge the seller tax once on those sales. Water used on the owner's land and crop sales are outside its tax base. A water-only business can sell all 30 units, including outside a drought. At full demand and with no water tax or other costs, that brings in 30 coins per season and pays back the 180 coins in six seasons.
 
 For each of the four seasons, add up the units the player sold that season. At End Turn, multiply the total by the policy's coins per eight units and divide by eight. Round down to get the seller's tax for that season. For example, at 83 selling three units and then five in one season costs 1 coin in tax.
 
@@ -61,10 +65,10 @@ To find the credit earned so far, multiply all eligible units by the promised di
 |---|---|---|
 | 100 | Pay 0 coins and keep 8. | Pay 8 coins. |
 | 83 | Pay 1 coin and keep 7. | Below 100 coins in crop sales, you pay 7 and the fund pays 1. Otherwise you pay 8. |
-| 67 | Pay 2 coins and keep 6. | Pay 7 coins. The fund pays 1. |
-| 50 | Pay 3 coins and keep 5. | Pay 6 coins. The fund pays 2. |
-| 33 | Pay 4 coins and keep 4. | Pay 5 coins. The fund pays 3. |
-| 17 | Pay 6 coins and keep 2. | Pay 4 coins. The fund pays 4. |
+| 67 | Pay 1 coin and keep 7. | Pay 7 coins at any crop income. The fund pays 1. |
+| 50 | Pay 2 coins and keep 6. | Pay 6 coins. The fund pays 2. |
+| 33 | Pay 3 coins and keep 5. | Pay 5 coins. The fund pays 3. |
+| 17 | Pay 4 coins and keep 4. | Pay 4 coins. The fund pays 4. |
 | 0 | The council takes your well for 0 coins and ends private sales. | Your water ration is free and keeps about 2 of 5 thirsty crops alive. Those crops sell for half price. |
 
 When a later vote ends public ownership, return the wells to the owners of their sites, including wells built during the takeover. Resume private sales under the new policy.

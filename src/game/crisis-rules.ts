@@ -1,6 +1,9 @@
 import { parseFarmPolicy, type FarmPolicy } from "../contracts/farm-policy";
 import { mix } from "../contracts/world";
 import type { CrisisRecord, MacroState } from "../macro/state";
+import { sevenCampaign } from "../macro/state";
+import { draftEngine } from "../crisis/draft";
+import { compileSevenRules, sevenOrder } from "./seven-council";
 import {
   canPlant,
   crops,
@@ -9,7 +12,7 @@ import {
   type CropId,
   type MicroState,
 } from "../micro/state";
-import type { WaterInput } from "../micro/rules";
+import { waterMarket, type WaterInput } from "../micro/rules";
 import {
   buildingLevel,
   buildings,
@@ -103,6 +106,9 @@ export function mergePolicy(a: FarmPolicy, b: FarmPolicy): FarmPolicy {
     "rotation",
     "frozenUpgrades",
     "droughtWells",
+    "publicWells",
+    "publicFarm",
+    "boardSeed",
   ] as const)
     p[key] = combine(a[key], b[key], (x, y) => x || y);
   p.allowWork = combine(a.allowWork, b.allowWork, (x, y) => x && y);
@@ -118,6 +124,7 @@ export const shiftFirst = { order: "shiftThenResolve" } as const;
 /** The council's run for the answered records; a save whose first crisis fired before the change votes first. */
 export function councilState(records: CrisisRecord[] = []): CrisisState {
   const picks = records.flatMap((r) => (r.pick ? [r.pick] : []));
+  if (records[0]?.seven) return draftEngine.replay(picks, shiftFirst);
   return engine.replay(picks, records[0]?.shiftFirst ? shiftFirst : {});
 }
 /** Ledger entries for the answered records, in record order. */
@@ -133,8 +140,14 @@ export function pendingCrisis(state: Pick<MacroState, "crises">) {
   return entry.offer && entry.accepted === null ? last : undefined;
 }
 /** Integration's check of saved records, at the save's turn, against the crisis layer. */
-export function checkCrisisRecords(records: CrisisRecord[], turn: number) {
-  const order = content.params.runOrder;
+export function checkCrisisRecords(
+  records: CrisisRecord[],
+  turn: number,
+  seven = records[0]?.seven === true,
+) {
+  const order = seven ? sevenOrder : content.params.runOrder;
+  if (records.some((r) => Boolean(r.seven) !== seven))
+    throw new Error("A farm must use one council rules version.");
   if (records.some((r, i) => r.id !== order[i]))
     throw new Error("Crises must follow the council's run order.");
   if ((records.at(-1)?.turn ?? 0) > turn)
@@ -153,6 +166,15 @@ export function checkCrisisRecords(records: CrisisRecord[], turn: number) {
       "Each crisis answer must be one of that crisis's arguments.",
     );
   }
+  if (
+    seven &&
+    records.some(
+      (record, i) =>
+        record.pick &&
+        !draftEngine.hand(record.id, i).some((card) => card.id === record.pick),
+    )
+  )
+    throw new Error("Choose an argument from this council meeting.");
   if (
     ledger
       .slice(0, records.length - 1)
@@ -175,6 +197,9 @@ export type CrisisRules = {
   /** Crops a deal the player took pays more for, with the deal's price. */
   dealPrices: { crop: CropId; mult: number }[];
   loanPayment: number;
+  waterFund?: { record: CrisisRecord; effects: Effect[] };
+  blightFund?: { record: CrisisRecord; effect: Effect };
+  cornFund?: Effect;
 };
 // Seasons a crisis's own effect lasts; a blight's length depends on the answer.
 // A blighted crop recovers over its own planting seasons, not calendar seasons.
@@ -200,6 +225,10 @@ export function crisisRules(state: Farm, turn: number): CrisisRules {
   };
   const records = state.crises ?? [];
   const ledger = councilLedger(records);
+  if (sevenCampaign(state))
+    return compileSevenRules(rules, records, ledger, turn, () =>
+      assignedCrop(turn),
+    );
   const add = (policy: FarmPolicy) => {
     rules.policy = mergePolicy(rules.policy, policy);
   };
@@ -472,6 +501,7 @@ export type WaterSupply = {
   well: boolean;
   /** Share of thirsty growing crops that get any water; the rest wither. */
   irrigationCap?: number;
+  purchasedCostByPlot?: WaterInput["purchasedCostByPlot"];
 };
 export function waterSupply(
   state: MicroState,
@@ -479,6 +509,19 @@ export function waterSupply(
   policy: FarmPolicy,
   turn: number,
 ): WaterSupply {
+  if (policy.meteredWater) {
+    const market = waterMarket(state, policy, turn);
+    return {
+      bought: market.wateredPlots,
+      sold: false,
+      atCost: false,
+      well: false,
+      purchasedCostByPlot: market.purchasedCostByPlot,
+      ...(rules.irrigationCap === undefined
+        ? {}
+        : { irrigationCap: rules.irrigationCap }),
+    };
+  }
   const water = state.water?.turn === turn ? state.water : undefined;
   return {
     bought: water?.choice === "bought" ? water.plots : [],
@@ -496,9 +539,15 @@ export const waterInput = (
   drought: boolean,
   supply: WaterSupply,
 ): WaterInput => ({
-  drought,
+  drought:
+    drought ||
+    (supply.purchasedCostByPlot !== undefined &&
+      supply.irrigationCap !== undefined),
   protectedFromDrought: !supply.sold && (supply.atCost || supply.well),
   wateredPlots: supply.bought,
+  ...(supply.purchasedCostByPlot === undefined
+    ? {}
+    : { purchasedCostByPlot: supply.purchasedCostByPlot }),
   ...(supply.irrigationCap === undefined
     ? {}
     : { irrigationCap: supply.irrigationCap }),

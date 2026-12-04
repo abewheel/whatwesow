@@ -1,12 +1,13 @@
 import type { FarmPolicy } from "../contracts/farm-policy";
 import { crisisAhead } from "../game/crisis";
-import { councilState } from "../game/crisis-rules";
+import { councilState, type CrisisRules } from "../game/crisis-rules";
 import type { WaterOutlook } from "../game/state";
 import type { CrisisRecord } from "../macro/state";
 import { rotationApplies, salesThisTurn } from "../micro/money";
 import { crops, thirstyPlots, type MicroState } from "../micro/state";
 import { buildings, type BuildingKind } from "../micro/world";
 import { engine, type CrisisState } from "./engine";
+import { draftEngine } from "./draft";
 
 // The farmhouse's "Council rules": the council's standing rules in its own words, what
 // they mean for the farm this season, and the trades a crisis opens up. The meeting lists
@@ -17,6 +18,7 @@ type Context = {
   drought?: boolean;
   /** What End turn does to the thirsty crops; without it, no water facts are stated. */
   water?: WaterOutlook;
+  activeFunds?: Pick<CrisisRules, "waterFund" | "blightFund" | "cornFund">;
 };
 const seasonNames = ["spring", "summer", "fall", "winter"];
 const when = (turn: number) =>
@@ -44,6 +46,14 @@ export function waterFact(
 ) {
   if (!water || (!drought && !water.withering)) return undefined;
   const { thirsty, drying, withering } = water;
+  if (policy.meteredWater) {
+    if (!thirsty) return "No thirsty crops are growing this season.";
+    if (policy.publicWells)
+      return `Town water ration: ${thirsty - withering} of ${thirsty} thirsty plots receive water. ${withering} will wither at End Turn.`;
+    return drying
+      ? `Drought: ${thirstyCrops(drying)} will dry to half yield at End Turn unless you get more water.`
+      : "Your thirsty crops have enough water this season.";
+  }
   const lead = drought ? "Drought this season: " : "Water limit: ";
   if (!thirsty) return `${lead}no thirsty crops are growing.`;
   if (drought && water.sold) {
@@ -118,6 +128,7 @@ export function standingRules(
   policy: FarmPolicy,
 ): CrisisState["standing"] {
   const { standing, ledger } = councilState(records);
+  if (records[0]?.seven) return standing;
   return standing.flatMap((rule) => {
     const { dragLater, dragCrop, dragCrops } = engine.policyAt(
       engine.crisisById[rule.crisisId],
@@ -160,10 +171,35 @@ export function councilFacts(
   const facts: string[] = [];
   const water = waterFact(state, context);
   if (water) facts.push(water);
-  if (state.owed)
+  if (policy.publicFarm) {
+    facts.push(
+      "The town owns this farm. It pays the farm’s bills and gets its earnings and relief checks.",
+    );
+    if (state.townOwed)
+      facts.push(
+        `The town-run farm owes ${state.townOwed} coins. Its income pays that first.`,
+      );
+  } else if (state.owed)
     facts.push(`You owe ${state.owed} coins. Income pays it first.`);
   if (state.held)
     facts.push(`Held sales: ${state.held} coins, paid next season.`);
+  if (context.activeFunds) {
+    const active = context.activeFunds;
+    const votes = councilState(state.crises).ledger;
+    for (const [id, fund] of [
+      ["Drought", active.waterFund],
+      ["Blight", active.blightFund],
+      ["Overproduction", active.cornFund],
+    ] as const) {
+      if (!fund) continue;
+      const vote = votes.filter((r) => r.crisisId === id).at(-1);
+      if (vote)
+        facts.push(
+          draftEngine.policyAt(draftEngine.crisisById[id], vote.enactedPos)
+            .modifier,
+        );
+    }
+  }
   if (policy.quota !== undefined)
     facts.push(
       `Sales allowed: ${salesThisTurn(state, turn)} of ${policy.quota} this season.`,

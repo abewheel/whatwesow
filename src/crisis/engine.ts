@@ -55,6 +55,8 @@ export type LedgerRecord = {
   offer: boolean;
   accepted: boolean | null;
   attributionCrisis: number | null;
+  /** Seven-step votes can restore property or choices from an earlier meeting. */
+  rulesEnded?: { n: number; crisisId: string; pos: number; policy: string }[];
 };
 export type CrisisState = {
   config: CrisisConfig;
@@ -62,6 +64,7 @@ export type CrisisState = {
   ledger: LedgerRecord[];
   standing: { crisisId: string; pos: number; policy: string; text: string }[];
   done: boolean;
+  farmOwner?: "family" | "town";
 };
 export type Reveal = {
   heading: string;

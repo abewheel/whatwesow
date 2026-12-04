@@ -1,14 +1,17 @@
 import type { FarmPolicy } from "../contracts/farm-policy";
 import { mix } from "../contracts/world";
 import { content, engine, type Effect } from "../crisis/engine";
+import { draftContent, draftEngine } from "../crisis/draft";
+import { sevenOrder, fundRates } from "./seven-council";
 import {
   parseMacroState,
+  sevenCampaign,
   turnNumber,
   type CrisisRecord,
   type MacroState,
 } from "../macro/state";
 import { applyFarmConsequences } from "../micro/consequences";
-import { credit } from "../micro/money";
+import { credit, creditFarm, saleQuote } from "../micro/money";
 import { withPermit } from "../micro/rules";
 import {
   crops,
@@ -65,21 +68,25 @@ export const crisisTiming: Record<
   Overproduction: { seasons: ["fall"] },
   "Price crash": { seasons: ["summer"] },
 };
-/**
- * One crisis every four years, from year 2 to year 30, so the last ten years have none.
- * A save that is behind schedule catches up one year apart, and nothing fires after year 30.
- */
+/** Legacy farms meet eight times through year 30. New farms meet ten times through year 38. */
 export const crisisYears = runOrder.map((_, n) => 2 + 4 * n);
-const lastYear = 30,
-  catchUp = 4;
+const sevenYears = sevenOrder.map(
+  (_, n) =>
+    draftContent.params.firstMeetingYear +
+    n * draftContent.params.yearsBetweenMeetings,
+);
+const catchUp = 4;
 
 /** The next crisis's id when it should fire now, at the start of this season. */
 export function crisisDue(state: GameState): string | null {
   const records = state.crises ?? [];
-  const id = runOrder[records.length];
+  const seven = sevenCampaign(state),
+    years = seven ? sevenYears : crisisYears;
+  const lastYear = years.at(-1)!;
+  const id = (seven ? sevenOrder : runOrder)[records.length];
   if (!id || state.year > lastYear || pendingCrisis(state)) return null;
   const turn = turnNumber(state);
-  const scheduled = (crisisYears[records.length] - 1) * seasons.length + 1;
+  const scheduled = (years[records.length] - 1) * seasons.length + 1;
   const earliest = Math.max(
     scheduled,
     records.length ? records.at(-1)!.turn + catchUp : 0,
@@ -98,29 +105,34 @@ export function crisisDue(state: GameState): string | null {
  * The soonest turn after `turn` that the next crisis `id` in the run order could fire, as
  * `crisisDue` allows: each crisis still to come keeps its year and the catch-up gap, and lands
  * in the first season it can fire in. A farm condition can only delay one, so no crisis fires
- * sooner. Undefined when none can come by the end of year 30.
+ * sooner. Undefined when none can come by the campaign's last meeting year.
  */
 export function crisisAhead(
   records: CrisisRecord[] = [],
   turn: number,
   id: string,
+  version?: MacroState["crisisVersion"],
 ) {
+  const order =
+    version === "seven" || records[0]?.seven ? sevenOrder : runOrder;
+  const years = order === sevenOrder ? sevenYears : crisisYears,
+    lastYear = years.at(-1)!;
   let last = records.at(-1)?.turn;
-  for (let n = records.length; n < runOrder.length; n++) {
+  for (let n = records.length; n < order.length; n++) {
     // Crises fire only at End turn, so the next one comes next season at the soonest.
     let at = Math.max(
-      (crisisYears[n] - 1) * seasons.length + 1,
+      (years[n] - 1) * seasons.length + 1,
       last === undefined ? 0 : last + catchUp,
       turn + 1,
     );
     while (
-      !crisisTiming[runOrder[n]].seasons.includes(
+      !crisisTiming[order[n]].seasons.includes(
         seasons[(at - 1) % seasons.length],
       )
     )
       at++;
     if (at > lastYear * seasons.length) return undefined;
-    if (runOrder[n] === id) return at;
+    if (order[n] === id) return at;
     last = at;
   }
   return undefined;
@@ -216,10 +228,10 @@ const compose = (current: GameState, micro: MicroState, macro: MacroState) =>
     ...micro,
     ...macro,
   });
-const heading = (n: number, id: string) =>
+const heading = (n: number, id: string, seven: boolean) =>
   engine.text.fill(content.strings.crisisHeading, {
     n,
-    total: runOrder.length,
+    total: (seven ? sevenOrder : runOrder).length,
     title: engine.crisisById[id].title,
   });
 /** Start the due crisis: record it and apply its trigger. Blight kills every plot of its crop now. */
@@ -227,28 +239,57 @@ export function fireCrisis(state: GameState): GameState {
   const current = parseState(state);
   const id = crisisDue(current);
   if (!id) throw new Error("No crisis is due this season.");
+  const seven = sevenCampaign(current);
   const crop =
     id === "Blight"
       ? blightCrop(current)
       : id === "Overproduction"
-        ? topCrop(current)
+        ? seven
+          ? "corn"
+          : topCrop(current)
         : undefined;
   const record: CrisisRecord = {
     id,
     turn: turnNumber(current),
     ...(crop ? { crop } : {}),
     shiftFirst: true,
+    ...(seven ? { seven: true } : {}),
   };
-  const farm =
+  let damaged =
     id === "Blight"
-      ? applyFarmConsequences(current, {
-          clearPlotIds: current.plotIds.filter(
-            (_, i) => current.plots[i]?.crop === crop,
-          ),
-        }).state
-      : parseMicroState(current);
+      ? current.plotIds.filter(
+          (_, i) =>
+            current.plots[i]?.crop === crop &&
+            (!seven || !current.plots[i]?.withered),
+        )
+      : [];
+  if (seven && id === "Blight") {
+    // Roll from saved farm data exactly once. Returning to a pending vote preserves the outbreak.
+    const hit =
+      damaged.length > 0 &&
+      mix(record.turn, damaged[0] + current.nextPlotId) % 2 === 0;
+    if (!hit) damaged = [];
+    const policy = farmContext(current).policy;
+    const lostValue = damaged.reduce(
+      (sum, plotId) =>
+        sum +
+        saleQuote(
+          current,
+          crop!,
+          policy,
+          record.turn,
+          current.plotIds.indexOf(plotId),
+        ).value,
+      0,
+    );
+    record.blight = { hit, lostValue };
+  }
+  const farm = damaged.length
+    ? applyFarmConsequences(current, { clearPlotIds: damaged }).state
+    : parseMicroState(current);
   return compose(current, farm, {
     ...parseMacroState(current),
+    ...(seven ? { crisisVersion: "seven" } : {}),
     crises: [...(current.crises ?? []), record],
   });
 }
@@ -257,13 +298,13 @@ export function endTurn(state: GameState): {
   state: GameState;
   message: string;
 } {
-  const result = advanceSeason(state);
+  const result = advanceSeason(state, true);
   const id = crisisDue(result.state);
   if (!id) return result;
   const next = fireCrisis(result.state);
   return {
     state: next,
-    message: `${result.message} ${heading(next.crises!.length, id)}.`,
+    message: `${result.message} ${heading(next.crises!.length, id, sevenCampaign(next))}.`,
   };
 }
 
@@ -277,7 +318,8 @@ export function answerCrisis(
   const record = records.at(-1);
   if (!record || record.pick)
     throw new Error("No crisis is waiting for your answer.");
-  if (!engine.hand(record.id, records.length - 1).some((c) => c.id === cardId))
+  const council = record.seven ? draftEngine : engine;
+  if (!council.hand(record.id, records.length - 1).some((c) => c.id === cardId))
     throw new Error("Choose one of the arguments in your hand.");
   return commit(current, { ...record, pick: cardId }, false);
 }
@@ -356,6 +398,38 @@ function commit(
 ): { state: GameState; message: string } {
   const records = [...current.crises!.slice(0, -1), answered];
   const entry = councilLedger(records).at(-1)!;
+  if (answered.seven) {
+    const effects = draftEngine.effectsFor(entry);
+    const fund = effects.find((e) => e.type === "blightReliefFund");
+    const outbreak = answered.blight;
+    let farm = parseMicroState(current);
+    if (
+      answered.id === "Blight" &&
+      !effects.some((e) => e.type === "boardHarvestShare")
+    )
+      delete farm.boardBaskets;
+    let message = `Passed: ${entry.enactedName}.`;
+    if (outbreak?.hit && fund) {
+      const { check } = draftEngine.blightFundForFarm(
+        { ...outbreak, profit: 0 },
+        fundRates(fund),
+      );
+      const town = farmContext(current).policy.publicFarm;
+      farm = creditFarm(farm, check, town).state;
+      records[records.length - 1] = {
+        ...answered,
+        blight: { ...outbreak, check },
+      };
+      message += ` The blight fund paid ${town ? "the town-run farm" : "your farm"} ${plural(check, "coin")}.`;
+    }
+    return {
+      state: compose(current, farm, {
+        ...parseMacroState(current),
+        crises: records,
+      }),
+      message,
+    };
+  }
   const effects = engine
     .effectsFor(entry)
     .filter((e) => !deal || e.onAccept === true);

@@ -106,7 +106,9 @@ export function buildRequirement(
   s: MicroState,
   kind: BuildingKind,
   turn: number,
+  policy: FarmPolicy = {},
 ) {
+  if (kind === "well" && policy.meteredWater) return;
   return requirementText(
     turn,
     constructionYears[kind] ?? 1,
@@ -120,7 +122,11 @@ export function cropRequirement(
   turn: number,
   policy: FarmPolicy = {},
 ) {
-  if (crop === "pumpkin" && policy.assignedCrops?.includes(crop)) return;
+  if (
+    (crop === "pumpkin" || policy.boardSeed) &&
+    policy.assignedCrops?.includes(crop)
+  )
+    return;
   if (crop === "corn" && !hasOpportunity(s, crop))
     return missingStarterCrops(s);
   if (

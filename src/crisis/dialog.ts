@@ -3,6 +3,7 @@ import type { CrisisRecord } from "../macro/state";
 import { councilState } from "../game/crisis-rules";
 import { standingRules } from "./council";
 import { esc, handView, revealView, standing } from "./view";
+import { draftHand, draftReveal } from "./draft-view";
 
 // The council meeting during play. The save's crisis records decide what it shows:
 // the hand while the latest crisis has no answer, then the outcome and any deal.
@@ -11,7 +12,9 @@ export type CouncilAnswer =
 
 /** Which view the records call for: it changes only with a new crisis or a new answer. */
 const viewKey = (records: CrisisRecord[]) =>
-  records.length ? `${records.length}:${records.at(-1)!.pick ?? ""}` : "";
+  records.length
+    ? `${records[0].seven ? "seven" : "legacy"}:${records.length}:${records.at(-1)!.pick ?? ""}`
+    : "";
 /**
  * The hand while the latest crisis has no answer; afterwards the state to reveal. Either way
  * with the standing rules still in force under `policy`, the farm rules of the same save.
@@ -21,7 +24,9 @@ export function councilView(records: CrisisRecord[], policy: FarmPolicy) {
   const state = councilState(records);
   const rules = standing(standingRules(records, policy));
   if (record.pick) return { state, rules };
-  const hand = handView(state, record.id, records.length - 1);
+  const hand = record.seven
+    ? draftHand(state, record.id, record)
+    : handView(state, record.id, records.length - 1);
   return { heading: hand.heading, body: `${hand.body}${rules}` };
 }
 
@@ -66,13 +71,12 @@ export function mountCrisisDialog(
     } else {
       const outcome = outcomes.get(key);
       // The farm's outcome of a deal starts with its result, so the result is said once.
-      const reveal = revealView(
-        view.state,
-        outcome
-          ? `<p class="crisis-outcome" role="status">${esc(outcome)}</p>`
-          : "",
-        !!outcome,
-      );
+      const after = outcome
+        ? `<p class="crisis-outcome" role="status">${esc(outcome)}</p>`
+        : "";
+      const reveal = records[0].seven
+        ? draftReveal(view.state, "", records.at(-1))
+        : revealView(view.state, after, !!outcome);
       pending = reveal.pending;
       heading.textContent = reveal.heading;
       body.innerHTML = `${reveal.body}${view.rules}<div class="crisis-actions"><button data-step="close"${reveal.pending ? " disabled" : ""}>Back to the farm</button></div>`;

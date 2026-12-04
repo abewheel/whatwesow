@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { endTurn } from "./crisis";
 import {
   initialState,
   advanceSeason,
@@ -96,7 +97,7 @@ it("earns the complete farming progression within a lifetime from the bare start
       ] as BuildingKind[]) {
         if (
           !state.structures.some((s) => s.kind === kind) &&
-          !buildRequirement(state, kind, turn) &&
+          !buildRequirement(state, kind, turn, farmContext(state).policy) &&
           state.coins >= buildings[kind].cost + reserve
         ) {
           act({ type: "build", kind, cell: site(kind) });
@@ -163,6 +164,9 @@ it("earns the complete farming progression within a lifetime from the bare start
     state.structures.every((s) => !s.pendingConstruction && !s.pendingUpgrade),
   ).toBe(true);
   expect(() => advanceSeason(state)).toThrow();
+  const closed = endTurn(state).state;
+  expect(closed.crisisReceipt?.turn).toBe(160);
+  expect(() => endTurn(closed)).toThrow("Your final season is complete.");
 }, 30000);
 
 for (const crop of ["turnip", "carrot", "corn"] as CropId[]) {

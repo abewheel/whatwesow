@@ -95,6 +95,8 @@ export type CropId = keyof typeof crops;
 export type Plot = {
   crop: CropId;
   growth: number;
+  /** Actual seed, planting and purchased irrigation cost of this growing crop. */
+  growingCost?: number;
   /** Half yield at harvest. */
   dry?: true;
   /** Dead: harvesting clears it for nothing. */
@@ -102,11 +104,36 @@ export type Plot = {
   premium?: "good" | "bad";
   premiumYield?: number;
 } | null;
+export type FarmSeason = {
+  turn: number;
+  waterBought: number;
+  waterSold: number;
+  cropSales: number;
+  cropCosts: number;
+  cornSales: number;
+  cornCosts: number;
+};
+export const farmSeasonFor = (state: MicroState, turn: number): FarmSeason =>
+  state.farmSeason?.turn === turn
+    ? { ...state.farmSeason }
+    : {
+        turn,
+        waterBought: 0,
+        waterSold: 0,
+        cropSales: 0,
+        cropCosts: 0,
+        cornSales: 0,
+        cornCosts: 0,
+      };
 export type MicroState = {
   debris?: Debris[];
   selfBuilt?: true;
   seeds: Record<CropId, number>;
   premiumSeeds: Record<CropId, number>;
+  /** Total purchase cost still in inventory, for matching seed expenses to later sales. */
+  seedCosts?: Partial<
+    Record<"regular" | "premium", Partial<Record<CropId, number>>>
+  >;
   premiumSeedBatches?: Partial<
     Record<CropId, { quantity: number; yield: number; failOneIn: number }[]>
   >;
@@ -114,6 +141,11 @@ export type MicroState = {
   harvests: Record<CropId, number>;
   opportunities: Opportunity[];
   coins: number;
+  townCoins?: number;
+  townOwed?: number;
+  farmSeason?: FarmSeason;
+  /** Baskets harvested since the board started collecting its share. */
+  boardBaskets?: number;
   /** Seasonal charges the coins could not cover; income pays it first. */
   owed?: number;
   /** Sale money held back until the next season. */
@@ -221,6 +253,8 @@ export function parseMicroState(value: unknown): MicroState {
     if (typeof p.crop !== "string" || !Object.hasOwn(crops, p.crop))
       throw new Error("Unknown crop.");
     const crop = p.crop as CropId;
+    if (p.growingCost !== undefined && !wholeAmount(p.growingCost))
+      throw new Error("Invalid growing cost.");
     if (
       !Number.isInteger(p.growth) ||
       Number(p.growth) < 0 ||
@@ -245,6 +279,9 @@ export function parseMicroState(value: unknown): MicroState {
     return {
       crop,
       growth: Math.min(p.growth as number, crops[crop].steps),
+      ...(p.growingCost !== undefined
+        ? { growingCost: p.growingCost as number }
+        : {}),
       ...(p.premiumYield !== undefined
         ? { premiumYield: p.premiumYield as number }
         : {}),
@@ -565,6 +602,7 @@ export function parseMicroState(value: unknown): MicroState {
     ...(s.selfBuilt === true ? { selfBuilt: true as const } : {}),
     ...(debris === undefined ? {} : { debris }),
     ...council,
+    ...parseFarmAccounts(s),
     seeds,
     premiumSeeds,
     ...(Object.keys(premiumSeedBatches).length ? { premiumSeedBatches } : {}),
@@ -604,6 +642,69 @@ const isTurn = (value: unknown) =>
   Number.isInteger(value) && Number(value) >= 1 && Number(value) <= 160;
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === "object" && !Array.isArray(value);
+const wholeAmount = (value: unknown): value is number =>
+  Number.isSafeInteger(value) && Number(value) >= 0;
+
+function parseFarmAccounts(s: Record<string, unknown>): Partial<MicroState> {
+  const fields: Partial<MicroState> = {};
+  for (const key of ["townCoins", "townOwed", "boardBaskets"] as const) {
+    const amount = s[key];
+    if (amount === undefined) continue;
+    if (!wholeAmount(amount)) throw new Error("Invalid farm account amount.");
+    if (amount) fields[key] = amount;
+  }
+  if (s.farmSeason !== undefined) {
+    const season = s.farmSeason;
+    if (!isRecord(season) || !isTurn(season.turn))
+      throw new Error("Invalid farm transaction season.");
+    const totals: FarmSeason = {
+      turn: Number(season.turn),
+      cropSales: 0,
+      cropCosts: 0,
+      cornSales: 0,
+      cornCosts: 0,
+      waterBought: 0,
+      waterSold: 0,
+    };
+    for (const key of [
+      "cropSales",
+      "cropCosts",
+      "cornSales",
+      "cornCosts",
+      "waterBought",
+      "waterSold",
+    ] as const) {
+      const amount = season[key];
+      if (!wholeAmount(amount))
+        throw new Error("Invalid seasonal farm totals.");
+      totals[key] = amount;
+    }
+    if (
+      totals.cornSales > totals.cropSales ||
+      totals.cornCosts > totals.cropCosts
+    )
+      throw new Error("Corn must be included in the season’s crop totals.");
+    fields.farmSeason = totals;
+  }
+  if (s.seedCosts !== undefined) {
+    if (!isRecord(s.seedCosts)) throw new Error("Invalid seed costs.");
+    const costs: NonNullable<MicroState["seedCosts"]> = {};
+    for (const kind of ["regular", "premium"] as const) {
+      const group = s.seedCosts[kind];
+      if (group === undefined) continue;
+      if (!isRecord(group)) throw new Error("Invalid seed costs.");
+      const amounts: Partial<Record<CropId, number>> = {};
+      for (const [id, cost] of Object.entries(group)) {
+        if (!Object.hasOwn(crops, id) || !wholeAmount(cost))
+          throw new Error("Invalid seed cost.");
+        amounts[id as CropId] = cost;
+      }
+      if (Object.keys(amounts).length) costs[kind] = amounts;
+    }
+    if (Object.keys(costs).length) fields.seedCosts = costs;
+  }
+  return fields;
+}
 /** Money, permits and sales the council's rules keep between actions. */
 function parseCouncilFields(
   s: Record<string, unknown>,
